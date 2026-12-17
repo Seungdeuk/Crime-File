@@ -1,0 +1,36 @@
+/* 전역 기본 스타일. 토큰만 사용한다. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scroll-padding-bottom: var(--cf-nav-h); }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  background: var(--cf-bg) var(--cf-body-glow) no-repeat;
+  color: var(--cf-text); font-family: var(--cf-font-ui); font-size: var(--cf-fs-md); line-height: var(--cf-lh-body);
+  overflow-wrap: anywhere;
+}
+button, input, textarea, select { font-family: inherit; }
+h1, h2, h3, h4 { line-height: var(--cf-lh-tight); margin: 0 0 var(--cf-s3); font-weight: 700; }
+h1 { font-size: var(--cf-fs-2xl); letter-spacing: .01em; }
+h2 { font-size: var(--cf-fs-xl); }
+h3 { font-size: var(--cf-fs-lg); }
+h4 { font-size: var(--cf-fs-md); color: var(--cf-accent); text-transform: none; }
+p { margin: var(--cf-s2) 0; }
+a { color: var(--cf-marker); }
+img { max-width: 100%; height: auto; }
+:focus-visible { outline: var(--cf-focus-w) solid var(--cf-focus); outline-offset: 2px; border-radius: var(--cf-r-sm); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; padding: 0; }
+.page { max-width: var(--cf-page-w); margin: 0 auto; padding: var(--cf-s4) max(var(--cf-s4), var(--cf-safe-r)) calc(var(--cf-s7) + max(var(--cf-safe-b), var(--cf-nav-h))) max(var(--cf-s4), var(--cf-safe-l)); }
+.muted { color: var(--cf-text-soft); }
+.error { color: var(--cf-case-soft); font-weight: 600; }
+.center { text-align: center; }
+.row { display: flex; gap: var(--cf-s2); flex-wrap: wrap; align-items: center; }
+.stack { display: flex; flex-direction: column; gap: var(--cf-s3); }
+input[type='text'], input:not([type]), input[inputmode], textarea, select {
+  width: 100%; font: inherit; font-size: var(--cf-input-fs); /* iOS 확대 방지 */
+  padding: var(--cf-s3); min-height: var(--cf-tap); border-radius: var(--cf-r-md);
+  border: 1px solid var(--cf-line); background: var(--cf-bg-deep); color: var(--cf-text);
+}
+textarea { min-height: 9em; line-height: var(--cf-lh-body); resize: vertical; }
+::placeholder { color: var(--cf-text-soft); opacity: .8; }
+
+/* 에피소드 제목·진상 제목 */
+.cf-title { font-family: var(--cf-font-doc); }

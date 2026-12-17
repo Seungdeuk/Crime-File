@@ -1,0 +1,6 @@
+/* 진입 스타일시트: 토큰 + 기본. (구 클래스 호환 레이어는 Phase 4 에서 삭제했다. 새 코드는 ui/ 컴포넌트와 토큰만 쓴다.) */
+@import './styles/tokens.css';
+@import './styles/base.css';
+@import './styles/motion.css';
+
+.lead { color: var(--cf-text-soft); font-size: var(--cf-fs-lg); }

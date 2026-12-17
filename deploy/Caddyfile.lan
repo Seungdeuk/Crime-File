@@ -1,0 +1,28 @@
+# CRIME FILE 도메인 없이 쓰는 구성: 같은 Wi-Fi 휴대폰 테스트·로컬 검증. Caddy 내부 CA 로 HTTPS.
+# 시스템 신뢰 저장소를 건드리지 않고(skip_install_trust) 관리 API 도 끈다(admin off).
+# 필요한 환경변수: CF_LAN_HOST(접속에 쓸 주소·이름), CF_WEB_ROOT, CF_LOG_DIR.
+# 선택: CF_HTTPS_PORT(8443), CF_BIND(0.0.0.0), CF_HSTS(max-age=0), CF_BACKEND.
+# 내부 인증서에는 HSTS 를 길게 걸지 않는다 (같은 주소의 다른 개발 서버가 HTTPS 로 강제되는 것을 막는다).
+{
+	admin off
+	skip_install_trust
+	auto_https disable_redirects
+	default_sni {$CF_LAN_HOST}
+	servers {
+		# 같은 Wi-Fi 시험에서 UDP(HTTP/3) 방화벽 허용이 필요 없게 TCP 만 쓴다
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 2m
+		}
+	}
+}
+
+import site.caddy
+
+https://{$CF_LAN_HOST}:{$CF_HTTPS_PORT:8443} {
+	bind {$CF_BIND:0.0.0.0}
+	tls internal
+	import crimefile_site "{$CF_HSTS:max-age=0}"
+}

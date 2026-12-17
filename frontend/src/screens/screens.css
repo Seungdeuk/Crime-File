@@ -1,0 +1,45 @@
+/* 셸 화면(Home/Episode/Join/Lobby) 전용. 값은 토큰만. */
+.cf-hero { position: relative; margin-top: var(--cf-s4); padding-top: var(--cf-s6); }
+.cf-hero__tab { position: absolute; top: calc(-1 * var(--cf-s4)); left: var(--cf-s4); padding: var(--cf-s1) var(--cf-s4); background: var(--cf-accent); color: var(--cf-ink); border-radius: var(--cf-r-sm) var(--cf-r-sm) 0 0; font: 700 var(--cf-fs-xs)/1.6 var(--cf-font-mono); letter-spacing: .12em; }
+.cf-hero__title { margin: 0; font-family: var(--cf-font-doc); font-size: clamp(2rem, 11vw, 3.25rem); letter-spacing: .08em; line-height: 1.1; color: var(--cf-ink); }
+.cf-hero__tag { margin: var(--cf-s2) 0 0; font-size: var(--cf-fs-lg); color: var(--cf-ink-soft); }
+.cf-hero__marker { display: inline-flex; gap: var(--cf-s2); align-items: center; margin-top: var(--cf-s3); font-family: var(--cf-font-ui); font-size: var(--cf-fs-sm); color: var(--cf-ink-soft); }
+.cf-url { word-break: break-all; color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.cf-code { font: 700 var(--cf-fs-xl)/1 var(--cf-font-mono); letter-spacing: .15em; color: var(--cf-marker); }
+.cf-section-title { display: flex; align-items: center; gap: var(--cf-s2); }
+
+.cf-meta { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.cf-chips { display: flex; flex-wrap: wrap; gap: var(--cf-s2); }
+
+.cf-players { list-style: none; padding: 0; margin: 0; }
+.cf-player { display: flex; align-items: center; flex-wrap: wrap; gap: var(--cf-s2); padding: var(--cf-s3) 0; border-bottom: 1px solid var(--cf-line); }
+.cf-player:last-child { border-bottom: 0; }
+.cf-player__name { flex: 1 1 8em; min-width: 0; }
+.cf-checklist { list-style: none; padding: 0; margin: var(--cf-s3) 0; display: flex; flex-direction: column; gap: var(--cf-s1); }
+.cf-checklist li { display: flex; align-items: center; gap: var(--cf-s2); }
+.cf-checklist .is-done { color: var(--cf-ok); }
+.cf-actions { display: flex; flex-direction: column; gap: var(--cf-s3); margin-top: var(--cf-s4); }
+.cf-error__actions { width: min(20rem, 100%); }
+.cf-bullets { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--cf-s2); }
+.cf-genres { display: flex; flex-wrap: wrap; gap: var(--cf-s1); margin: var(--cf-s2) 0; }
+
+/* 사건 기록 목록: 폰 2열 / 태블릿 3열 / 데스크톱 4열. 이 화면만 넓다. */
+.page.cf-home { max-width: 68rem; }
+.cf-home > :not(.cf-catalog) { max-width: calc(var(--cf-page-w) - var(--cf-s4) * 2); margin-inline: auto; }
+.cf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: var(--cf-s3); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 600px) { .cf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .cf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cf-s4); } }
+.cf-grid > li { display: flex; min-width: 0; }
+.cf-case { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--cf-s1); padding: var(--cf-s2); border: var(--cf-bw) solid var(--cf-line); border-radius: var(--cf-r-md); background: var(--cf-bg-raise); box-shadow: var(--cf-shadow-card); color: var(--cf-text); text-decoration: none; line-height: var(--cf-lh-tight); }
+a.cf-case:hover, a.cf-case:focus-visible { border-color: var(--cf-marker); }
+a.cf-case:active { transform: scale(.98); }
+a.cf-case { transition: transform var(--cf-t-press) var(--cf-ease), border-color var(--cf-t-press) var(--cf-ease); }
+.cf-case__poster { position: relative; display: block; }
+.cf-case__lock { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cf-s2); border-radius: var(--cf-r-sm); background: var(--cf-scrim); color: var(--cf-marker); font: 700 var(--cf-fs-sm)/1.3 var(--cf-font-mono); text-align: center; }
+.cf-case__ep { margin-top: var(--cf-s1); color: var(--cf-marker); font: 700 var(--cf-fs-xs)/1.3 var(--cf-font-mono); }
+.cf-case__title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; min-height: calc(2em * var(--cf-lh-tight)); font-weight: 700; word-break: keep-all; overflow-wrap: anywhere; }
+.cf-case__meta { display: flex; flex-wrap: wrap; gap: 0 var(--cf-s2); color: var(--cf-text-soft); font-size: var(--cf-fs-xs); }
+.cf-case--soon .cf-case__title { color: var(--cf-text-soft); }
+/* 잠긴 카드의 그림 자리는 잠금 표시만 보인다 (번호는 카드 아래에 있다) */
+.cf-case--soon .cf-poster__ep, .cf-case--soon .cf-poster__stamp { visibility: hidden; }
+@media (forced-colors: active) { .cf-case { border-color: CanvasText; } }

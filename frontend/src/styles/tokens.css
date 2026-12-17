@@ -1,0 +1,104 @@
+/* CRIME FILE — Art Direction V1.0 디자인 토큰 (유일한 색·간격·글꼴 정의. 화면 CSS 는 값을 직접 쓰지 말고 이 변수만 쓴다) */
+:root {
+  color-scheme: dark;
+
+  /* 승인된 공통 색상 */
+  --cf-bg: #20252d;          /* 메인 배경 */
+  --cf-bg-2: #354352;        /* 보조 배경 */
+  --cf-paper: #e6dfd0;       /* 문서 배경 */
+  --cf-accent: #b5a48b;      /* 보조 강조 */
+  --cf-marker: #d4b14e;      /* 증거 마커 (노란색) */
+  --cf-case: #963c39;        /* 사건 강조 */
+
+  /* 파생 색 (위 6색에서 명도만 조정) */
+  --cf-bg-deep: #181c22;     /* 입력창·패널 안쪽 */
+  --cf-bg-raise: #2a313b;    /* 카드 면 */
+  --cf-line: #46556a;        /* 구분선 (bg-2 보다 약간 밝게) */
+  --cf-ink: #25221c;         /* 종이 위 글자 (paper 대비 11:1) */
+  --cf-ink-soft: #5b5446;    /* 종이 위 보조 글자 (대비 5.6:1) */
+  --cf-text: #e6dfd0;        /* 어두운 면 위 글자 (bg 대비 11:1) */
+  --cf-text-soft: #b9bdc4;   /* 어두운 면 위 보조 글자 (bg 대비 6.5:1) */
+  --cf-case-soft: #d98a86;   /* 어두운 면 위 오류·위험 글자 (bg 대비 5:1) */
+  --cf-ok: #7fb685;          /* 성공·접속 (저채도) */
+  --cf-focus: #f3d77a;       /* 키보드 포커스 링 */
+  --cf-on-marker: #1d1a10;   /* 노란 마커 위 글자 */
+  --cf-marker-hi: #e2c162;   /* 노란 버튼 hover */
+  --cf-on-case: #ffffff;     /* 사건 색 위 글자 */
+  --cf-qr-bg: #ffffff;       /* QR 은 스캔을 위해 항상 흰 바탕 */
+  --cf-qr-ink: #000000;
+  --cf-scrim: rgba(8,10,13,.72);
+  --cf-paper-ok: #2f5f38;    /* 종이 위 성공 글자·테두리 (ok 를 어둡게, paper 대비 5.6:1) */
+  --cf-paper-gold: #6b5416;  /* 종이 위 강조 글자·테두리 (marker 를 어둡게, paper 대비 5.4:1) */
+  --cf-paper-case: var(--cf-case); /* 종이 위 위험·실패 글자 (paper 대비 5.3:1) */
+  --cf-dot-off: var(--cf-line);
+
+  /* 글꼴: 웹폰트를 내려받지 않는다 (시스템 글꼴만) */
+  /* 타이포그래피: 역할별 글꼴 5종 (styles/fonts.css). 긴 대본·대화에는 --cf-font-ui 만 쓴다. */
+  --cf-font-ui: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Segoe UI', 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+  --cf-font-doc: 'Noto Serif KR', 'Nanum Myeongjo', 'Batang', 'AppleMyungjo', Georgia, serif;   /* 에피소드 제목·사건 진상 */
+  --cf-font-mono: 'CF Record Mono', ui-monospace, 'Cascadia Mono', 'D2Coding', Consolas, monospace;  /* 사건 번호·타이머·기록형 증거 */
+  --cf-font-impact: 'Black Han Sans', 'Pretendard Variable', system-ui, sans-serif;   /* 범인 공개·도장 (굵기 400 하나) */
+  --cf-font-letter: 'Gowun Batang', 'Noto Serif KR', 'Batang', serif;   /* 편지·일기형 증거 */
+
+  /* 글자 크기 (rem). 본문 최소 16px */
+  --cf-fs-xs: 0.875rem;
+  --cf-fs-sm: 0.9375rem;
+  --cf-fs-md: 1rem;
+  --cf-fs-lg: 1.125rem;
+  --cf-fs-xl: 1.375rem;
+  --cf-fs-2xl: 1.75rem;
+  --cf-fs-timer: 2.25rem;
+  --cf-lh-tight: 1.3;
+  --cf-lh-body: 1.75;
+  --cf-lh-doc: 1.8;          /* 장문 대본·증거 문서 */
+
+  /* 간격 (4px 기반) */
+  --cf-s1: 4px; --cf-s2: 8px; --cf-s3: 12px; --cf-s4: 16px; --cf-s5: 24px; --cf-s6: 32px; --cf-s7: 48px;
+
+  /* 모양 */
+  --cf-r-xs: 3px; --cf-r-sm: 6px; --cf-r-md: 10px; --cf-r-lg: 16px; --cf-r-pill: 999px;
+  --cf-shadow-card: 0 1px 0 rgba(255,255,255,.04) inset, 0 6px 18px rgba(0,0,0,.28);
+  --cf-shadow-paper: 0 2px 0 rgba(0,0,0,.18), 0 10px 22px rgba(0,0,0,.32);
+
+  /* 선 굵기·고정 크기 */
+  --cf-bw: 1px; --cf-bw-md: 2px; --cf-bw-lg: 3px; --cf-bw-accent: 4px;
+  --cf-focus-w: 3px;
+  --cf-progress-h: 8px;
+  --cf-qr-size: 15rem;       /* QR 안내 자리 (240px) */
+  --cf-input-fs: max(1rem, 16px);   /* iOS 확대 방지: 입력 글자 16px 이상 */
+  --cf-conn-h: 0px;          /* 연결 문제 배너가 있을 때 ConnBanner 가 실제 높이로 갱신 → 고정 헤더 top 보정 */
+  --cf-mini-h: 0px;          /* 작은 고정 타이머가 보일 때의 실제 높이 → scroll-padding·시트 높이 보정 */
+  --cf-body-glow: radial-gradient(75rem 37.5rem at 50% -12.5rem, var(--cf-bg-2) 0%, transparent 70%);
+
+  /* 터치 */
+  --cf-tap: 48px;            /* 최소 터치 영역 */
+  --cf-page-w: 680px;
+  --cf-safe-t: env(safe-area-inset-top, 0px);
+  --cf-safe-r: env(safe-area-inset-right, 0px);
+  --cf-safe-b: env(safe-area-inset-bottom, 0px);
+  --cf-safe-l: env(safe-area-inset-left, 0px);
+  --cf-nav-h: 0px;           /* 폰 하단 탭의 실제 높이(안전 영역 포함). Started 가 갱신한다 */
+
+  /* 동작 */
+  --cf-dur: 160ms;
+  --cf-ease: cubic-bezier(.2,.7,.2,1);
+  --cf-t-press: 120ms;       /* 누름 */
+  --cf-t-tab: 220ms;         /* 탭 표시 막대 */
+  --cf-t-page: 250ms;        /* 화면·카드 진입 */
+  --cf-t-sheet: 300ms;       /* 바텀 시트 */
+  --cf-t-reveal: 700ms;      /* 사건 현장·범인 공개 */
+  --cf-stagger: 50ms;        /* 목록 순차 간격 */
+
+  /* 종이 질감 (이미지 파일 없이 CSS 만) */
+  --cf-paper-tex:
+    radial-gradient(rgba(80,64,40,.06) 1px, transparent 1.4px) 0 0 / 7px 7px,
+    radial-gradient(rgba(255,255,255,.18) 1px, transparent 1.6px) 3px 4px / 11px 11px,
+    linear-gradient(180deg, rgba(255,255,255,.10), rgba(0,0,0,.04));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --cf-dur: 0ms; --cf-t-press: 0ms; --cf-t-tab: 0ms; --cf-t-page: 0ms; --cf-t-sheet: 0ms; --cf-t-reveal: 0ms; --cf-stagger: 0ms; }
+}
+@media (prefers-contrast: more) {
+  :root { --cf-line: #7f8da1; --cf-text-soft: #d3d6db; --cf-ink-soft: #3f3a2f; }
+}

@@ -1,0 +1,287 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import type { StateDTO } from '../api/types.ts'
+import { BoardProvider } from '../components/BoardContext.tsx'
+import EvidenceBoard from '../components/EvidenceBoard.tsx'
+import { boardAvailable, screenKind } from '../game/names.ts'
+import type { ConnStatus } from '../hooks/useRoomState.ts'
+import { Button, Card, SkeletonShape, Tabs, type TabDef } from '../ui/index.tsx'
+import '../game.css'
+import { CaseFileSheet } from './game/CaseFileSheet.tsx'
+import { Discussion } from './game/Discussion.tsx'
+import { FinalDefense } from './game/FinalDefense.tsx'
+import { InvestigationPanel } from './game/InvestigationPanel.tsx'
+import { MiniTimer } from './game/MiniTimer.tsx'
+import { CaseImages, PeoplePanel, type SkipImages } from './game/PeoplePanel.tsx'
+import { useHeaderTooTall, useLargeText } from '../hooks/useLargeText.ts'
+import { McCard, Notices, StatusBar } from './game/PhaseHeader.tsx'
+import { Recovery } from './game/Recovery.tsx'
+import { ResultPanel } from './game/ResultPanel.tsx'
+import { RoleCard } from './game/RoleCard.tsx'
+import { RoundIntro } from './game/RoundIntro.tsx'
+import { SiteMapSheet } from './game/SiteMapSheet.tsx'
+import { StaleNotice } from './game/StaleNotice.tsx'
+import { ScenePanel } from './game/ScenePanel.tsx'
+import { STEP_BODY_ID, StepGuide } from './game/StepGuide.tsx'
+import { HelpSheet } from './game/Tutorial.tsx'
+import { TruthPanel } from './game/TruthPanel.tsx'
+import { VotePanel } from './game/VotePanel.tsx'
+import { useGameNotices } from './game/useGameNotices.ts'
+import { useNavHeight } from './game/useNavHeight.ts'
+
+type Tab = 'play' | 'board' | 'role' | 'people'
+
+interface Common {
+  code: string
+  token: string
+  state: StateDTO
+  onState: (s: StateDTO) => void
+  refresh: () => void
+}
+
+function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStale }: Common & { goBoard: () => void; active: boolean; onStale: (stale: boolean) => void }) {
+  const status = state.room.status
+  if (status === 'RESULT' || status === 'FINISHED') {
+    const result = state.result
+    return (
+      <>
+        {result ? (
+          <ResultPanel state={state} result={result} />
+        ) : (
+          <Card>
+            <p>결과를 불러오는 중...</p>
+            <SkeletonShape kind="list" label="결과를 불러오는 중" />
+          </Card>
+        )}
+        {result?.truth && <TruthPanel token={token} state={state} truth={result.truth} />}
+      </>
+    )
+  }
+  const kind = screenKind(state)
+  const body = () => {
+    switch (kind) {
+      case 'role_read':
+        return <RoleCard code={code} token={token} state={state} active={active} />
+      case 'briefing':
+        return <CaseImages token={token} state={state} />
+      case 'introduction':
+        return <PeoplePanel state={state} token={token} />
+      case 'investigation':
+        return (
+          <>
+            <CaseImages token={token} state={state} onlyCurrentRound />
+            <InvestigationPanel
+              code={code}
+              token={token}
+              state={state}
+              onState={onState}
+              refresh={refresh}
+              onOpenBoard={goBoard}
+              onStale={onStale}
+            />
+          </>
+        )
+      case 'discussion':
+      case 'midgame':
+        return <Discussion state={state} token={token} midgame={kind === 'midgame'} onOpenBoard={goBoard} />
+      case 'final_defense':
+        return <FinalDefense state={state} token={token} onOpenBoard={goBoard} />
+      case 'vote':
+        return <VotePanel code={code} token={token} state={state} onState={onState} refresh={refresh} />
+      default:
+        return null
+    }
+  }
+  // 순서: 지금 할 일(안내 카드) → MC 안내 → 이 단계의 본문.
+  // 사건 현장만은 그림이 먼저다: 폰 첫 화면에 그림이 보여야 한다.
+  return (
+    <>
+      {kind === 'scene' && <ScenePanel token={token} state={state} />}
+      <StepGuide code={code} token={token} state={state} onState={onState} refresh={refresh} />
+      <McCard code={code} token={token} state={state} onState={onState} refresh={refresh} />
+      <div id={STEP_BODY_ID}>{body()}</div>
+    </>
+  )
+}
+
+export function Started({
+  code,
+  token,
+  state,
+  clockOffset,
+  connStatus,
+  onState,
+  refresh,
+}: Common & { clockOffset: number; connStatus?: ConnStatus }) {
+  const [tab, setTab] = useState<Tab>('play')
+  // 한 번 열어 본 탭은 계속 마운트해 두고 hidden 으로만 가린다 (역할 카드 가림 상태·메모·필터 유지).
+  const [visited, setVisited] = useState<Set<Tab>>(() => new Set<Tab>(['play']))
+  const [siteMapOpen, setSiteMapOpen] = useState(false)
+  const [caseFileOpen, setCaseFileOpen] = useState(false)
+  const [staleRound, setStaleRound] = useState(false)
+  const closeCaseFile = useCallback(() => setCaseFileOpen(false), [])
+  const [helpOpen, setHelpOpen] = useState(false)
+  const closeHelp = useCallback(() => setHelpOpen(false), [])
+  const [compact, setCompact] = useState(false)
+  const scrolls = useRef<Partial<Record<Tab, number>>>({})
+  const tabsRef = useRef<HTMLDivElement>(null)
+  const [headEl, setHeadEl] = useState<HTMLElement | null>(null)
+  const large = useLargeText()
+  // 큰 글자·낮은 화면에서는 고정 헤더가 화면을 덮으므로 sticky 를 풀고 탭은 줄 바꿈으로 보인다.
+  const unstick = useHeaderTooTall(headEl, large)
+  const hasBoard = boardAvailable(state)
+  const active: Tab = tab === 'board' && !hasBoard ? 'play' : tab
+
+  const select = useCallback(
+    (t: Tab) => {
+      scrolls.current[active] = window.scrollY
+      setVisited((v) => (v.has(t) ? v : new Set(v).add(t)))
+      setTab(t)
+    },
+    [active],
+  )
+
+  // 탭 전환 후 그 탭에서 보던 스크롤 위치로 돌아간다.
+  useLayoutEffect(() => {
+    if (typeof window.scrollTo === 'function') {
+      try {
+        window.scrollTo(0, scrolls.current[active] ?? 0)
+      } catch {
+        // jsdom 등 스크롤 미지원 환경
+      }
+    }
+  }, [active])
+
+  // 메모 같은 글자를 입력하는 동안(모바일 키보드가 화면을 가림) 고정 헤더를 줄인다.
+  useEffect(() => {
+    const isTyping = (el: EventTarget | null) => el instanceof HTMLElement && (el.tagName === 'TEXTAREA' || (el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'checkbox' && (el as HTMLInputElement).type !== 'radio'))
+    const on = (e: FocusEvent) => { if (isTyping(e.target)) setCompact(true) }
+    const off = () => setCompact(false)
+    document.addEventListener('focusin', on)
+    document.addEventListener('focusout', off)
+    return () => {
+      document.removeEventListener('focusin', on)
+      document.removeEventListener('focusout', off)
+    }
+  }, [])
+
+  useGameNotices(state, connStatus)
+  useNavHeight(tabsRef, compact)
+
+  // 다른 참가자가 새로 공개한 증거: 증거함을 볼 때까지 탭에 점을 단다. 접속할 때 이미 있던 것은 새것이 아니다.
+  const sharedRefs = (state.evidence?.shared ?? []).map((c) => c.ref)
+  const [seenShared, setSeenShared] = useState<ReadonlySet<string>>(() => new Set(sharedRefs))
+  const myRefs = new Set((state.evidence?.mine ?? []).map((c) => c.ref))
+  const unseen = sharedRefs.filter((r) => !seenShared.has(r) && !myRefs.has(r))
+  if (active === 'board' && unseen.length > 0) setSeenShared(new Set(sharedRefs))
+  const dot = unseen.length > 0 && active !== 'board' && (
+    <span className="cf-tab__badge">
+      <span className="sr-only">, 새로 공개된 증거 {unseen.length}건</span>
+    </span>
+  )
+
+  const tabs: TabDef<Tab>[] = [
+    { id: 'play', label: '진행', icon: 'clock' },
+    ...(hasBoard ? [{ id: 'board' as const, label: '증거함', icon: 'file', badge: dot }] : []),
+    { id: 'role', label: '내 역할', icon: 'lock' },
+    { id: 'people', label: '인물', icon: 'people' },
+  ]
+
+  const onTabKeys = (e: KeyboardEvent) => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
+    const i = tabs.findIndex((t) => t.id === active)
+    let n = i
+    if (e.key === 'ArrowRight') n = (i + 1) % tabs.length
+    if (e.key === 'ArrowLeft') n = (i - 1 + tabs.length) % tabs.length
+    if (e.key === 'Home') n = 0
+    if (e.key === 'End') n = tabs.length - 1
+    e.preventDefault()
+    select(tabs[n].id)
+    window.setTimeout(() => tabsRef.current?.querySelectorAll<HTMLElement>('[role="tab"]')[n]?.focus(), 0)
+  }
+
+  // 같은 역할 카드·인물 패널·이미지를 진행 탭과 별도 탭에 두 번 마운트하지 않는다 (이미지·역할 조회 중복 방지).
+  const running = state.room.status === 'RUNNING'
+  const kind = screenKind(state)
+  const roleInPlay = running && kind === 'role_read'
+  const peopleInPlay = running && kind === 'introduction'
+  const skipImages: SkipImages | undefined = !running ? undefined : kind === 'briefing' ? 'all' : kind === 'scene' || kind === 'investigation' || kind === 'discussion' || kind === 'midgame' || kind === 'final_defense' ? 'currentRound' : undefined
+  const siteMap = state.images?.siteMap ?? null
+  const caseFile = state.caseFile ?? null
+  const panel = (t: Tab, label: string) => ({ role: 'tabpanel' as const, className: 'gm-panel', 'aria-label': label, hidden: active !== t })
+  const elsewhere = (label: string) => (
+    <Card>
+      <p>{label}은(는) 지금 &apos;진행&apos; 탭에서 확인하고 있습니다.</p>
+      <Button block onClick={() => select('play')}>진행 탭으로 이동</Button>
+    </Card>
+  )
+
+  return (
+    <BoardProvider code={code} token={token} state={state}>
+    <div className="page gm-shell">
+      <h1 className="gm-title cf-title">{state.room.scenarioTitle}</h1>
+      <p className="muted gm-me">
+        {state.you.nickname} · 좌석 {state.you.seatNo}
+      </p>
+      <header ref={setHeadEl} className={`gm-head${compact ? ' gm-head--compact' : ''}${unstick ? ' gm-head--static' : ''}`}>
+        <StatusBar
+          state={state}
+          clockOffset={clockOffset}
+          connStatus={connStatus}
+          refresh={refresh}
+          onOpenSiteMap={siteMap ? () => setSiteMapOpen(true) : undefined}
+          onOpenCaseFile={caseFile ? () => setCaseFileOpen(true) : undefined}
+          onOpenHelp={() => setHelpOpen(true)}
+        />
+        <div ref={tabsRef} className={`gm-nav${compact ? ' gm-nav--typing' : ''}`} onKeyDown={onTabKeys}>
+          <Tabs tabs={tabs} value={active} onChange={select} label="게임 화면 전환" slide />
+        </div>
+      </header>
+      {unstick && <MiniTimer state={state} clockOffset={clockOffset} head={headEl} reconnecting={connStatus === 'reconnecting'} />}
+      <Notices state={state} />
+      {staleRound && running && <StaleNotice onClose={() => setStaleRound(false)} />}
+      <RoundIntro state={state} />
+
+      <div {...panel('play', '진행')}>
+        <PlayTab
+          code={code}
+          token={token}
+          state={state}
+          onState={onState}
+          refresh={refresh}
+          goBoard={() => select('board')}
+          active={active === 'play'}
+          onStale={setStaleRound}
+        />
+      </div>
+      {visited.has('role') && (
+        <div {...panel('role', '내 역할')}>
+          {roleInPlay ? elsewhere('내 역할 카드') : <RoleCard code={code} token={token} state={state} active={active === 'role'} />}
+          <Recovery code={code} token={token} />
+        </div>
+      )}
+      {visited.has('people') && (
+        <div {...panel('people', '인물')}>
+          {peopleInPlay ? elsewhere('등장인물') : <PeoplePanel state={state} token={token} skipImages={skipImages} />}
+        </div>
+      )}
+      {hasBoard && visited.has('board') && (
+        <div {...panel('board', '증거함')}>
+          <EvidenceBoard code={code} token={token} state={state} onState={onState} refresh={refresh} onStale={setStaleRound} />
+        </div>
+      )}
+      <SiteMapSheet open={siteMapOpen} onClose={() => setSiteMapOpen(false)} siteMap={siteMap} token={token} />
+      <HelpSheet open={helpOpen} onClose={closeHelp} rules={caseFile?.rules ?? []} />
+      {caseFile && (
+        <CaseFileSheet
+          open={caseFileOpen}
+          onClose={closeCaseFile}
+          caseFile={caseFile}
+          currentRoundIndex={running ? (state.phase?.roundIndex ?? null) : null}
+          sceneImage={state.images?.scene ?? null}
+          token={token}
+        />
+      )}
+    </div>
+    </BoardProvider>
+  )
+}

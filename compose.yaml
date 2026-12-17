@@ -1,0 +1,84 @@
+name: crimefile-dev
+services:
+  db:
+    image: pgvector/pgvector:0.8.7-pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: crimefile_dev
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256 --encoding=UTF8
+    command: ["postgres", "-c", "log_statement=none", "-c", "log_min_error_statement=panic", "-c", "log_error_verbosity=terse"]
+    volumes:
+      - pg17:/var/lib/postgresql/data
+      - ./deploy/postgres/init.sql:/docker-entrypoint-initdb.d/10-crimefile.sql:ro
+    secrets: [db_admin, db_app]
+    ports:
+      - "127.0.0.1:55432:5432"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$(cat /run/secrets/db_app)" psql -X -h 127.0.0.1 -U crimefile_app -d crimefile_dev -wAt
+          -c "SELECT 1 FROM pg_extension WHERE extname='vector'" | grep -qx 1
+      interval: 5s
+      timeout: 4s
+      retries: 20
+      start_period: 10s
+    networks: [database]
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/postgres/Dockerfile
+      target: api
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PUBLIC_BASE_URL: http://127.0.0.1:18080
+      SCENARIO_DIR: /srv/fixtures
+      TRUSTED_PROXY: "1"
+      TRUSTED_PROXY_HOPS: "1"
+      LOG_LEVEL: WARNING
+    secrets: [db_app, game_secret]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health',timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [database, game]
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/postgres/Dockerfile
+      target: web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:18080:8080"
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [game]
+
+networks:
+  database: {}
+  game: {}
+
+volumes:
+  pg17: {}
+
+secrets:
+  db_admin:
+    file: ${CF_DEV_SECRETS_DIR:?CF_DEV_SECRETS_DIR required}/db_admin
+  db_app:
+    file: ${CF_DEV_SECRETS_DIR:?CF_DEV_SECRETS_DIR required}/db_app
+  game_secret:
+    file: ${CF_DEV_SECRETS_DIR:?CF_DEV_SECRETS_DIR required}/game_secret

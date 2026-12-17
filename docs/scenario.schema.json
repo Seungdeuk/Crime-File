@@ -1,0 +1,836 @@
+{
+  "$defs": {
+    "Advance": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/AdvanceMode",
+          "default": "timer",
+          "description": "`timer`: 시간이 다 되면 다음으로. `all_ready`: 착석한 참가자 전원이 진행에 동의하면 시간 전에도 다음으로 (접속이 끊긴 참가자는 자동 동의 아님, 시간 상한은 항상 적용). `vote` 라운드는 `timer`만 가능."
+        }
+      },
+      "title": "Advance",
+      "type": "object"
+    },
+    "AdvanceMode": {
+      "enum": [
+        "timer",
+        "all_ready"
+      ],
+      "title": "AdvanceMode",
+      "type": "string"
+    },
+    "Area": {
+      "additionalProperties": false,
+      "description": "그림 위의 누르는 영역. 모두 **원본 그림 크기에 대한 비율**이다 (왼쪽 위가 0, 0). `x+w`, `y+h` 는 1 이하.",
+      "properties": {
+        "x": {
+          "description": "왼쪽 위 x (0~1)",
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "description": "왼쪽 위 y (0~1)",
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "w": {
+          "description": "너비 (0~1)",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "W",
+          "type": "number"
+        },
+        "h": {
+          "description": "높이 (0~1)",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "H",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "title": "Area",
+      "type": "object"
+    },
+    "CaseRecord": {
+      "additionalProperties": false,
+      "description": "게임 중 \"사건 기록\" 화면에서 모든 참가자가 다시 볼 수 있는 공개 정보 (감식 결과, 공통 사건 정보). **비밀을 쓰지 말 것.**",
+      "properties": {
+        "id": {
+          "description": "기록 ID. 공통 + Variant 를 합쳐 유일해야 한다.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "제목 (예: `1차 감식 결과`)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "paragraphs": {
+          "description": "본문 문단",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Paragraphs",
+          "type": "array"
+        },
+        "visibleFromRound": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 라운드가 시작되는 시점부터 공개. 생략하면 게임 시작부터.",
+          "title": "Visiblefromround"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "paragraphs"
+      ],
+      "title": "CaseRecord",
+      "type": "object"
+    },
+    "Character": {
+      "additionalProperties": false,
+      "description": "공통 캐릭터 풀의 **공개** 정보. 비공개 정보는 Variant 의 roles 에 둔다.",
+      "properties": {
+        "id": {
+          "description": "캐릭터 ID. 시나리오 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "캐릭터 이름",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "age": {
+          "description": "나이",
+          "maximum": 120,
+          "minimum": 0,
+          "title": "Age",
+          "type": "integer"
+        },
+        "job": {
+          "description": "직업",
+          "minLength": 1,
+          "title": "Job",
+          "type": "string"
+        },
+        "persona": {
+          "description": "성격 및 말투 (연기 가이드)",
+          "minLength": 1,
+          "title": "Persona",
+          "type": "string"
+        },
+        "publicBio": {
+          "description": "모두에게 공개되는 자기소개",
+          "minLength": 1,
+          "title": "Publicbio",
+          "type": "string"
+        },
+        "portrait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "캐릭터 이미지 경로. `assets/` 기준, 반드시 `public/`으로 시작.",
+          "title": "Portrait"
+        },
+        "victimTie": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "피해자와의 **공개** 관계 한 줄 (짧게, 선택). 게임 시작 후 모두에게 보인다. 비공개인 역할의 `relationToVictim` 과 별개이며 비밀을 쓰지 않는다.",
+          "title": "Victimtie"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "age",
+        "job",
+        "persona",
+        "publicBio"
+      ],
+      "title": "Character",
+      "type": "object"
+    },
+    "Difficulty": {
+      "enum": [
+        "beginner",
+        "intermediate",
+        "advanced"
+      ],
+      "title": "Difficulty",
+      "type": "string"
+    },
+    "EstimatedMinutes": {
+      "additionalProperties": false,
+      "properties": {
+        "min": {
+          "description": "예상 최소 플레이 시간(분)",
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Min",
+          "type": "integer"
+        },
+        "max": {
+          "description": "예상 최대 플레이 시간(분). `min` 이상이어야 한다.",
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Max",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "title": "EstimatedMinutes",
+      "type": "object"
+    },
+    "Hotspot": {
+      "additionalProperties": false,
+      "description": "장소 상세 그림 위의 조사할 수 있는 오브젝트. 증거가 있든 없든 같은 방식으로 쓴다.",
+      "properties": {
+        "x": {
+          "description": "왼쪽 위 x (0~1)",
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "description": "왼쪽 위 y (0~1)",
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Y",
+          "type": "number"
+        },
+        "w": {
+          "description": "너비 (0~1)",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "W",
+          "type": "number"
+        },
+        "h": {
+          "description": "높이 (0~1)",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "H",
+          "type": "number"
+        },
+        "id": {
+          "description": "오브젝트 ID. 그 장소 안에서 유일. 증거의 `hotspotId` 가 참조한다. 정답을 암시하지 않는 이름을 쓴다.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "description": "화면에 보이는 오브젝트 이름. 그림에서 보이는 것을 중립적으로 부른다 (예: `서랍`).",
+          "minLength": 1,
+          "title": "Label",
+          "type": "string"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "조사했을 때만 보이는 객관적인 설명 (선택). 증거가 아닌 일반 소품에도 쓸 수 있다.",
+          "title": "Note"
+        },
+        "zoomImage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "조사했을 때만 보이는 확대 그림 (선택). `assets/` 기준, 반드시 `private/`으로 시작.",
+          "title": "Zoomimage"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h",
+        "id",
+        "label"
+      ],
+      "title": "Hotspot",
+      "type": "object"
+    },
+    "Investigation": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/InvestigationMode",
+          "default": "evidence",
+          "description": "`evidence`(생략 시 기본): 장소의 봉인된 증거 카드를 1장씩 열어본다. `location`: 장소를 고르면 그 장소의 해당 라운드 증거를 전부 본다. `hotspot`: 평면도에서 장소를 고른 뒤 상세 그림의 오브젝트를 하나씩 조사해 증거를 찾는다."
+        },
+        "charges": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 라운드에서 참가자 1명이 쓸 수 있는 조사 횟수. `evidence` 모드: 열어볼 증거 카드 수 (**필수**). `location`·`hotspot` 모드: 조사할 장소 수 (생략하면 **2**).",
+          "title": "Charges"
+        },
+        "objectsPerLocation": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`hotspot` 모드 전용: 고른 장소마다 조사할 수 있는 오브젝트 수 (생략하면 **3**).",
+          "title": "Objectsperlocation"
+        },
+        "locations": {
+          "description": "이 라운드에서 조사할 수 있는 장소 ID 목록",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Locations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "locations"
+      ],
+      "title": "Investigation",
+      "type": "object"
+    },
+    "InvestigationMode": {
+      "enum": [
+        "evidence",
+        "location",
+        "hotspot"
+      ],
+      "title": "InvestigationMode",
+      "type": "string"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "장소 ID. 시나리오 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "description": "화면에 표시되는 장소 이름",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "description": "장소 설명 (조사 화면에 표시)",
+          "minLength": 1,
+          "title": "Description",
+          "type": "string"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "장소 **미리보기** 이미지 경로(조사 전에도 보임, 단서를 담지 말 것). `assets/` 기준 상대경로이며 반드시 `public/`으로 시작. 예: `public/lane.png`",
+          "title": "Image"
+        },
+        "detailImage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "장소 **상세** 이미지 경로. 그 장소를 조사한 참가자에게만 보인다. `assets/` 기준, 반드시 `private/`으로 시작.",
+          "title": "Detailimage"
+        },
+        "mapArea": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Area"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "평면도(`siteMap`)에서 이 장소를 누르는 영역. `hotspot` 방식 라운드의 장소에는 필수."
+        },
+        "hotspots": {
+          "description": "상세 그림 위의 오브젝트 목록. `hotspot` 방식 라운드의 장소에는 필수.",
+          "items": {
+            "$ref": "#/$defs/Hotspot"
+          },
+          "title": "Hotspots",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Options": {
+      "additionalProperties": false,
+      "properties": {
+        "revealVoters": {
+          "default": true,
+          "description": "결과 공개 시 누가 누구에게 투표했는지도 공개할지 여부",
+          "title": "Revealvoters",
+          "type": "boolean"
+        },
+        "revoteDiscussionSec": {
+          "default": 90,
+          "description": "동률일 때 재토론 시간(초)",
+          "maximum": 900,
+          "minimum": 10,
+          "title": "Revotediscussionsec",
+          "type": "integer"
+        },
+        "revoteSec": {
+          "default": 60,
+          "description": "재투표 제한 시간(초)",
+          "maximum": 600,
+          "minimum": 10,
+          "title": "Revotesec",
+          "type": "integer"
+        },
+        "revealStepSec": {
+          "default": 5,
+          "description": "결과 공개 1~4단계 각각의 표시 시간(초)",
+          "maximum": 60,
+          "minimum": 1,
+          "title": "Revealstepsec",
+          "type": "integer"
+        },
+        "revealAllEvidenceAfterGame": {
+          "default": false,
+          "description": "`true`면 결과가 모두 공개된 뒤(게임 종료) 발견 여부와 상관없이 **모든 증거**의 원문·이미지·장소·라운드·해설을 열람할 수 있다. 게임 중에는 영향이 없다.",
+          "title": "Revealallevidenceaftergame",
+          "type": "boolean"
+        }
+      },
+      "title": "Options",
+      "type": "object"
+    },
+    "Round": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "라운드 ID. 시나리오 안에서 유일. 증거·privateUpdates 가 이 ID를 참조한다.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/RoundType",
+          "description": "라운드 유형. 엔진이 지원하는 값만 가능."
+        },
+        "title": {
+          "description": "화면에 표시되는 라운드 이름",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "mcText": {
+          "description": "자동 MC 안내문 (라운드 시작 때 표시). 공통 사건 변화는 여기에 쓴다.",
+          "minLength": 1,
+          "title": "Mctext",
+          "type": "string"
+        },
+        "durationSec": {
+          "description": "제한 시간(초). 모든 라운드에 필수이며 진행이 멈추지 않도록 하는 상한이다.",
+          "maximum": 3600,
+          "minimum": 5,
+          "title": "Durationsec",
+          "type": "integer"
+        },
+        "advance": {
+          "$ref": "#/$defs/Advance",
+          "description": "라운드 진행 방식"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "라운드 시작 때 보여줄 이미지 경로. `assets/` 기준, 반드시 `public/`으로 시작. `scene` 라운드에서는 이 그림이 '사건 현장' 이미지다(모두에게 공개되므로 수사로 얻을 단서를 담지 말 것).",
+          "title": "Image"
+        },
+        "investigation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Investigation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`investigation` 유형 라운드에서만 필수, 그 외에는 쓰면 안 된다."
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "title",
+        "mcText",
+        "durationSec"
+      ],
+      "title": "Round",
+      "type": "object"
+    },
+    "RoundType": {
+      "enum": [
+        "role_read",
+        "briefing",
+        "introduction",
+        "scene",
+        "investigation",
+        "discussion",
+        "vote"
+      ],
+      "title": "RoundType",
+      "type": "string"
+    },
+    "Victim": {
+      "additionalProperties": false,
+      "description": "관계도 가운데에 놓는 피해자의 공개 정보. 게임 시작 후 모두에게 보인다.",
+      "properties": {
+        "name": {
+          "description": "피해자(사건의 피해 대상) 이름",
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "intro": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "짧은 소개 (선택). 비밀을 쓰지 않는다.",
+          "title": "Intro"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "Victim",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "스키마 버전. 현재 1 고정.",
+      "title": "Schemaversion",
+      "type": "integer"
+    },
+    "id": {
+      "description": "시나리오 ID. 폴더 이름과 같게 쓰는 것을 권장.",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "episode": {
+      "description": "에피소드 번호 (테스트용 예시는 0)",
+      "minimum": 0,
+      "title": "Episode",
+      "type": "integer"
+    },
+    "title": {
+      "description": "시나리오 제목",
+      "minLength": 1,
+      "title": "Title",
+      "type": "string"
+    },
+    "publicSynopsis": {
+      "description": "**공개용** 사건 소개. 시나리오 목록에 보이므로 범인·진상을 절대 쓰지 말 것.",
+      "minLength": 1,
+      "title": "Publicsynopsis",
+      "type": "string"
+    },
+    "genres": {
+      "description": "장르 목록",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Genres",
+      "type": "array"
+    },
+    "difficulty": {
+      "$ref": "#/$defs/Difficulty",
+      "description": "추리 난이도"
+    },
+    "estimatedMinutes": {
+      "$ref": "#/$defs/EstimatedMinutes",
+      "description": "예상 플레이 시간"
+    },
+    "supportedPlayers": {
+      "description": "지원 인원. 4·5·6 중에서 고르며, 각 인원마다 `variants/<인원>.json` 파일이 정확히 하나씩 있어야 한다.",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "title": "Supportedplayers",
+      "type": "array"
+    },
+    "props": {
+      "description": "게임 준비물",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "title": "Props",
+      "type": "array"
+    },
+    "poster": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "대표 이미지 경로. `assets/` 기준, 반드시 `public/`으로 시작. 없으면 기본 포스터 사용.",
+      "title": "Poster"
+    },
+    "victimPortrait": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "피해자 초상화 경로. 게임 시작 후 모두에게 보인다. `assets/` 기준, 반드시 `public/`으로 시작.",
+      "title": "Victimportrait"
+    },
+    "briefingImage": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "사건 브리핑 이미지 경로. 게임 시작 후 모두에게 보인다. `assets/` 기준, 반드시 `public/`으로 시작.",
+      "title": "Briefingimage"
+    },
+    "siteMap": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "전체 현장 배치도 경로. 게임 시작 후 모두에게 보인다(조사 전에도). 단서를 담지 말 것. `assets/` 기준, 반드시 `public/`으로 시작.",
+      "title": "Sitemap"
+    },
+    "imageAlt": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "description": "이미지 대체 텍스트. 키 = 이 파일(scenario.json)에 쓴 이미지 경로, 값 = 대체 텍스트. 화면 읽기·이미지 로딩 실패 시 표시된다.",
+      "title": "Imagealt",
+      "type": "object"
+    },
+    "rules": {
+      "description": "화면에 표시되는 규칙 문구 목록",
+      "items": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Rules",
+      "type": "array"
+    },
+    "options": {
+      "$ref": "#/$defs/Options",
+      "description": "게임 옵션"
+    },
+    "locations": {
+      "description": "조사 장소 목록",
+      "items": {
+        "$ref": "#/$defs/Location"
+      },
+      "minItems": 1,
+      "title": "Locations",
+      "type": "array"
+    },
+    "characters": {
+      "description": "공통 캐릭터 풀 (Variant 의 cast 가 이 중에서 출연자를 고른다)",
+      "items": {
+        "$ref": "#/$defs/Character"
+      },
+      "minItems": 4,
+      "title": "Characters",
+      "type": "array"
+    },
+    "rounds": {
+      "description": "라운드 목록 (진행 순서). `vote` 라운드는 정확히 1개이고 마지막이어야 한다.",
+      "items": {
+        "$ref": "#/$defs/Round"
+      },
+      "minItems": 2,
+      "title": "Rounds",
+      "type": "array"
+    },
+    "caseRecords": {
+      "description": "모든 인원판에 공통인 공개 사건 기록(감식 결과 등). 선택.",
+      "items": {
+        "$ref": "#/$defs/CaseRecord"
+      },
+      "title": "Caserecords",
+      "type": "array"
+    },
+    "version": {
+      "anyOf": [
+        {
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "작가가 적는 판 번호 (선택, 예: `1.0`). 시나리오 목록에 보인다. 방 고정은 이 값이 아니라 내용 해시로 한다.",
+      "title": "Version"
+    },
+    "victim": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Victim"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "관계도 가운데에 놓는 피해자 (선택). 게임 시작 후 모두에게 보인다. 초상화는 `victimPortrait`."
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "id",
+    "episode",
+    "title",
+    "publicSynopsis",
+    "genres",
+    "difficulty",
+    "estimatedMinutes",
+    "supportedPlayers",
+    "rules",
+    "locations",
+    "characters",
+    "rounds"
+  ],
+  "title": "CRIME FILE scenario.json",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

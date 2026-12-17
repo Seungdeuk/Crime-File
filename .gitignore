@@ -1,0 +1,108 @@
+# ── 비공개 시나리오 (본편). 저장소가 Public이므로 절대 커밋하지 않는다 ──
+private_scenarios/
+**/private_scenarios/
+[Pp]rivate_scenarios/
+*scenarios_private*/
+*.zip
+*.7z
+*.rar
+*.tar
+*.tgz
+*.gz
+*.bak
+
+# 기본 차단: backend/scenarios 에서는 공개 예시(EP.00)만 추적한다.
+# 새 공개 시나리오를 추가하려면 PUBLIC_ALLOWLIST 와 아래 예외에 함께 추가해야 한다.
+backend/scenarios/*
+!backend/scenarios/ep00-lost-trophy/
+!backend/scenarios/PUBLIC_ALLOWLIST
+!backend/scenarios/PUBLIC_MANIFEST.sha256
+
+# ── 비밀·로컬 설정 ──
+.env
+.env.*
+!.env.example
+*.env
+*.env.*
+!*.env.example
+!.env.example
+.gcloud/
+.config/gcloud/
+application_default_credentials.json
+*service-account*.json
+*service_account*.json
+*serviceAccount*.json
+*credentials*.json
+*gcp-key*.json
+*firebase-adminsdk*.json
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+
+# ── 데이터베이스 ──
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-journal
+*.sqlite*-journal
+*.dump
+*.backup
+*.sql
+!backend/app/db/schema.sql
+!backend/app/db/postgres_v[0-9]*.sql
+!deploy/postgres/init.sql
+!deploy/postgres/runtime_grants.sql
+backups/
+migration-backups/
+pgdata/
+
+# ── Python ──
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+
+# ── Node / 프론트엔드 ──
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# ── 런타임 데이터 (SQLite DB 등) ──
+backend/data/
+
+# ── 기타 ──
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.claude/
+
+# 시나리오 작성 키트 ZIP 은 산출물이므로 추적하지 않는다 (*.zip 규칙)
+
+# Phase 5 테스트 원본 보고(로컬 경로·호스트명 포함). 집계 JSON 만 추적한다.
+reports/**/*.xml
+reports/**/frontend.json
+reports/
+test-results/
+playwright-report/
+coverage/
+*.log
+logs/
+*.har
+.coverage*
+/archive/prototype/

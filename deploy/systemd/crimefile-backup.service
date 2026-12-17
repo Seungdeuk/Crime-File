@@ -1,0 +1,10 @@
+# /etc/systemd/system/crimefile-backup.service — 앱 실행 중에도 안전한 온라인 백업
+[Unit]
+Description=CRIME FILE SQLite backup
+
+[Service]
+Type=oneshot
+User=crimefile
+Group=crimefile
+UMask=0077
+ExecStart=/opt/crimefile/current/venv/bin/python /opt/crimefile/current/tools/ops/backup_db.py --db /var/lib/crimefile/crimefile.db --out /var/lib/crimefile/backups --keep 14

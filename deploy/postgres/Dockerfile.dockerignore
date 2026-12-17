@@ -1,0 +1,21 @@
+# 루트 빌드 컨텍스트에서 런타임 코드와 지정된 합성 자료만 허용한다.
+**
+!backend/app/**/*.py
+!backend/app/db/*.sql
+!backend/tests/fixtures/scenarios/syn-location/scenario.json
+!backend/tests/fixtures/scenarios/syn-location/variants/*.json
+!backend/tests/fixtures/scenarios/syn-location/assets/**/*.png
+!deploy/postgres-runtime.lock
+!deploy/postgres/run_api.py
+!deploy/postgres/Caddyfile
+!frontend/index.html
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/tsconfig*.json
+!frontend/vite.config.ts
+!frontend/src/**/*.ts
+!frontend/src/**/*.tsx
+!frontend/src/**/*.css
+!frontend/src/**/*.woff2
+!frontend/public/favicon.svg
+!frontend/public/licenses/*-OFL.txt

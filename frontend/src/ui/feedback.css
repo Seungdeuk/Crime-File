@@ -1,0 +1,19 @@
+.cf-spinner { display: inline-flex; align-items: center; gap: var(--cf-s2); color: var(--cf-text-soft); }
+.cf-spinner__ring { width: 1.2em; height: 1.2em; border: var(--cf-bw-lg) solid var(--cf-line); border-top-color: var(--cf-marker); border-radius: 50%; animation: cf-spin 900ms linear infinite; }
+@keyframes cf-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .cf-spinner__ring { animation: none; border-top-color: var(--cf-line); border-right-color: var(--cf-marker); } }
+
+.cf-empty { text-align: center; padding: var(--cf-s6) var(--cf-s4); display: flex; flex-direction: column; align-items: center; gap: var(--cf-s2); color: var(--cf-text-soft); }
+.cf-empty h3 { color: var(--cf-text); margin: 0; }
+
+.cf-pill { display: inline-flex; align-items: center; gap: var(--cf-s1); padding: calc(var(--cf-s1) / 2) var(--cf-s3); border-radius: var(--cf-r-pill); border: 1px solid var(--cf-line); font-size: var(--cf-fs-xs); color: var(--cf-text-soft); }
+.cf-pill--connected { border-color: var(--cf-ok); color: var(--cf-ok); }
+.cf-pill--polling { border-color: var(--cf-marker); color: var(--cf-marker); }
+.cf-pill--reconnecting, .cf-pill--offline { border-color: var(--cf-case-soft); color: var(--cf-case-soft); }
+
+.cf-toasts { position: fixed; left: 0; right: 0; bottom: calc(var(--cf-s4) + max(var(--cf-safe-b), var(--cf-nav-h))); z-index: 110; display: flex; flex-direction: column; align-items: center; gap: var(--cf-s2); padding: 0 var(--cf-s3); pointer-events: none; }
+.cf-toast { pointer-events: auto; display: flex; align-items: center; gap: var(--cf-s2); max-width: min(var(--cf-page-w), 100%); padding: var(--cf-s2) var(--cf-s2) var(--cf-s2) var(--cf-s4); background: var(--cf-bg-deep); border: 1px solid var(--cf-line); border-left: var(--cf-bw-accent) solid var(--cf-accent); border-radius: var(--cf-r-md); box-shadow: var(--cf-shadow-card); }
+.cf-toast--ok { border-left-color: var(--cf-ok); }
+.cf-toast--error { border-left-color: var(--cf-case); }
+.cf-toast__x { display: grid; place-items: center; min-width: var(--cf-tap); min-height: var(--cf-tap); background: transparent; border: 0; color: var(--cf-text-soft); cursor: pointer; }
+.cf-toast { animation: cf-rise var(--cf-t-page) var(--cf-ease) backwards; }

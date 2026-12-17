@@ -1,0 +1,76 @@
+# CRIME FILE 공통 사이트 설정. Caddyfile(공인 도메인)과 Caddyfile.lan(내부 인증서)이 함께 import 한다.
+# 필요한 환경변수: CF_WEB_ROOT(프런트 빌드 폴더), CF_LOG_DIR(접근 로그 폴더).
+# 선택: CF_BACKEND(기본 127.0.0.1:8000).
+# 인자: {args[0]} = Strict-Transport-Security 값.
+# img-src blob: 는 인증이 필요한 게임 이미지를 blob URL 로 표시하기 때문이다. 인라인 스크립트·data:·eval 은 허용하지 않는다.
+(crimefile_headers) {
+	header {
+		Strict-Transport-Security "{args[0]}"
+		Content-Security-Policy "default-src 'self'; img-src 'self' blob:; connect-src 'self' wss://{http.request.hostport}; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
+		Referrer-Policy "no-referrer"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		-Server
+		defer
+	}
+}
+
+(crimefile_site) {
+	root * "{$CF_WEB_ROOT}"
+	encode zstd gzip
+
+	# 앱의 본문 한도(16 KiB)보다 넉넉하게. 거대한 본문은 프록시에서 끊는다.
+	request_body {
+		max_size 64KB
+	}
+
+	# 모든 응답(오류 응답 포함)에 붙는 보안 헤더. 앱이 붙인 같은 이름의 헤더는 덮어쓴다(중복 없음).
+	import crimefile_headers "{args[0]}"
+
+	# Caddy 가 만드는 오류 응답(없는 정적 파일 404, 앱이 꺼져 있을 때 502)에도 같은 헤더를 붙인다.
+	handle_errors {
+		import crimefile_headers "{args[0]}"
+		respond "{err.status_code} {err.status_text}"
+	}
+
+	handle /api/* {
+		reverse_proxy {$CF_BACKEND:127.0.0.1:8000} {
+			# 클라이언트가 보낸 XFF 를 버리고 Caddy 가 본 접속 주소만 넘긴다 (TRUSTED_PROXY=1, HOPS=1)
+			header_up X-Forwarded-For {remote_host}
+		}
+	}
+
+	# 해시가 붙은 정적 파일: 오래 캐시. 없는 파일은 index.html 로 대체하지 않고 404.
+	handle /assets/* {
+		@present file
+		header @present Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# SPA fallback (/r/<방코드> 등). index.html 은 매번 재검증한다.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	# 접근 로그: 하루 또는 10MiB 마다 순환, 순환 파일은 14개·14일까지. 방 코드·요청 헤더는 남기지 않고 IP 는 대역만 남긴다.
+	log {
+		output file "{$CF_LOG_DIR}/access.log" {
+			roll_size 10MiB
+			roll_interval 24h
+			roll_keep 14
+			roll_keep_for 336h
+		}
+		format filter {
+			wrap json
+			fields {
+				request>uri regexp "(/rooms/|/r/)[^/?]+" "${1}-"
+				request>headers delete
+				request>remote_ip ip_mask 24 48
+				request>client_ip ip_mask 24 48
+				resp_headers delete
+			}
+		}
+	}
+}

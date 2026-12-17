@@ -1,0 +1,1820 @@
+{
+  "$defs": {
+    "AdvanceMode": {
+      "enum": [
+        "timer",
+        "all_ready"
+      ],
+      "title": "AdvanceMode",
+      "type": "string"
+    },
+    "AdvancePatch": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdvanceMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "AdvancePatch",
+      "type": "object"
+    },
+    "CaseRecord": {
+      "additionalProperties": false,
+      "description": "게임 중 \"사건 기록\" 화면에서 모든 참가자가 다시 볼 수 있는 공개 정보 (감식 결과, 공통 사건 정보). **비밀을 쓰지 말 것.**",
+      "properties": {
+        "id": {
+          "description": "기록 ID. 공통 + Variant 를 합쳐 유일해야 한다.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "제목 (예: `1차 감식 결과`)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "paragraphs": {
+          "description": "본문 문단",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Paragraphs",
+          "type": "array"
+        },
+        "visibleFromRound": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 라운드가 시작되는 시점부터 공개. 생략하면 게임 시작부터.",
+          "title": "Visiblefromround"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "paragraphs"
+      ],
+      "title": "CaseRecord",
+      "type": "object"
+    },
+    "CharacterPatch": {
+      "additionalProperties": false,
+      "description": "Variant 에서 공통 캐릭터의 공개 정보 일부를 덮어쓴다. 쓴 필드만 바뀐다. `id` 는 바꿀 수 없다.",
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "age": {
+          "anyOf": [
+            {
+              "maximum": 120,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age"
+        },
+        "job": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job"
+        },
+        "persona": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Persona"
+        },
+        "publicBio": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publicbio"
+        },
+        "portrait": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Portrait"
+        },
+        "victimTie": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Victimtie"
+        }
+      },
+      "title": "CharacterPatch",
+      "type": "object"
+    },
+    "CharacterReveal": {
+      "additionalProperties": false,
+      "description": "게임 종료 후 모두에게 공개하려고 **작가가 따로 쓰는** 인물 해설. 역할 대본은 자동 공개되지 않는다.",
+      "properties": {
+        "secrets": {
+          "description": "공개할 비밀",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Secrets",
+          "type": "array"
+        },
+        "relationships": {
+          "description": "숨겨진 관계",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Relationships",
+          "type": "array"
+        },
+        "motive": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "실제 행동 동기",
+          "title": "Motive"
+        },
+        "notes": {
+          "description": "사건 관련 해설",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "title": "CharacterReveal",
+      "type": "object"
+    },
+    "ChatContent": {
+      "additionalProperties": false,
+      "properties": {
+        "participants": {
+          "description": "대화 참여자 이름",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 2,
+          "title": "Participants",
+          "type": "array"
+        },
+        "messages": {
+          "description": "메시지 목록 (순서대로)",
+          "items": {
+            "$ref": "#/$defs/ChatMessage"
+          },
+          "minItems": 1,
+          "title": "Messages",
+          "type": "array"
+        }
+      },
+      "required": [
+        "participants",
+        "messages"
+      ],
+      "title": "ChatContent",
+      "type": "object"
+    },
+    "ChatEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "증거 ID. 이 Variant 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "증거 제목 (봉인된 카드에도 보임)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "teaser": {
+          "description": "열어보기 전에 장소 화면에 보이는 짧은 힌트. **내용을 누설하지 말 것.**",
+          "minLength": 1,
+          "title": "Teaser",
+          "type": "string"
+        },
+        "locationId": {
+          "description": "발견되는 장소 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Locationid",
+          "type": "string"
+        },
+        "hotspotId": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`hotspot` 모드: 이 증거가 나오는 오브젝트 ID (그 장소의 `hotspots`). `hotspot` 라운드에서 얻는 증거는 필수.",
+          "title": "Hotspotid"
+        },
+        "availableRounds": {
+          "description": "조사할 수 있는 라운드 ID 목록 (모두 `investigation` 라운드여야 하고, 그 라운드의 조사 장소에 `locationId`가 포함되어야 함)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Availablerounds",
+          "type": "array"
+        },
+        "mandatory": {
+          "default": false,
+          "description": "`true`면 놓치더라도 `mandatoryRevealBy` 라운드가 끝날 때 자동으로 공용 증거함에 공개",
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "mandatoryRevealBy": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`mandatory`가 `true`일 때 필수. 이 라운드가 끝나면 자동 공개. 최종 토론 이후는 불가.",
+          "title": "Mandatoryrevealby"
+        },
+        "tags": {
+          "$ref": "#/$defs/EvidenceTags",
+          "description": "작성 보조 태그 (린트용)"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "enum": [
+                "document",
+                "receipt",
+                "photo",
+                "object",
+                "letter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "화면 표현 힌트 (선택). 내용은 바꾸지 않는다. `document` 문서, `receipt` 영수증, `photo` 사진 틀, `object` 발견 물품, `letter` 편지·일기.",
+          "title": "Presentation"
+        },
+        "type": {
+          "const": "chat",
+          "title": "Type",
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/ChatContent"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "teaser",
+        "locationId",
+        "availableRounds",
+        "type",
+        "content"
+      ],
+      "title": "ChatEvidence",
+      "type": "object"
+    },
+    "ChatMessage": {
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "description": "보낸 사람 이름",
+          "minLength": 1,
+          "title": "From",
+          "type": "string"
+        },
+        "text": {
+          "description": "메시지 내용",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "시각 표시 (예: `18:42`)",
+          "title": "Time"
+        }
+      },
+      "required": [
+        "from",
+        "text"
+      ],
+      "title": "ChatMessage",
+      "type": "object"
+    },
+    "EvidenceKind": {
+      "description": "증거 분류. `tags.kind` 로 쓴 값은 서버 전용이며 응답에 넣지 않는다. 종료 후 공개할 분류는 `solution.evidenceNotes` 에 따로 적는다.",
+      "enum": [
+        "decisive",
+        "connective",
+        "alibi",
+        "red_herring",
+        "macguffin",
+        "narrative"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "EvidenceNote": {
+      "additionalProperties": false,
+      "description": "게임 종료 후 \"전체 증거 기록\"에 보이는 증거 해설. `options.revealAllEvidenceAfterGame` 이 켜져 있어야 표시된다.",
+      "properties": {
+        "meaning": {
+          "description": "이 증거의 실제 의미",
+          "minLength": 1,
+          "title": "Meaning",
+          "type": "string"
+        },
+        "links": {
+          "description": "연결되는 다른 증거 ID (이 Variant 안)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "title": "Links",
+          "type": "array"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "종료 후 **공개**할 분류 (decisive, red_herring 등). `tags.kind` 는 자동으로 공개되지 않으므로 보여주려면 여기에 적는다."
+        }
+      },
+      "required": [
+        "meaning"
+      ],
+      "title": "EvidenceNote",
+      "type": "object"
+    },
+    "EvidenceTags": {
+      "additionalProperties": false,
+      "description": "작성 보조용 태그. 린트에만 쓰이며 **클라이언트로 전송되지 않는다.**",
+      "properties": {
+        "pointsTo": {
+          "description": "이 증거가 가리키는(의심하게 만드는) 캐릭터 ID들",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "title": "Pointsto",
+          "type": "array"
+        },
+        "kind": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceKind"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "증거 분류 (decisive/connective/alibi/red_herring/macguffin/narrative). 제작·검수용이며 플레이어에게 전달되지 않는다. 엔진은 분류나 비율을 강제하지 않는다."
+        }
+      },
+      "title": "EvidenceTags",
+      "type": "object"
+    },
+    "ImageContent": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "description": "이미지 경로. `assets/` 기준, 반드시 `private/`으로 시작. 인증된 API로만 제공된다.",
+          "title": "Asset",
+          "type": "string"
+        },
+        "caption": {
+          "description": "이미지 설명",
+          "minLength": 1,
+          "title": "Caption",
+          "type": "string"
+        },
+        "transcript": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이미지 속 글자·내용을 옮겨 적은 판독 텍스트 (선택). 이미지를 못 보거나 읽기 어려울 때 함께 표시된다.",
+          "title": "Transcript"
+        }
+      },
+      "required": [
+        "asset",
+        "caption"
+      ],
+      "title": "ImageContent",
+      "type": "object"
+    },
+    "ImageEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "증거 ID. 이 Variant 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "증거 제목 (봉인된 카드에도 보임)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "teaser": {
+          "description": "열어보기 전에 장소 화면에 보이는 짧은 힌트. **내용을 누설하지 말 것.**",
+          "minLength": 1,
+          "title": "Teaser",
+          "type": "string"
+        },
+        "locationId": {
+          "description": "발견되는 장소 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Locationid",
+          "type": "string"
+        },
+        "hotspotId": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`hotspot` 모드: 이 증거가 나오는 오브젝트 ID (그 장소의 `hotspots`). `hotspot` 라운드에서 얻는 증거는 필수.",
+          "title": "Hotspotid"
+        },
+        "availableRounds": {
+          "description": "조사할 수 있는 라운드 ID 목록 (모두 `investigation` 라운드여야 하고, 그 라운드의 조사 장소에 `locationId`가 포함되어야 함)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Availablerounds",
+          "type": "array"
+        },
+        "mandatory": {
+          "default": false,
+          "description": "`true`면 놓치더라도 `mandatoryRevealBy` 라운드가 끝날 때 자동으로 공용 증거함에 공개",
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "mandatoryRevealBy": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`mandatory`가 `true`일 때 필수. 이 라운드가 끝나면 자동 공개. 최종 토론 이후는 불가.",
+          "title": "Mandatoryrevealby"
+        },
+        "tags": {
+          "$ref": "#/$defs/EvidenceTags",
+          "description": "작성 보조 태그 (린트용)"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "enum": [
+                "document",
+                "receipt",
+                "photo",
+                "object",
+                "letter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "화면 표현 힌트 (선택). 내용은 바꾸지 않는다. `document` 문서, `receipt` 영수증, `photo` 사진 틀, `object` 발견 물품, `letter` 편지·일기.",
+          "title": "Presentation"
+        },
+        "type": {
+          "const": "image",
+          "title": "Type",
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/ImageContent"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "teaser",
+        "locationId",
+        "availableRounds",
+        "type",
+        "content"
+      ],
+      "title": "ImageEvidence",
+      "type": "object"
+    },
+    "InvestigationPatch": {
+      "additionalProperties": false,
+      "properties": {
+        "charges": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Charges"
+        },
+        "objectsPerLocation": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Objectsperlocation"
+        },
+        "locations": {
+          "anyOf": [
+            {
+              "items": {
+                "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Locations"
+        }
+      },
+      "title": "InvestigationPatch",
+      "type": "object"
+    },
+    "KeyEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "evidenceId": {
+          "description": "이 Variant 의 증거 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Evidenceid",
+          "type": "string"
+        },
+        "explanation": {
+          "description": "이 증거가 사건을 푸는 데 왜 중요한지 해설",
+          "minLength": 1,
+          "title": "Explanation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "evidenceId",
+        "explanation"
+      ],
+      "title": "KeyEvidence",
+      "type": "object"
+    },
+    "PrivateUpdate": {
+      "additionalProperties": false,
+      "description": "특정 역할에게만, 지정 라운드가 시작된 뒤부터 열람되는 추가 정보 (중반 반전·스토리 전개용).",
+      "properties": {
+        "id": {
+          "description": "역할 안에서 유일한 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "visibleFromRound": {
+          "description": "이 라운드가 **시작되는 시점부터** 공개. 라운드 ID이며 `vote` 라운드는 불가.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Visiblefromround",
+          "type": "string"
+        },
+        "title": {
+          "description": "제목",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "body": {
+          "description": "본문",
+          "minLength": 1,
+          "title": "Body",
+          "type": "string"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "이 개인 정보에 딸린 이미지 경로. 해당 역할에게만 보인다. `assets/` 기준, 반드시 `private/`으로 시작.",
+          "title": "Image"
+        }
+      },
+      "required": [
+        "id",
+        "visibleFromRound",
+        "title",
+        "body"
+      ],
+      "title": "PrivateUpdate",
+      "type": "object"
+    },
+    "Puzzle": {
+      "additionalProperties": false,
+      "description": "`hotspot` 방식의 퍼즐형 증거 획득. 오브젝트를 조사하면 문제가 나오고, 맞히면 보상 증거를 얻는다. 정답·해설은 서버 전용.",
+      "properties": {
+        "id": {
+          "description": "퍼즐 ID. 이 Variant 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "locationId": {
+          "description": "퍼즐이 있는 장소 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Locationid",
+          "type": "string"
+        },
+        "hotspotId": {
+          "description": "퍼즐이 걸린 오브젝트 ID (그 장소의 `hotspots`). 한 오브젝트에 퍼즐 1개.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Hotspotid",
+          "type": "string"
+        },
+        "title": {
+          "description": "퍼즐 제목",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "prompt": {
+          "description": "문제 글 (문단 목록)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Prompt",
+          "type": "array"
+        },
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "문제 그림 (선택). `assets/` 기준, 반드시 `private/`으로 시작. 발견한 사람에게만 보인다.",
+          "title": "Image"
+        },
+        "input": {
+          "$ref": "#/$defs/PuzzleInput",
+          "description": "입력 방식"
+        },
+        "answers": {
+          "description": "허용 정답 목록. NFKC·앞뒤 공백·연속 공백·영문 대소문자를 무시하고 비교한다.",
+          "items": {
+            "maxLength": 64,
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Answers",
+          "type": "array"
+        },
+        "ignoreSpaces": {
+          "default": false,
+          "description": "`true`면 비교할 때 모든 공백을 무시",
+          "title": "Ignorespaces",
+          "type": "boolean"
+        },
+        "discoverRounds": {
+          "description": "조사로 발견할 수 있는 `hotspot` 수사 라운드 ID. 보상 증거의 `availableRounds` 와 같아야 한다.",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Discoverrounds",
+          "type": "array"
+        },
+        "solveRounds": {
+          "description": "정답을 낼 수 있는 수사 라운드 ID (생략 = `discoverRounds`)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "title": "Solverounds",
+          "type": "array"
+        },
+        "discussionAccess": {
+          "default": "view",
+          "description": "발견 뒤 토론 라운드에서: `none` 안 보임, `view` 다시 보기, `solve` 정답 제출 가능",
+          "enum": [
+            "none",
+            "view",
+            "solve"
+          ],
+          "title": "Discussionaccess",
+          "type": "string"
+        },
+        "hints": {
+          "description": "단계별 힌트 (최대 2개, 순서대로 연다)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Hints",
+          "type": "array"
+        },
+        "rewards": {
+          "description": "맞히면 받는 증거 ID. 퍼즐과 같은 장소·오브젝트여야 한다.",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Rewards",
+          "type": "array"
+        },
+        "explanation": {
+          "description": "풀이 해설 (게임 종료 후에만 공개)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Explanation",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "locationId",
+        "hotspotId",
+        "title",
+        "prompt",
+        "input",
+        "answers",
+        "discoverRounds",
+        "rewards",
+        "explanation"
+      ],
+      "title": "Puzzle",
+      "type": "object"
+    },
+    "PuzzleInput": {
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "description": "`digits` 숫자 자판, `text` 글자 입력",
+          "enum": [
+            "digits",
+            "text"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "length": {
+          "anyOf": [
+            {
+              "maximum": 64,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "정답 자리 수 (선택). 쓰면 화면에 자리 수가 보여 힌트가 된다.",
+          "title": "Length"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "title": "PuzzleInput",
+      "type": "object"
+    },
+    "RecordContent": {
+      "additionalProperties": false,
+      "properties": {
+        "heading": {
+          "description": "문서 제목 (영수증, 통화 기록, 문자 등)",
+          "minLength": 1,
+          "title": "Heading",
+          "type": "string"
+        },
+        "lines": {
+          "description": "기록 줄 목록",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Lines",
+          "type": "array"
+        }
+      },
+      "required": [
+        "heading",
+        "lines"
+      ],
+      "title": "RecordContent",
+      "type": "object"
+    },
+    "RecordEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "증거 ID. 이 Variant 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "증거 제목 (봉인된 카드에도 보임)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "teaser": {
+          "description": "열어보기 전에 장소 화면에 보이는 짧은 힌트. **내용을 누설하지 말 것.**",
+          "minLength": 1,
+          "title": "Teaser",
+          "type": "string"
+        },
+        "locationId": {
+          "description": "발견되는 장소 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Locationid",
+          "type": "string"
+        },
+        "hotspotId": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`hotspot` 모드: 이 증거가 나오는 오브젝트 ID (그 장소의 `hotspots`). `hotspot` 라운드에서 얻는 증거는 필수.",
+          "title": "Hotspotid"
+        },
+        "availableRounds": {
+          "description": "조사할 수 있는 라운드 ID 목록 (모두 `investigation` 라운드여야 하고, 그 라운드의 조사 장소에 `locationId`가 포함되어야 함)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Availablerounds",
+          "type": "array"
+        },
+        "mandatory": {
+          "default": false,
+          "description": "`true`면 놓치더라도 `mandatoryRevealBy` 라운드가 끝날 때 자동으로 공용 증거함에 공개",
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "mandatoryRevealBy": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`mandatory`가 `true`일 때 필수. 이 라운드가 끝나면 자동 공개. 최종 토론 이후는 불가.",
+          "title": "Mandatoryrevealby"
+        },
+        "tags": {
+          "$ref": "#/$defs/EvidenceTags",
+          "description": "작성 보조 태그 (린트용)"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "enum": [
+                "document",
+                "receipt",
+                "photo",
+                "object",
+                "letter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "화면 표현 힌트 (선택). 내용은 바꾸지 않는다. `document` 문서, `receipt` 영수증, `photo` 사진 틀, `object` 발견 물품, `letter` 편지·일기.",
+          "title": "Presentation"
+        },
+        "type": {
+          "const": "record",
+          "title": "Type",
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/RecordContent"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "teaser",
+        "locationId",
+        "availableRounds",
+        "type",
+        "content"
+      ],
+      "title": "RecordEvidence",
+      "type": "object"
+    },
+    "Relation": {
+      "additionalProperties": false,
+      "properties": {
+        "to": {
+          "description": "관계 상대 캐릭터 ID (cast 안에 있어야 함, 자기 자신 불가)",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "To",
+          "type": "string"
+        },
+        "text": {
+          "description": "관계 설명",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "public": {
+          "default": false,
+          "description": "`true`면 모든 참가자에게 공개되는 관계, `false`면 본인에게만 보임",
+          "title": "Public",
+          "type": "boolean"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "관계도 선 위에 쓰는 짧은 설명 (선택). 공개 범위는 이 관계의 `public` 을 따른다.",
+          "title": "Label"
+        }
+      },
+      "required": [
+        "to",
+        "text"
+      ],
+      "title": "Relation",
+      "type": "object"
+    },
+    "Role": {
+      "additionalProperties": false,
+      "description": "출연자 1명의 **비공개** 역할 정보. 본인에게만 전달된다.",
+      "properties": {
+        "relationToVictim": {
+          "description": "피해자(사건의 피해 대상, 예: 사라진 물건의 주인)와의 관계",
+          "minLength": 1,
+          "title": "Relationtovictim",
+          "type": "string"
+        },
+        "relations": {
+          "description": "다른 출연자와의 관계",
+          "items": {
+            "$ref": "#/$defs/Relation"
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "whereabouts": {
+          "description": "사건 당일 행적",
+          "minLength": 1,
+          "title": "Whereabouts",
+          "type": "string"
+        },
+        "knownFacts": {
+          "description": "본인만 알고 있는 사실",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Knownfacts",
+          "type": "array"
+        },
+        "secrets": {
+          "description": "숨기고 싶은 비밀",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Secrets",
+          "type": "array"
+        },
+        "goal": {
+          "description": "개인 목표 (MVP에서는 표시만 하며 점수에 반영하지 않음)",
+          "minLength": 1,
+          "title": "Goal",
+          "type": "string"
+        },
+        "actingNotes": {
+          "default": "",
+          "description": "추가 연기 지침",
+          "title": "Actingnotes",
+          "type": "string"
+        },
+        "isCulprit": {
+          "description": "범인 여부. Variant 전체에서 정확히 1명만 `true`.",
+          "title": "Isculprit",
+          "type": "boolean"
+        },
+        "culpritBrief": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "범인에게만 제공되는 진상·행동 요령. **범인 역할은 필수, 그 외는 반드시 null/생략.**",
+          "title": "Culpritbrief"
+        },
+        "privateUpdates": {
+          "description": "라운드 이후 추가로 공개되는 개인 정보 (선택)",
+          "items": {
+            "$ref": "#/$defs/PrivateUpdate"
+          },
+          "title": "Privateupdates",
+          "type": "array"
+        },
+        "summary": {
+          "description": "역할 화면 첫 장의 핵심 요약 (선택). 대본에 없는 사실을 넣지 않는다.",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Summary",
+          "type": "array"
+        },
+        "timeline": {
+          "description": "개인 행적 (선택, 적은 순서대로 표시)",
+          "items": {
+            "$ref": "#/$defs/RoleTimelineEntry"
+          },
+          "title": "Timeline",
+          "type": "array"
+        },
+        "heard": {
+          "description": "남에게 들은 사실 (선택)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Heard",
+          "type": "array"
+        },
+        "guesses": {
+          "description": "본인의 추측 (선택)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Guesses",
+          "type": "array"
+        },
+        "unknowns": {
+          "description": "본인이 모르는 것 (선택)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Unknowns",
+          "type": "array"
+        },
+        "answerGuide": {
+          "default": "",
+          "description": "말하기 지침 (선택). 범인·무고 모두 쓰는 칸이며 같은 위치에 표시된다.",
+          "title": "Answerguide",
+          "type": "string"
+        },
+        "fullScript": {
+          "description": "상세 대본 원문 문단 (선택)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "title": "Fullscript",
+          "type": "array"
+        }
+      },
+      "required": [
+        "relationToVictim",
+        "whereabouts",
+        "goal",
+        "isCulprit"
+      ],
+      "title": "Role",
+      "type": "object"
+    },
+    "RoleTimelineEntry": {
+      "additionalProperties": false,
+      "description": "본인이 아는 자기 행적 한 줄 (본인에게만 전달).",
+      "properties": {
+        "time": {
+          "description": "시각 또는 시간대. 원고 표현 그대로 쓴다 (예: `18:40`, `리허설 직후`). 엔진은 해석·정렬하지 않는다.",
+          "minLength": 1,
+          "title": "Time",
+          "type": "string"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "장소 (아는 경우만)",
+          "title": "Place"
+        },
+        "text": {
+          "description": "직접 한 행동·겪은 일",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        },
+        "met": {
+          "description": "그때 만난 인물의 캐릭터 ID (선택). cast 안에 있어야 하며 자기 자신은 쓸 수 없다. 본인에게만 전달.",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "title": "Met",
+          "type": "array"
+        }
+      },
+      "required": [
+        "time",
+        "text"
+      ],
+      "title": "RoleTimelineEntry",
+      "type": "object"
+    },
+    "RoundPatch": {
+      "additionalProperties": false,
+      "description": "Variant 에서 라운드의 일부 값을 덮어쓴다. 허용 필드는 아래뿐이며 `id`/`type`/`title` 은 바꿀 수 없다.",
+      "properties": {
+        "durationSec": {
+          "anyOf": [
+            {
+              "maximum": 3600,
+              "minimum": 5,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Durationsec"
+        },
+        "mcText": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mctext"
+        },
+        "advance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AdvancePatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "investigation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/InvestigationPatch"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "RoundPatch",
+      "type": "object"
+    },
+    "Solution": {
+      "additionalProperties": false,
+      "description": "정답. 결과 공개 단계에서만 전달된다.",
+      "properties": {
+        "culpritId": {
+          "description": "범인 캐릭터 ID. `isCulprit: true`인 역할과 같아야 한다.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Culpritid",
+          "type": "string"
+        },
+        "motive": {
+          "description": "범행 동기",
+          "minLength": 1,
+          "title": "Motive",
+          "type": "string"
+        },
+        "truth": {
+          "description": "사건의 전체 진상 (이야기 문단)",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Truth",
+          "type": "array"
+        },
+        "timeline": {
+          "description": "사건 당일 실제 시간표",
+          "items": {
+            "$ref": "#/$defs/TimelineEntry"
+          },
+          "minItems": 1,
+          "title": "Timeline",
+          "type": "array"
+        },
+        "keyEvidence": {
+          "description": "주요 증거 해설",
+          "items": {
+            "$ref": "#/$defs/KeyEvidence"
+          },
+          "minItems": 1,
+          "title": "Keyevidence",
+          "type": "array"
+        },
+        "endings": {
+          "description": "캐릭터별 후일담. **cast 전원**에 대해 있어야 한다. 키 = 캐릭터 ID.",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]{0,47}$": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+          },
+          "title": "Endings",
+          "type": "object"
+        },
+        "truthImage": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "사건 진상 이미지 경로. 결과가 모두 공개된 뒤에만 보인다. `assets/` 기준, 반드시 `private/`으로 시작.",
+          "title": "Truthimage"
+        },
+        "endingImages": {
+          "description": "캐릭터별 엔딩 이미지 경로 (선택). 키 = cast 캐릭터 ID, 값은 `private/` 경로. 결과가 모두 공개된 뒤에만 보인다.",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]{0,47}$": {
+              "type": "string"
+            }
+          },
+          "propertyNames": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+          },
+          "title": "Endingimages",
+          "type": "object"
+        },
+        "evidenceNotes": {
+          "description": "종료 후 전체 증거 기록의 해설 (선택). 키 = 증거 ID.",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]{0,47}$": {
+              "$ref": "#/$defs/EvidenceNote"
+            }
+          },
+          "propertyNames": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+          },
+          "title": "Evidencenotes",
+          "type": "object"
+        },
+        "characterReveals": {
+          "description": "종료 후 인물별 비밀 공개 (선택). 키 = 캐릭터 ID. 하나라도 쓰면 **cast 전원**에 대해 써야 한다.",
+          "patternProperties": {
+            "^[a-z0-9][a-z0-9-]{0,47}$": {
+              "$ref": "#/$defs/CharacterReveal"
+            }
+          },
+          "propertyNames": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+          },
+          "title": "Characterreveals",
+          "type": "object"
+        }
+      },
+      "required": [
+        "culpritId",
+        "motive",
+        "truth",
+        "timeline",
+        "keyEvidence",
+        "endings"
+      ],
+      "title": "Solution",
+      "type": "object"
+    },
+    "TextContent": {
+      "additionalProperties": false,
+      "properties": {
+        "paragraphs": {
+          "description": "문단 목록",
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Paragraphs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "paragraphs"
+      ],
+      "title": "TextContent",
+      "type": "object"
+    },
+    "TextEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "증거 ID. 이 Variant 안에서 유일.",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "title": {
+          "description": "증거 제목 (봉인된 카드에도 보임)",
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "teaser": {
+          "description": "열어보기 전에 장소 화면에 보이는 짧은 힌트. **내용을 누설하지 말 것.**",
+          "minLength": 1,
+          "title": "Teaser",
+          "type": "string"
+        },
+        "locationId": {
+          "description": "발견되는 장소 ID",
+          "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+          "title": "Locationid",
+          "type": "string"
+        },
+        "hotspotId": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`hotspot` 모드: 이 증거가 나오는 오브젝트 ID (그 장소의 `hotspots`). `hotspot` 라운드에서 얻는 증거는 필수.",
+          "title": "Hotspotid"
+        },
+        "availableRounds": {
+          "description": "조사할 수 있는 라운드 ID 목록 (모두 `investigation` 라운드여야 하고, 그 라운드의 조사 장소에 `locationId`가 포함되어야 함)",
+          "items": {
+            "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Availablerounds",
+          "type": "array"
+        },
+        "mandatory": {
+          "default": false,
+          "description": "`true`면 놓치더라도 `mandatoryRevealBy` 라운드가 끝날 때 자동으로 공용 증거함에 공개",
+          "title": "Mandatory",
+          "type": "boolean"
+        },
+        "mandatoryRevealBy": {
+          "anyOf": [
+            {
+              "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "`mandatory`가 `true`일 때 필수. 이 라운드가 끝나면 자동 공개. 최종 토론 이후는 불가.",
+          "title": "Mandatoryrevealby"
+        },
+        "tags": {
+          "$ref": "#/$defs/EvidenceTags",
+          "description": "작성 보조 태그 (린트용)"
+        },
+        "presentation": {
+          "anyOf": [
+            {
+              "enum": [
+                "document",
+                "receipt",
+                "photo",
+                "object",
+                "letter"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "화면 표현 힌트 (선택). 내용은 바꾸지 않는다. `document` 문서, `receipt` 영수증, `photo` 사진 틀, `object` 발견 물품, `letter` 편지·일기.",
+          "title": "Presentation"
+        },
+        "type": {
+          "const": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "content": {
+          "$ref": "#/$defs/TextContent"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "teaser",
+        "locationId",
+        "availableRounds",
+        "type",
+        "content"
+      ],
+      "title": "TextEvidence",
+      "type": "object"
+    },
+    "TimelineEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "time": {
+          "description": "시각 표시",
+          "minLength": 1,
+          "title": "Time",
+          "type": "string"
+        },
+        "text": {
+          "description": "그 시각에 실제로 일어난 일",
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "time",
+        "text"
+      ],
+      "title": "TimelineEntry",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "players": {
+      "description": "이 Variant 의 인원 수. 파일 이름(`<인원>.json`)과 같아야 한다.",
+      "maximum": 6,
+      "minimum": 4,
+      "title": "Players",
+      "type": "integer"
+    },
+    "cast": {
+      "description": "이 인원판의 출연자 ID 목록 (공통 캐릭터 풀에서 선택). 길이 = `players`.",
+      "items": {
+        "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`",
+        "pattern": "^[a-z0-9][a-z0-9-]{0,47}$",
+        "type": "string"
+      },
+      "minItems": 4,
+      "title": "Cast",
+      "type": "array"
+    },
+    "characterPatches": {
+      "description": "출연자의 공개 정보 덮어쓰기 (선택). 키 = 캐릭터 ID (cast 안에 있어야 함).",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]{0,47}$": {
+          "$ref": "#/$defs/CharacterPatch"
+        }
+      },
+      "propertyNames": {
+        "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+      },
+      "title": "Characterpatches",
+      "type": "object"
+    },
+    "roundPatches": {
+      "description": "라운드 시간·조사 횟수 등 덮어쓰기 (선택). 키 = 라운드 ID.",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]{0,47}$": {
+          "$ref": "#/$defs/RoundPatch"
+        }
+      },
+      "propertyNames": {
+        "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+      },
+      "title": "Roundpatches",
+      "type": "object"
+    },
+    "roles": {
+      "description": "출연자별 비공개 역할. **cast 전원**에 대해 있어야 한다. 키 = 캐릭터 ID.",
+      "patternProperties": {
+        "^[a-z0-9][a-z0-9-]{0,47}$": {
+          "$ref": "#/$defs/Role"
+        }
+      },
+      "propertyNames": {
+        "description": "소문자 영문/숫자/하이픈, 최대 48자. 예: `owner`, `r-inv1`"
+      },
+      "title": "Roles",
+      "type": "object"
+    },
+    "evidence": {
+      "description": "이 인원판의 증거 목록",
+      "items": {
+        "description": "증거. `type`에 따라 `content` 형식이 달라진다 (text / image / chat / record).",
+        "discriminator": {
+          "mapping": {
+            "chat": "#/$defs/ChatEvidence",
+            "image": "#/$defs/ImageEvidence",
+            "record": "#/$defs/RecordEvidence",
+            "text": "#/$defs/TextEvidence"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/TextEvidence"
+          },
+          {
+            "$ref": "#/$defs/ImageEvidence"
+          },
+          {
+            "$ref": "#/$defs/ChatEvidence"
+          },
+          {
+            "$ref": "#/$defs/RecordEvidence"
+          }
+        ]
+      },
+      "minItems": 1,
+      "title": "Evidence",
+      "type": "array"
+    },
+    "imageAlt": {
+      "additionalProperties": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "description": "이 파일(variants/<인원>.json)에 쓴 이미지 경로의 대체 텍스트. 키 = 이미지 경로, 값 = 대체 텍스트.",
+      "title": "Imagealt",
+      "type": "object"
+    },
+    "solution": {
+      "$ref": "#/$defs/Solution",
+      "description": "이 인원판의 정답"
+    },
+    "caseRecords": {
+      "description": "이 인원판에만 있는 공개 사건 기록 (공통 기록 뒤에 붙는다). 선택.",
+      "items": {
+        "$ref": "#/$defs/CaseRecord"
+      },
+      "title": "Caserecords",
+      "type": "array"
+    },
+    "puzzles": {
+      "description": "퍼즐형 증거 (선택, `hotspot` 방식 전용). 에피소드당 2~3개 권장.",
+      "items": {
+        "$ref": "#/$defs/Puzzle"
+      },
+      "title": "Puzzles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "players",
+    "cast",
+    "roles",
+    "evidence",
+    "solution"
+  ],
+  "title": "CRIME FILE variants/<N>.json",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

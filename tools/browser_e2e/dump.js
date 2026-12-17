@@ -1,0 +1,2 @@
+const t = await b.tab(typeof TAB === 'undefined' ? 'host' : TAB)
+return await t.fn(() => [...document.querySelectorAll('button,[role=button],[role=tab],a[href],input,textarea,select,summary')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.tagName + '|' + (e.getAttribute('aria-label') || '') + '|' + (e.innerText || e.value || '').slice(0, 30).split(String.fromCharCode(10)).join(' ') + '|' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height) + (e.disabled ? '|DIS' : '')))

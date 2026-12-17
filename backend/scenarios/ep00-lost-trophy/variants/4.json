@@ -1,0 +1,148 @@
+{
+  "players": 4,
+  "cast": ["owner", "winner", "staff", "host"],
+  "roundPatches": {
+    "r-inv1": { "investigation": { "charges": 3 } },
+    "r-talk2": { "durationSec": 120 }
+  },
+  "roles": {
+    "owner": {
+      "relationToVictim": "트로피의 주인이자 대회 주최자. 직접 맞춘 특별 제작품이다.",
+      "relations": [
+        { "to": "winner", "text": "올해 우승자. 시끄럽지만 아끼는 단골 선수다.", "public": true },
+        { "to": "host", "text": "시상식 진행을 맡긴 오랜 지인. 연출 욕심이 많아 걱정이다.", "public": false }
+      ],
+      "whereabouts": "18:00부터 사무실에서 시상식 순서를 정리했고, 18:25에 창고에 들러 트로피가 있는 것을 확인했다.",
+      "knownFacts": ["트로피는 오늘 처음 공개하려던 특별 제작품이다."],
+      "secrets": ["트로피에 보험을 들지 않았다."],
+      "goal": "시상식이 열리기 전에 트로피를 되찾는다.",
+      "actingNotes": "화를 내다가도 금세 걱정하는 아저씨 말투로.",
+      "isCulprit": false,
+      "privateUpdates": [
+        { "id": "owner-recall", "visibleFromRound": "r-talk1", "title": "문득 떠오른 기억", "body": "오늘 오후 진행자가 창고 근처를 어슬렁거리던 모습이 떠올랐다. 확신은 없다. 말할지 말지는 당신이 정한다." }
+      ]
+    },
+    "winner": {
+      "relationToVictim": "트로피를 받게 될 올해 대회 우승자.",
+      "relations": [
+        { "to": "owner", "text": "10년째 다니는 단골이다. 사장님은 잔소리꾼이지만 좋은 분이다.", "public": true }
+      ],
+      "whereabouts": "18:15부터 카운터 앞에서 신발을 빌리고 음료를 사 마시며 계속 대기했다.",
+      "knownFacts": ["18:30쯤 직원이 창고 쪽으로 서둘러 가는 것을 보았다."],
+      "secrets": ["우승 소감 연설을 준비하지 못해 거울 앞에서 연습하다 시상식 순서를 놓칠 뻔했다."],
+      "goal": "트로피를 받고 무사히 우승 소감을 말한다.",
+      "actingNotes": "허세를 부리다가 긴장하면 말이 꼬인다.",
+      "isCulprit": false
+    },
+    "staff": {
+      "relationToVictim": "트로피 유리장 청소를 맡은 직원.",
+      "relations": [
+        { "to": "host", "text": "진행자가 오늘 유난히 자주 말을 걸었다.", "public": false }
+      ],
+      "whereabouts": "18:10부터 18:45까지 레인을 청소했고, 18:40에 창고를 열어 보고 트로피가 없는 것을 발견했다.",
+      "knownFacts": ["창고 열쇠는 카운터 장부에 적고 빌려 간다."],
+      "secrets": ["진행자의 부탁을 거절하느라 '사장님이 안 된대요'라고 메시지를 보냈다."],
+      "goal": "내가 의심받지 않게 사건의 순서를 정확히 설명한다.",
+      "actingNotes": "빠르게 말하고 눈치를 많이 본다.",
+      "isCulprit": false
+    },
+    "host": {
+      "relationToVictim": "시상식을 진행하는 대회 진행자.",
+      "relations": [
+        { "to": "owner", "text": "사장님과 오래 알았지만 '연출'을 두고 자주 부딪힌다.", "public": false }
+      ],
+      "whereabouts": "18:20에 마이크 케이블함 열쇠를 빌려 창고에 들어갔고, 18:50에 열쇠를 반납했다.",
+      "knownFacts": ["시상식 오프닝에서 트로피가 깜짝 등장하는 연출을 혼자 준비했다."],
+      "secrets": ["연출을 위해 허락 없이 소품 상자를 만들었다."],
+      "goal": "끝까지 들키지 않고 시상식에서 깜짝 등장 연출을 성공시킨다.",
+      "actingNotes": "당황해도 방송 톤을 잃지 않는다.",
+      "isCulprit": true,
+      "culpritBrief": "당신이 범인이다. 18:30에 창고 유리장에서 트로피를 꺼내 소품 상자에 넣고, 18:35에 볼링공 반납대 뒤에 숨겼다. 시상식 오프닝 깜짝 연출로 쓰려던 것이고 사장에게 말하지 않았다. 이제 일이 커져 말을 못 하고 있다. 거짓말을 해도 되지만 확인 가능한 증거와 어긋나지 않게 하라.",
+      "privateUpdates": [
+        { "id": "host-worry", "visibleFromRound": "r-inv2", "title": "초조해진 마음", "body": "누군가 반납대 뒤 상자를 발견할까 불안하다. 시상식은 19시다. 화제를 돌릴지, 의심을 다른 곳으로 돌릴지 정하라." }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "id": "ev-glass-log", "type": "record", "title": "창고 유리장 점검 기록", "teaser": "유리장 옆 벽에 붙은 점검표",
+      "locationId": "storage", "availableRounds": ["r-inv1", "r-inv2"], "mandatory": true, "mandatoryRevealBy": "r-talk1",
+      "content": { "heading": "유리장 점검표", "lines": ["18:25 오달수 — 트로피 이상 없음", "18:40 김하루 — 유리장 열려 있음, 트로피 없음"] }
+    },
+    {
+      "id": "ev-key-log", "type": "record", "title": "열쇠 대여 장부", "teaser": "카운터 서랍 속 장부",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "열쇠 대여 장부", "lines": ["18:05 김하루 — 청소도구함 열쇠", "18:20 마이크 장 — 마이크 케이블함 열쇠 (창고 열쇠와 같은 고리)", "18:50 마이크 장 — 반납"] },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-confetti", "type": "text", "title": "반짝이는 종이 가루", "teaser": "창고 바닥에 뭔가 흩어져 있다",
+      "locationId": "storage", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "paragraphs": ["창고 바닥에 은색 종이 가루가 흩어져 있다. 시상식 소품용 컨페티와 똑같아 보인다."] },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-winner-pos", "type": "record", "title": "포스기 영수증", "teaser": "카운터 포스기에서 뽑은 종이",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "포스 기록", "lines": ["18:15 한강타 — 신발 대여", "18:22 한강타 — 음료 1", "18:32 한강타 — 음료 1 추가"] }
+    },
+    {
+      "id": "ev-owner-memo", "type": "text", "title": "사장님의 메모", "teaser": "카운터 벽에 붙은 포스트잇",
+      "locationId": "counter", "availableRounds": ["r-inv2"],
+      "content": { "paragraphs": ["\"트로피는 시상식 전까지 아무도 만지지 말 것! 특히 진행자 양반, 또 '연출'한다고 설치지 말고.\" — 오달수"] },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-chat-host-staff", "type": "chat", "title": "진행자와 직원의 메시지", "teaser": "직원 휴대폰에 열려 있는 대화",
+      "locationId": "counter", "availableRounds": ["r-inv2"],
+      "content": {
+        "participants": ["마이크 장", "김하루"],
+        "messages": [
+          { "from": "마이크 장", "text": "오프닝 서프라이즈 준비 중! 창고 열쇠 좀 빌려줘 🤫", "time": "17:58" },
+          { "from": "김하루", "text": "사장님이 안 된다고 하셨어요...", "time": "18:01" },
+          { "from": "마이크 장", "text": "비밀이야 비밀~ 케이블함 열쇠로 하면 되잖아", "time": "18:03" }
+        ]
+      },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-photo-rack", "type": "image", "title": "반납대 뒤 사진", "teaser": "직원이 정리하다 찍어 둔 사진",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "asset": "private/ep00-photo.png", "caption": "볼링공 반납대 뒤쪽 틈새. 반짝이는 상자 모서리가 보인다." },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-staff-shift", "type": "record", "title": "직원 근무 기록", "teaser": "레인 옆 청소 체크리스트",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "heading": "청소 체크리스트", "lines": ["18:10~18:45 레인 청소 (김하루)", "18:40 창고 확인 후 사장님께 보고"] }
+    }
+  ],
+  "solution": {
+    "culpritId": "host",
+    "motive": "시상식 오프닝에서 트로피가 깜짝 등장하는 연출을 하고 싶었지만, 사장에게 허락을 받지 못할 것 같아 몰래 가져갔다.",
+    "truth": [
+      "범인은 대회 진행자 마이크 장이었다.",
+      "마이크는 시상식 오프닝에서 트로피가 깜짝 등장하는 연출을 하고 싶었다. 사장이 반대할 것을 알고 있었기에 직원에게 열쇠를 부탁했다가 거절당했고, 마이크 케이블함 열쇠(창고 열쇠와 같은 고리)를 빌려 창고에 들어갔다.",
+      "그는 트로피를 소품 상자에 넣어 볼링공 반납대 뒤에 숨겼다. 그런데 직원이 곧 유리장이 비었다고 소동을 키우는 바람에, 이제 와서 말하기가 어려워져 모른 척하고 있었다."
+    ],
+    "timeline": [
+      { "time": "18:20", "text": "마이크가 카운터에서 케이블함 열쇠를 빌린다." },
+      { "time": "18:25", "text": "사장이 유리장을 확인한다. 트로피는 그대로 있다." },
+      { "time": "18:30", "text": "마이크가 창고 유리장에서 트로피를 꺼낸다." },
+      { "time": "18:35", "text": "마이크가 상자째 트로피를 볼링공 반납대 뒤에 숨긴다." },
+      { "time": "18:40", "text": "직원이 창고에서 빈 유리장을 발견한다." },
+      { "time": "18:50", "text": "마이크가 열쇠를 반납한다." }
+    ],
+    "keyEvidence": [
+      { "evidenceId": "ev-key-log", "explanation": "창고 열쇠가 달린 고리를 18:20~18:50 사이 마이크만 빌렸다." },
+      { "evidenceId": "ev-confetti", "explanation": "창고 바닥의 은색 가루는 마이크가 준비한 연출 소품과 같다." },
+      { "evidenceId": "ev-photo-rack", "explanation": "트로피가 든 상자가 볼링공 반납대 뒤에 숨겨져 있다." }
+    ],
+    "endings": {
+      "owner": "트로피는 무사히 돌아왔고, 사장은 '연출은 앞으로 사전 허락'이라는 규칙을 벽에 붙였다.",
+      "winner": "우승자는 반납대 뒤에서 먼지를 털어낸 트로피를 받았다. 소감은 여전히 꼬였지만 모두가 박수쳤다.",
+      "staff": "직원은 열쇠 장부에 서명란을 하나 더 만들었다. 이제 아무도 몰래 빌려 갈 수 없다.",
+      "host": "진행자는 깜짝 연출을 정식으로 허락받아 다음 대회의 오프닝을 맡게 되었다. 단, 트로피는 만지지 않기로 했다."
+    }
+  }
+}

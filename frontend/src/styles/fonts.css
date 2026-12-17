@@ -1,0 +1,48 @@
+/*
+ * 글꼴 (전부 SIL OFL 1.1, 자체 호스팅. 고지: public/licenses/).
+ * unicode-range 로 잘게 나뉘어 있어 브라우저는 화면에 실제로 쓰인 글꼴의 필요한 조각만 받는다.
+ *  - Pretendard: 기본 UI·개인 대본·대화
+ *  - Noto Serif KR: 에피소드 제목·사건 진상
+ *  - CF Record Mono (D2Coding 서브셋): 사건 번호·타이머·기록형 증거
+ *  - Black Han Sans: 범인 공개·도장 같은 특수 연출
+ *  - Gowun Batang: 편지·일기형 증거
+ */
+@import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+@import '@fontsource/noto-serif-kr/400.css';
+@import '@fontsource/noto-serif-kr/700.css';
+@import '@fontsource/black-han-sans/400.css';
+@import '@fontsource/gowun-batang/400.css';
+@import '@fontsource/gowun-batang/700.css';
+
+@font-face {
+  font-family: 'CF Record Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cf-record-mono-latin-400.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2026, U+20A9, U+2122, U+2190-2193;
+}
+@font-face {
+  font-family: 'CF Record Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cf-record-mono-latin-700.woff2') format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2026, U+20A9, U+2122, U+2190-2193;
+}
+@font-face {
+  font-family: 'CF Record Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../assets/fonts/cf-record-mono-hangul-400.woff2') format('woff2');
+  unicode-range: U+3131-318E, U+25A0-25CF, U+2605-2606, U+AC00-D7A3;
+}
+@font-face {
+  font-family: 'CF Record Mono';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../assets/fonts/cf-record-mono-hangul-700.woff2') format('woff2');
+  unicode-range: U+3131-318E, U+25A0-25CF, U+2605-2606, U+AC00-D7A3;
+}

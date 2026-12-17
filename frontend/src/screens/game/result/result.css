@@ -1,0 +1,71 @@
+/* Result UI 전용 스타일. 값은 styles/tokens.css 변수만 사용한다. */
+.rs-section { margin: var(--cf-s4) 0; padding-top: var(--cf-s3); border-top: 1px dashed var(--cf-ink-soft); }
+.rs-section:first-of-type { border-top: 0; padding-top: 0; }
+.rs-section > h3 { margin: 0 0 var(--cf-s2); font-size: var(--cf-fs-lg); }
+.rs-in { animation: rs-fade calc(var(--cf-dur) * 3) var(--cf-ease) both; }
+@keyframes rs-fade { from { opacity: 0; transform: translateY(var(--cf-s2)); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-in { animation: none; } }
+
+.rs-big { font-size: var(--cf-fs-xl); font-weight: 700; margin: var(--cf-s2) 0; font-family: var(--cf-font-ui); }
+.rs-culprit { color: var(--cf-case); }
+.rs-bars, .rs-ballots, .rs-timeline, .rs-evidence { list-style: none; padding: 0; margin: var(--cf-s2) 0; }
+.rs-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--cf-s1) var(--cf-s3); align-items: center; padding: var(--cf-s2) 0; font-family: var(--cf-font-ui); }
+.rs-bars li > .cf-progress { grid-column: 1 / -1; }
+.rs-bars .rs-num { font-family: var(--cf-font-mono); font-weight: 700; }
+.rs-ballots li { padding: var(--cf-s1) 0; font-family: var(--cf-font-ui); }
+.rs-timeline li { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--cf-s3); padding: var(--cf-s2) 0; border-bottom: 1px solid var(--cf-ink-soft); }
+.rs-timeline time { font-family: var(--cf-font-mono); font-weight: 700; color: var(--cf-case); }
+.rs-evidence li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--cf-s3); padding: var(--cf-s2) 0; align-items: start; }
+.rs-evidence strong { font-family: var(--cf-font-ui); }
+.rs-evidence p { margin: var(--cf-s1) 0 0; }
+.rs-ending { padding: var(--cf-s3); margin: var(--cf-s3) 0; border: 1px solid var(--cf-ink-soft); border-radius: var(--cf-r-sm); }
+.rs-ending--mine { border: var(--cf-bw-md) solid var(--cf-case); background: color-mix(in srgb, var(--cf-marker) 16%, transparent); }
+.rs-ending > strong { display: flex; flex-wrap: wrap; gap: var(--cf-s2); align-items: center; font-family: var(--cf-font-ui); }
+.rs-ending img { max-width: 100%; height: auto; object-fit: contain; }
+.rs-actions { display: flex; flex-wrap: wrap; gap: var(--cf-s2); margin-top: var(--cf-s4); }
+
+/* 투표 */
+.vp-list { display: grid; gap: var(--cf-s2); margin: var(--cf-s3) 0; }
+.vp-card { display: flex; align-items: center; gap: var(--cf-s3); min-height: var(--cf-tap); padding: var(--cf-s3); border: 1px solid var(--cf-line); border-radius: var(--cf-r-md); background: var(--cf-bg-deep); cursor: pointer; }
+.vp-card:focus-within { outline: var(--cf-bw-md) solid var(--cf-focus); outline-offset: calc(var(--cf-s1) / 2); }
+.vp-card--on { border-color: var(--cf-marker); background: var(--cf-bg-2); }
+.vp-card--on .cf-badge--case { color: var(--cf-text); } /* case-soft 글자는 bg-2 위에서 대비가 부족하다 */
+.vp-card input { width: var(--cf-s5); height: var(--cf-s5); flex: none; accent-color: var(--cf-marker); }
+.vp-card .vp-name { font-weight: 700; }
+.vp-card .vp-sub { display: block; color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.vp-card--abstain { border-style: dashed; }
+.vp-note { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.vp-count { font-family: var(--cf-font-mono); }
+
+/* 인물별 비밀·전체 증거 기록 (종이 위). 좁은 화면·큰 글자에서는 줄 바꿈한다. */
+.rec-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6em, 100%), 1fr)); gap: var(--cf-s2); margin: var(--cf-s2) 0; font-family: var(--cf-font-ui); }
+.rec-counts > div { border: 1px solid var(--cf-ink-soft); border-radius: var(--cf-r-sm); padding: var(--cf-s2); text-align: center; }
+.rec-counts dt { color: var(--cf-ink-soft); font-size: var(--cf-fs-sm); }
+.rec-counts dd { margin: 0; font-weight: 700; }
+.rec-filter legend { color: var(--cf-ink-soft); font-family: var(--cf-font-ui); }
+.rec-filter .cf-chip { font-family: var(--cf-font-ui); font-size: var(--cf-fs-sm); padding-inline: var(--cf-s3); }
+.rec-list { list-style: none; margin: var(--cf-s2) 0; }
+.cf-doc .rec-list { padding-left: 0; }
+.rec-item { border-bottom: 1px solid var(--cf-ink-soft); }
+.rec-toggle { width: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cf-s2) var(--cf-s3); min-height: var(--cf-tap); padding: var(--cf-s2) 0; background: none; border: 0; color: inherit; font: inherit; font-family: var(--cf-font-ui); text-align: left; cursor: pointer; }
+.rec-toggle:focus-visible { outline-color: var(--cf-ink); }
+.rec-text { flex: 1 1 8em; min-width: 0; display: flex; flex-direction: column; gap: var(--cf-s1); }
+.rec-title { font-weight: 700; }
+.rec-badges, .rec-links { display: flex; flex-wrap: wrap; gap: var(--cf-s1); }
+.rec-more { margin-left: auto; color: var(--cf-ink-soft); font-size: var(--cf-fs-sm); text-decoration: underline; }
+.rec-body { padding: 0 0 var(--cf-s3); }
+.rec-top { scroll-margin-top: var(--cf-s7); }
+.rec-place { max-width: 100%; margin-top: var(--cf-s2); }
+.rec-tools { display: flex; flex-wrap: wrap; gap: var(--cf-s2); margin: var(--cf-s2) 0; }
+/* 긴 목록을 읽는 동안 따라오는 "맨 위로". 낮은 화면·큰 글자에서는 본문을 가리지 않게 고정하지 않는다. */
+.rec-up { position: sticky; bottom: var(--cf-safe-b); display: flex; justify-content: flex-end; pointer-events: none; padding: var(--cf-s2) 0; }
+.rec-up .cf-btn { pointer-events: auto; box-shadow: var(--cf-shadow-paper); }
+.rs-person > summary { display: flex; align-items: center; gap: var(--cf-s2); min-height: var(--cf-tap); cursor: pointer; font-family: var(--cf-font-ui); }
+.rs-person > summary::before { content: '▸'; }
+.rs-person[open] > summary::before { content: '▾'; }
+@media (max-height: 36em) { .rec-up { position: static; } }
+.rec-links { gap: var(--cf-s2); }
+
+/* 사건 진상(동기·전말)은 명조, 범인 이름 공개는 연출용 글꼴. */
+.rs-truth .rs-section:first-of-type p { font-family: var(--cf-font-doc); line-height: var(--cf-lh-doc); }
+.rs-culprit { font-family: var(--cf-font-impact); font-weight: 400; font-size: var(--cf-fs-2xl); }

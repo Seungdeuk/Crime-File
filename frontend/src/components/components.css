@@ -1,0 +1,25 @@
+.cf-qr { display: block; margin: var(--cf-s3) auto; background: var(--cf-qr-bg); border-radius: var(--cf-r-md); padding: var(--cf-s2); max-width: 100%; height: auto; }
+.cf-qr { forced-color-adjust: none; }
+.cf-qr rect { fill: var(--cf-qr-bg); }
+.cf-qr path { fill: var(--cf-qr-ink); }
+.cf-qr--empty { width: var(--cf-qr-size); max-width: 100%; aspect-ratio: 1; display: grid; place-items: center; color: var(--cf-ink); }
+.cf-confirm { border: 1px solid var(--cf-line); border-radius: var(--cf-r-md); padding: var(--cf-s3); background: var(--cf-bg-deep); }
+.cf-conn { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; align-items: center; gap: var(--cf-s2); padding: var(--cf-s2) var(--cf-s3); font-size: var(--cf-fs-sm); background: var(--cf-bg-deep); border-bottom: 1px solid var(--cf-line); }
+.cf-conn--static { position: static; }
+.cf-conn--reconnecting { border-bottom-color: var(--cf-case-soft); }
+.cf-conn--polling { border-bottom-color: var(--cf-marker); }
+.cf-conn__text { flex: 1 1 14em; color: var(--cf-text-soft); }
+
+.cf-poster { flex: none; border-radius: var(--cf-r-sm); overflow: hidden; box-shadow: var(--cf-shadow-paper); background: var(--cf-paper); aspect-ratio: 2 / 3; position: relative; }
+.cf-poster--sm { width: 5.5rem; }
+.cf-poster--lg { width: min(14rem, 70%); margin: 0 auto var(--cf-s4); }
+.cf-poster img { position: relative; display: block; width: 100%; height: 100%; object-fit: cover; }
+.cf-poster .cf-skeleton { position: absolute; inset: 0; border-radius: 0; }
+.cf-poster--card { width: 100%; }
+.cf-poster--card .cf-poster__type { padding: var(--cf-s3); }
+.cf-poster__type { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--cf-s1); padding: var(--cf-s2); color: var(--cf-ink); background: var(--cf-paper-tex), var(--cf-paper); font-family: var(--cf-font-doc); overflow: hidden; }
+.cf-poster__ep { font: 700 var(--cf-fs-xs)/1 var(--cf-font-mono); color: var(--cf-case); }
+.cf-poster__title { font-weight: 700; font-size: var(--cf-fs-sm); line-height: var(--cf-lh-tight); word-break: keep-all; overflow-wrap: anywhere; }
+.cf-poster--lg .cf-poster__title { font-size: var(--cf-fs-xl); }
+.cf-poster--lg .cf-poster__type { padding: var(--cf-s4); }
+.cf-poster__stamp { align-self: flex-end; border: var(--cf-bw-md) solid var(--cf-case); color: var(--cf-case); padding: 0 var(--cf-s1); font: 400 var(--cf-fs-xs)/1.4 var(--cf-font-impact); letter-spacing: .1em; transform: rotate(-6deg); }

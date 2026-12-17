@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "id": "ep00-lost-trophy",
+  "episode": 0,
+  "title": "사라진 트로피",
+  "publicSynopsis": "작은 동네 볼링장에서 대회 우승 트로피가 사라졌다. 시상식 직전, 트로피의 행방을 알고 있을 가능성이 있는 사람들이 모였다. 서로의 진술과 증거를 비교해 트로피를 가져간 사람을 찾아내자.",
+  "genres": ["코미디", "미스터리"],
+  "difficulty": "beginner",
+  "estimatedMinutes": { "min": 10, "max": 15 },
+  "supportedPlayers": [4, 5, 6],
+  "props": ["참가자 수만큼의 스마트폰", "서로 대화할 수 있는 조용한 공간"],
+  "rules": [
+    "각자 용의자 한 명의 역할을 맡습니다. 내 역할 카드는 나만 볼 수 있습니다.",
+    "범인만 자신의 행적에 대해 거짓말을 할 수 있습니다.",
+    "범인이 아닌 사람은 사실과 다른 말을 할 수 없습니다. 다만 말하고 싶지 않은 비밀은 먼저 말하지 않아도 됩니다.",
+    "조사 시간에 정해진 횟수만큼 증거를 열어볼 수 있습니다. 찾은 증거를 모두에게 공개할지는 내가 정합니다.",
+    "마지막에 비밀 투표로 범인을 지목합니다. 자기 자신에게는 투표할 수 없습니다.",
+    "게임 중에는 검색이나 소스 코드 열람으로 정답을 확인하지 않습니다."
+  ],
+  "options": {
+    "revealVoters": true,
+    "revoteDiscussionSec": 60,
+    "revoteSec": 40,
+    "revealStepSec": 4
+  },
+  "locations": [
+    { "id": "lane", "name": "볼링 레인", "description": "대회가 열린 8개의 레인. 결승이 끝난 뒤 아직 정리되지 않았다." },
+    { "id": "counter", "name": "카운터", "description": "신발 대여와 음료 주문을 받는 카운터. 열쇠 장부와 포스기가 있다." },
+    { "id": "storage", "name": "창고", "description": "트로피 유리장과 시상식 소품이 보관된 좁은 창고." }
+  ],
+  "characters": [
+    { "id": "owner", "name": "오달수", "age": 52, "job": "볼링장 사장", "persona": "투덜대지만 정이 많은 말투. 걱정이 앞선다.", "publicBio": "30년째 '스트라이크 볼링장'을 운영한다. 올해 대회 트로피를 직접 맞췄다." },
+    { "id": "winner", "name": "한강타", "age": 34, "job": "대회 우승자", "persona": "자신감 넘치고 허세 섞인 말투.", "publicBio": "올해 동네 볼링 대회 우승자. 시상식을 기다리고 있다." },
+    { "id": "runnerup", "name": "나준우", "age": 41, "job": "대회 준우승자", "persona": "겉으로는 쿨하지만 은근히 승부욕이 강한 말투.", "publicBio": "결승에서 단 3점 차로 졌다. 웃으며 축하해 주는 중이다." },
+    { "id": "staff", "name": "김하루", "age": 22, "job": "볼링장 직원", "persona": "눈치가 빠르고 말이 빠르다.", "publicBio": "저녁 근무 중 대회 준비를 도왔다." },
+    { "id": "host", "name": "마이크 장", "age": 38, "job": "대회 진행자", "persona": "과장된 방송 톤으로 말한다.", "publicBio": "동네 방송 출신. 오늘 시상식을 진행하기로 했다." },
+    { "id": "regular", "name": "박단골", "age": 63, "job": "단골손님", "persona": "느긋하고 수다스러운 말투.", "publicBio": "매일 저녁 6시에 오는 단골. 오늘도 3번 레인에 앉아 있다." }
+  ],
+  "rounds": [
+    { "id": "r-read", "type": "role_read", "title": "역할 확인", "mcText": "각자 내 역할 카드를 확인하세요. 다른 사람에게 화면이 보이지 않게 주의하세요.", "durationSec": 60, "advance": { "mode": "all_ready" } },
+    { "id": "r-brief", "type": "briefing", "title": "사건 브리핑", "mcText": "오늘 저녁 7시 시상식 직전, 창고 유리장에 있던 황금 볼링핀 트로피가 사라졌습니다. 이 방에 있는 사람 중 트로피를 가져간 사람이 있습니다.", "durationSec": 45, "advance": { "mode": "all_ready" } },
+    { "id": "r-intro", "type": "introduction", "title": "자기소개와 알리바이", "mcText": "돌아가며 자기소개를 하고, 트로피가 사라진 저녁 6시 반 무렵 어디에서 무엇을 했는지 말해 보세요.", "durationSec": 90, "advance": { "mode": "timer" } },
+    { "id": "r-inv1", "type": "investigation", "title": "1차 증거 조사", "mcText": "증거를 조사하세요. 정해진 횟수만큼만 열어볼 수 있습니다. 조사가 끝나면 모두에게 공개할 증거를 골라 보세요.", "durationSec": 120, "advance": { "mode": "timer" }, "investigation": { "charges": 2, "locations": ["counter", "storage"] } },
+    { "id": "r-talk1", "type": "discussion", "title": "1차 토론", "mcText": "찾은 증거를 바탕으로 서로에게 질문하세요. 말이 어긋나는 사람을 찾아보세요.", "durationSec": 150, "advance": { "mode": "timer" } },
+    { "id": "r-inv2", "type": "investigation", "title": "2차 증거 조사", "mcText": "레인이 조사 장소에 추가되었습니다. 남은 의문점을 풀 증거를 찾아보세요.", "durationSec": 100, "advance": { "mode": "timer" }, "investigation": { "charges": 2, "locations": ["lane", "counter", "storage"] } },
+    { "id": "r-talk2", "type": "discussion", "title": "최종 토론", "mcText": "마지막 토론입니다. 범인이라고 생각하는 사람에게 직접 물어보고 변론을 들어 보세요.", "durationSec": 150, "advance": { "mode": "timer" } },
+    { "id": "r-vote", "type": "vote", "title": "비밀 투표", "mcText": "범인이라고 생각하는 사람에게 투표하세요. 모두 제출하기 전에는 아무도 결과를 알 수 없습니다.", "durationSec": 60, "advance": { "mode": "timer" } }
+  ]
+}

@@ -1,0 +1,37 @@
+# /etc/systemd/system/crimefile.service  — 단일 프로세스. 워커 수를 늘리지 않는다.
+# --log-level warning: uvicorn 의 INFO 는 WebSocket 접속 줄에 방 코드를 남긴다. 앱 로그 레벨은 LOG_LEVEL 로 따로 조절한다.
+[Unit]
+Description=CRIME FILE backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=crimefile
+Group=crimefile
+WorkingDirectory=/opt/crimefile/current/backend
+EnvironmentFile=/etc/crimefile/crimefile.env
+# uvicorn 이 워커 수로 읽는 변수. 단일 프로세스만 지원한다
+UnsetEnvironment=WEB_CONCURRENCY
+ExecStart=/opt/crimefile/current/venv/bin/python -m uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --workers 1 --ws-max-size 4096 --no-proxy-headers --no-access-log --log-level warning
+Restart=always
+RestartSec=3
+UMask=0077
+# /var/lib/crimefile (DB·비공개 시나리오)
+StateDirectory=crimefile
+StateDirectoryMode=0750
+MemoryMax=512M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictSUIDSGID=true
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,154 @@
+{
+  "players": 5,
+  "cast": ["owner", "winner", "runnerup", "staff", "host"],
+  "roles": {
+    "owner": {
+      "relationToVictim": "트로피의 주인이자 대회 주최자. 직접 맞춘 특별 제작품이다.",
+      "relations": [
+        { "to": "winner", "text": "올해 우승자. 허세는 심해도 성실한 선수다.", "public": true },
+        { "to": "runnerup", "text": "결승에서 아깝게 진 준우승자. 판정 때문에 마음이 상했을까 걱정이다.", "public": false }
+      ],
+      "whereabouts": "18:00부터 사무실에서 시상식 순서를 정리했고, 18:25에 창고에서 트로피를 확인했다.",
+      "knownFacts": ["결승 마지막 프레임의 판정을 두고 준우승자가 한참 이의를 제기했다."],
+      "secrets": ["트로피에 보험을 들지 않았다."],
+      "goal": "시상식 전에 트로피를 되찾는다.",
+      "actingNotes": "투덜대지만 걱정이 얼굴에 다 드러난다.",
+      "isCulprit": false
+    },
+    "winner": {
+      "relationToVictim": "트로피를 받게 될 올해 우승자.",
+      "relations": [
+        { "to": "runnerup", "text": "결승 상대. 3점 차 승부라 어색한 사이가 되었다.", "public": true }
+      ],
+      "whereabouts": "18:15부터 카운터 앞에서 신발을 빌리고 음료를 마시며 대기했다.",
+      "knownFacts": ["18:30쯤 준우승자가 화장실 쪽 복도로 가는 것을 보았다."],
+      "secrets": ["결승 마지막 프레임의 판정이 사실은 아슬아슬했다는 걸 알고 있다."],
+      "goal": "트로피를 받고 우승 소감을 말한다.",
+      "actingNotes": "허세 뒤에 미안함이 살짝 묻어난다.",
+      "isCulprit": false,
+      "privateUpdates": [
+        { "id": "winner-doubt", "visibleFromRound": "r-talk1", "title": "마음에 걸리는 일", "body": "준우승자가 시상식 이야기를 할 때마다 말을 돌렸던 것이 떠올랐다. 말할지 말지는 당신이 정한다." }
+      ]
+    },
+    "runnerup": {
+      "relationToVictim": "결승에서 3점 차로 진 준우승자.",
+      "relations": [
+        { "to": "winner", "text": "결승 상대. 겉으로는 축하하지만 속이 쓰리다.", "public": true },
+        { "to": "owner", "text": "판정을 두고 사장에게 항의한 적이 있다.", "public": false }
+      ],
+      "whereabouts": "18:15에 화장실 열쇠를 빌려 복도로 갔다가 창고로 갔다. 열쇠는 18:55에 반납했다.",
+      "knownFacts": ["화장실 열쇠와 창고 열쇠가 같은 고리에 달려 있다."],
+      "secrets": ["트로피를 들고 인증샷을 찍는 장난을 쳤고 사람이 오는 소리에 놀라 도망쳤다."],
+      "goal": "끝까지 들키지 않고 화장실에 다녀왔을 뿐이라고 믿게 한다.",
+      "actingNotes": "쿨한 척하지만 질문이 몰리면 목소리가 빨라진다.",
+      "isCulprit": true,
+      "culpritBrief": "당신이 범인이다. 18:30에 창고에서 트로피를 꺼내 인증샷을 찍는 장난을 쳤다. 직원이 오는 소리에 놀라 창고 선반 뒤 상자 안에 트로피를 숨겼고, 지금은 돌려놓기 어려워졌다. 거짓말을 해도 되지만 확인 가능한 증거와 어긋나지 않게 하라.",
+      "privateUpdates": [
+        { "id": "runner-panic", "visibleFromRound": "r-inv2", "title": "불안한 마음", "body": "휴대폰 메시지가 누군가에게 발견될까 걱정이다. 의심을 진행자나 직원에게 돌릴 수 있을지 생각해 보라." }
+      ]
+    },
+    "staff": {
+      "relationToVictim": "트로피 유리장 청소를 맡은 직원.",
+      "relations": [
+        { "to": "owner", "text": "사장님은 까다롭지만 월급은 제때 준다.", "public": true }
+      ],
+      "whereabouts": "18:10부터 18:45까지 레인을 청소했고, 18:40에 창고를 확인해 유리장이 빈 것을 발견했다.",
+      "knownFacts": ["18:35쯤 창고 쪽에서 쿵 하는 소리가 났다."],
+      "secrets": ["쿵 소리를 듣고도 쥐라고 생각해 바로 확인하지 않았다."],
+      "goal": "의심받지 않도록 내 동선을 정확히 설명한다.",
+      "actingNotes": "빠르게 말하고 눈치를 본다.",
+      "isCulprit": false
+    },
+    "host": {
+      "relationToVictim": "시상식을 진행하는 대회 진행자.",
+      "relations": [
+        { "to": "owner", "text": "오랜 지인이지만 연출 문제로 자주 부딪힌다.", "public": false }
+      ],
+      "whereabouts": "18:00부터 레인 쪽에서 시상식 대본을 연습했다.",
+      "knownFacts": ["시상식 대본에는 트로피 등장 멘트만 있고 깜짝 연출은 없다."],
+      "secrets": ["대본 연습 중 몰래 자신의 이름을 크게 넣은 오프닝 영상을 만들었다."],
+      "goal": "나쁜 소문 없이 시상식을 진행한다.",
+      "actingNotes": "당황해도 방송 톤을 유지한다.",
+      "isCulprit": false
+    }
+  },
+  "evidence": [
+    {
+      "id": "ev-glass-log", "type": "record", "title": "창고 유리장 점검 기록", "teaser": "유리장 옆 벽에 붙은 점검표",
+      "locationId": "storage", "availableRounds": ["r-inv1", "r-inv2"], "mandatory": true, "mandatoryRevealBy": "r-talk1",
+      "content": { "heading": "유리장 점검표", "lines": ["18:25 오달수 — 트로피 이상 없음", "18:40 김하루 — 유리장 열려 있음, 트로피 없음"] }
+    },
+    {
+      "id": "ev-key-log", "type": "record", "title": "열쇠 대여 장부", "teaser": "카운터 서랍 속 장부",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "열쇠 대여 장부", "lines": ["18:05 김하루 — 청소도구함 열쇠", "18:15 나준우 — 화장실 열쇠 (창고 열쇠와 같은 고리)", "18:55 나준우 — 반납"] },
+      "tags": { "pointsTo": ["runnerup"] }
+    },
+    {
+      "id": "ev-scoresheet", "type": "record", "title": "결승 점수표", "teaser": "레인 위에 놓인 점수표",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "heading": "결승 점수표", "lines": ["한강타 212점", "나준우 209점", "마지막 프레임 판정에 대해 나준우가 이의를 제기함"] },
+      "tags": { "pointsTo": ["runnerup"] }
+    },
+    {
+      "id": "ev-chat-runner", "type": "chat", "title": "준우승자의 메시지", "teaser": "카운터에 두고 간 휴대폰 화면",
+      "locationId": "counter", "availableRounds": ["r-inv2"],
+      "content": {
+        "participants": ["나준우", "동네 친구"],
+        "messages": [
+          { "from": "나준우", "text": "트로피 들고 인증샷 찍으면 대박이겠지 ㅋㅋ 아무도 모르게", "time": "18:12" },
+          { "from": "동네 친구", "text": "야 그러다 큰일 난다", "time": "18:13" },
+          { "from": "나준우", "text": "큰일났다... 누가 오는 소리에 일단 숨겼음;;", "time": "18:36" }
+        ]
+      },
+      "tags": { "pointsTo": ["runnerup"] }
+    },
+    {
+      "id": "ev-photo-shelf", "type": "image", "title": "창고 선반 사진", "teaser": "직원이 정리용으로 찍어 둔 창고 사진",
+      "locationId": "storage", "availableRounds": ["r-inv2"],
+      "content": { "asset": "private/ep00-photo.png", "caption": "창고 선반 뒤쪽. 상자 틈으로 금색 물체가 살짝 보인다." },
+      "tags": { "pointsTo": ["runnerup"] }
+    },
+    {
+      "id": "ev-winner-pos", "type": "record", "title": "포스기 영수증", "teaser": "카운터 포스기에서 뽑은 종이",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "포스 기록", "lines": ["18:15 한강타 — 신발 대여", "18:22 한강타 — 음료 1", "18:32 한강타 — 음료 1 추가"] }
+    },
+    {
+      "id": "ev-host-script", "type": "text", "title": "시상식 대본", "teaser": "레인 옆 의자 위의 종이",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "paragraphs": ["시상식 대본: \"여러분, 오늘의 주인공 황금 핀 트로피를 소개합니다!\" (깜짝 연출 지시 없음)"] },
+      "tags": { "pointsTo": ["host"] }
+    }
+  ],
+  "solution": {
+    "culpritId": "runnerup",
+    "motive": "결승에서 3점 차로 진 아쉬움에, 트로피를 들고 인증샷을 찍는 장난을 쳤다가 들킬 뻔해 숨겼다.",
+    "truth": [
+      "범인은 준우승자 나준우였다.",
+      "나준우는 결승에서 3점 차로 진 것이 내내 마음에 걸렸다. 그래서 화장실 열쇠를 빌리면서 같은 고리에 달린 창고 열쇠로 몰래 창고에 들어가, 트로피를 들고 인증샷을 찍는 장난을 쳤다.",
+      "그때 직원이 오는 소리가 들려 당황한 그는 트로피를 창고 선반 뒤 상자에 숨겼다. 소동이 커져 돌려놓을 타이밍을 잃고 말았다."
+    ],
+    "timeline": [
+      { "time": "18:12", "text": "나준우가 친구에게 인증샷 장난을 예고한다." },
+      { "time": "18:15", "text": "나준우가 화장실 열쇠(창고 열쇠 포함)를 빌린다." },
+      { "time": "18:25", "text": "사장이 유리장을 확인한다. 트로피는 그대로 있다." },
+      { "time": "18:30", "text": "나준우가 창고에서 트로피를 꺼내 인증샷을 찍는다." },
+      { "time": "18:36", "text": "사람이 오는 소리에 놀라 트로피를 선반 뒤 상자에 숨긴다." },
+      { "time": "18:40", "text": "직원이 빈 유리장을 발견한다." },
+      { "time": "18:55", "text": "나준우가 열쇠를 반납한다." }
+    ],
+    "keyEvidence": [
+      { "evidenceId": "ev-key-log", "explanation": "창고 열쇠가 달린 고리를 나준우만 빌렸다." },
+      { "evidenceId": "ev-chat-runner", "explanation": "인증샷 장난을 예고하고, 숨겼다고 털어놓은 메시지다." },
+      { "evidenceId": "ev-photo-shelf", "explanation": "숨겨진 상자가 창고 선반 뒤에 있다." }
+    ],
+    "endings": {
+      "owner": "트로피는 선반 뒤에서 무사히 발견되었고, 사장은 창고 열쇠 고리를 따로 나누었다.",
+      "winner": "우승자는 먼지 쌓인 트로피를 받았다. 소감 연설은 의외로 눈물바다가 되었다.",
+      "runnerup": "준우승자는 사과의 뜻으로 시상식 뒷정리를 도맡았다. 다음 대회에서는 진짜 우승을 노린다.",
+      "staff": "직원은 쿵 소리를 무시한 것을 반성하며 다음부터 창고 점검 시간을 늘렸다.",
+      "host": "진행자는 오프닝 영상을 사장에게 들켜 크게 혼났지만 영상은 의외로 호평을 받았다."
+    }
+  }
+}

@@ -1,0 +1,131 @@
+import { useState } from 'react'
+import type { StateDTO } from '../../api/types.ts'
+import { useGameAction } from '../../hooks/useGameAction.ts'
+import { characterLabel } from '../../game/names.ts'
+import { Badge, Banner, Button, Card, ProgressBar, Sheet } from '../../ui/index.tsx'
+import './result/result.css'
+
+function candidateInfo(state: StateDTO, id: string): { name: string; sub: string } {
+  const p = state.players.find((x) => x.characterId === id)
+  const name = p?.publicName ?? characterLabel(state, id)
+  const sub = [p?.job, p?.age != null ? `${p.age}세` : null].filter(Boolean).join(' · ')
+  return { name, sub }
+}
+
+export function VotePanel({
+  code,
+  token,
+  state,
+  onState,
+  refresh,
+}: {
+  code: string
+  token: string
+  state: StateDTO
+  onState: (s: StateDTO) => void
+  refresh: () => void
+}) {
+  const act = useGameAction(code, token, onState, refresh)
+  // UI selection only. target null = explicit abstain, no selection = null state.
+  // 개인 임시 지목(증거보드)은 읽지도 반영하지도 않는다.
+  const [selRaw, setSel] = useState<{ target: string | null; round: number } | null>(null)
+  const [confirming, setConfirming] = useState(false)
+  const vote = state.vote
+  // A selection from an earlier vote round (or a target no longer a candidate) is dropped.
+  const sel =
+    vote && selRaw && selRaw.round === vote.voteRound && (selRaw.target === null || vote.candidates.includes(selRaw.target))
+      ? selRaw
+      : null
+  if (!vote) {
+    return (
+      <Card>
+        <p>투표 정보를 불러오는 중...</p>
+      </Card>
+    )
+  }
+  const paused = state.phase?.paused ?? false
+  const revote = vote.voteRound === 2 || state.phase?.stage === 'revote'
+  const myId = state.you.characterId
+  // 서버가 준 후보 중 본인은 어떤 경우에도 표시하지 않는다.
+  const candidates = vote.candidates.filter((id) => id !== myId)
+
+  if (vote.youVoted) {
+    return (
+      <Card aria-live="polite">
+        <h2>{revote ? '재투표 완료' : '투표 완료'}</h2>
+        <p>
+          내 선택: <strong>{vote.youTarget ? characterLabel(state, vote.youTarget) : '기권'}</strong> <Badge tone="ok">제출됨</Badge>
+        </p>
+        <p className="vp-count">
+          <span key={vote.votedCount} className="cf-pop">{vote.votedCount} / {vote.total}명 제출</span>
+        </p>
+        <ProgressBar value={vote.total ? vote.votedCount / vote.total : 0} label="투표 제출 현황" />
+        {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개되면 이어서 진행합니다.</Banner>}
+        <p className="vp-note">모두 제출하거나 시간이 끝나면 자동으로 개표합니다. 투표는 비밀이며 바꿀 수 없습니다.</p>
+      </Card>
+    )
+  }
+
+  const submit = async () => {
+    if (!sel) return
+    const ok = await act.run('/vote', { target: sel.target })
+    if (ok) setConfirming(false)
+  }
+  const selName = sel?.target ? candidateInfo(state, sel.target).name : null
+
+  return (
+    <Card>
+      <h2>{revote ? '재투표: 동률 후보 중에서' : '범인을 지목하세요'}</h2>
+      {revote && (
+        <Banner tone="warn">
+          지난 투표가 동률이었습니다. 동률이 된 후보 중에서 다시 투표합니다. 이전 선택은 이어지지 않습니다.
+        </Banner>
+      )}
+      <p className="vp-note">
+        투표는 비밀이며 확정 후에는 바꿀 수 없습니다. 자기 자신은 고를 수 없습니다. 증거보드의 임시 지목은 참고용이며 투표에 자동 반영되지 않습니다.
+        모두 제출하거나 시간이 끝나면 자동으로 마감됩니다.
+      </p>
+      {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개된 뒤 제출할 수 있습니다.</Banner>}
+      <div className="vp-list" role="radiogroup" aria-label="투표 대상">
+        {candidates.map((id) => {
+          const info = candidateInfo(state, id)
+          const on = sel?.target === id
+          return (
+            <label key={id} className={`vp-card${on ? ' vp-card--on' : ''}`}>
+              <input type="radio" name="vote" checked={on} onChange={() => setSel({ target: id, round: vote.voteRound })} aria-label={`${info.name} 선택`} />
+              <span>
+                <span className="vp-name">{info.name}</span>
+                {info.sub && <span className="vp-sub">{info.sub}</span>}
+              </span>
+              {on && <Badge tone="case">선택됨</Badge>}
+            </label>
+          )
+        })}
+        <label className={`vp-card vp-card--abstain${sel && sel.target === null ? ' vp-card--on' : ''}`}>
+          <input type="radio" name="vote" checked={sel !== null && sel.target === null} onChange={() => setSel({ target: null, round: vote.voteRound })} aria-label="기권 선택" />
+          <span className="vp-name">기권</span>
+          {sel && sel.target === null && <Badge tone="case">선택됨</Badge>}
+        </label>
+      </div>
+      <p className="vp-count" aria-live="polite">
+        {vote.votedCount} / {vote.total}명 제출
+      </p>
+      <ProgressBar value={vote.total ? vote.votedCount / vote.total : 0} label="투표 제출 현황" />
+      {act.error && <Banner tone="error">{act.error}</Banner>}
+      <Button tone="primary" block disabled={!sel || act.busy || paused} onClick={() => setConfirming(true)}>
+        {sel ? '투표하기' : '대상을 선택하세요'}
+      </Button>
+      <Sheet open={confirming && !!sel} onClose={() => setConfirming(false)} title="투표 확정">
+        <p>{selName ? `${selName}에게 투표합니다.` : '기권합니다.'}</p>
+        <p className="vp-note">확정 후에는 변경할 수 없습니다. 비밀 투표입니다.</p>
+        {act.error && <Banner tone="error">{act.error}</Banner>}
+        <div className="rs-actions">
+          <Button tone="primary" disabled={act.busy || paused} onClick={() => void submit()}>
+            투표 확정
+          </Button>
+          <Button onClick={() => setConfirming(false)}>취소</Button>
+        </div>
+      </Sheet>
+    </Card>
+  )
+}

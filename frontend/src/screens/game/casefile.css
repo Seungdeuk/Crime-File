@@ -1,0 +1,10 @@
+/* 사건 기록 시트. 토큰만 사용한다. */
+.case section { margin: var(--cf-s4) 0; padding-top: var(--cf-s3); border-top: 1px solid var(--cf-line); }
+.case h5 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cf-s2); margin: var(--cf-s3) 0 var(--cf-s1); font-size: var(--cf-fs-md); }
+.case p, .case li { white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+.case ul, .case ol { margin: var(--cf-s2) 0; padding-left: 1.4em; }
+.case li { margin: var(--cf-s1) 0; }
+.case-precedence { color: var(--cf-marker); font-weight: 600; }
+.case-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--cf-s2); margin-top: var(--cf-s4); }
+.case-toggle { display: flex; align-items: center; gap: var(--cf-s3); min-height: var(--cf-tap); cursor: pointer; }
+.case-toggle input { width: var(--cf-s5); height: var(--cf-s5); accent-color: var(--cf-marker); }

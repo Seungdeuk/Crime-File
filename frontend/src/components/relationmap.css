@@ -1,0 +1,18 @@
+/* 관계도. 모든 인물·선은 같은 색·크기다. */
+.rm { position: relative; width: min(100%, 28rem); aspect-ratio: 1; margin: var(--cf-s3) auto; font-family: var(--cf-font-ui); line-height: var(--cf-lh-tight); }
+.rm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rm-line { fill: none; stroke: var(--cf-accent); stroke-width: var(--cf-bw-md); vector-effect: non-scaling-stroke; }
+.rm-label { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; max-width: 30%; padding: 0 var(--cf-s1); border: var(--cf-bw) solid var(--cf-line); border-radius: var(--cf-r-xs); background: var(--cf-bg-deep); color: var(--cf-text); font-size: var(--cf-fs-xs); text-align: center; word-break: keep-all; overflow-wrap: anywhere; pointer-events: none; }
+.rm-label__own { color: var(--cf-text-soft); }
+.rm-node { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: var(--cf-s1); width: 26%; min-width: var(--cf-tap); min-height: var(--cf-tap); margin: 0; padding: 0; background: none; border: 0; color: var(--cf-text); font: inherit; font-size: var(--cf-fs-xs); cursor: pointer; }
+.rm-node__name { max-width: 100%; padding: 0 var(--cf-s1); border-radius: var(--cf-r-xs); background: var(--cf-bg-deep); word-break: keep-all; overflow-wrap: anywhere; }
+.rm-avatar { display: grid; place-items: center; width: var(--cf-tap); height: var(--cf-tap); overflow: hidden; border: var(--cf-bw-md) solid var(--cf-accent); border-radius: var(--cf-r-pill); background: var(--cf-bg-2); color: var(--cf-text); font-weight: 700; font-size: var(--cf-fs-lg); }
+.rm-avatar__img { width: 100%; height: 100%; object-fit: cover; }
+/* 종이 위(역할 카드) */
+.cf-doc .rm-line { stroke: var(--cf-ink-soft); }
+.cf-doc .rm-label, .cf-doc .rm-node__name { background: var(--cf-paper); color: var(--cf-ink); border-color: var(--cf-ink-soft); }
+.cf-doc .rm-label__own { color: var(--cf-ink-soft); }
+.cf-doc .rm-node { color: var(--cf-ink); }
+.cf-doc .rm-avatar { background: var(--cf-paper); color: var(--cf-ink); border-color: var(--cf-ink-soft); }
+.rm-detail p { margin: var(--cf-s2) 0; }
+@media (forced-colors: active) { .rm-line { stroke: CanvasText; } .rm-avatar { border-color: CanvasText; } }

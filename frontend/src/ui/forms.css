@@ -1,0 +1,24 @@
+.cf-field { margin: var(--cf-s3) 0; }
+.cf-field__label, .cf-fieldset legend { display: block; margin-bottom: var(--cf-s1); color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.cf-field__hint { margin: var(--cf-s1) 0 0; color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.cf-field__error { margin: var(--cf-s1) 0 0; color: var(--cf-case-soft); font-weight: 600; font-size: var(--cf-fs-sm); }
+.cf-input {
+  width: 100%; min-height: var(--cf-tap); padding: var(--cf-s3); font: inherit; font-size: var(--cf-input-fs);
+  border-radius: var(--cf-r-md); border: 1px solid var(--cf-line); background: var(--cf-bg-deep); color: var(--cf-text);
+}
+.cf-input[aria-invalid='true'] { border-color: var(--cf-case-soft); }
+.cf-textarea { min-height: 9em; line-height: var(--cf-lh-body); resize: vertical; }
+.cf-fieldset { border: 0; padding: 0; margin: var(--cf-s3) 0; min-width: 0; }
+.cf-fieldset .cf-choices { display: flex; flex-wrap: wrap; gap: var(--cf-s2); }
+
+.cf-chip, .cf-radiocard { position: relative; display: inline-flex; align-items: center; gap: var(--cf-s2); min-height: var(--cf-tap); cursor: pointer; border: 1px solid var(--cf-line); background: var(--cf-bg-raise); color: var(--cf-text); }
+.cf-chip { padding: var(--cf-s2) var(--cf-s5); border-radius: var(--cf-r-pill); }
+.cf-radiocard { display: flex; align-items: flex-start; width: 100%; padding: var(--cf-s4); margin: var(--cf-s2) 0; border-radius: var(--cf-r-md); }
+.cf-chip input, .cf-radiocard input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.cf-chip.is-selected, .cf-radiocard.is-selected { border-color: var(--cf-marker); background: var(--cf-bg-2); }
+.cf-chip:has(input:focus-visible), .cf-radiocard:has(input:focus-visible) { outline: var(--cf-focus-w) solid var(--cf-focus); outline-offset: calc(var(--cf-s1) / 2); }
+.cf-chip:has(input:disabled), .cf-radiocard:has(input:disabled) { opacity: .5; cursor: not-allowed; }
+.cf-chip__tick, .cf-radiocard__tick { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border: 1px solid var(--cf-line); border-radius: var(--cf-r-pill); font-size: var(--cf-fs-xs); color: var(--cf-marker); flex: none; }
+.cf-radiocard__body { flex: 1; min-width: 0; }
+.cf-radiocard__title { display: block; }
+@media (max-width: 360px) { .cf-chip { padding-inline: var(--cf-s4); } }

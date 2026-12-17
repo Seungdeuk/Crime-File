@@ -1,0 +1,133 @@
+import { useCallback, useState } from 'react'
+import type { StateDTO } from '../../api/types.ts'
+import { characterLabel, consentLabel, objectParticle } from '../../game/names.ts'
+import { useGameAction } from '../../hooks/useGameAction.ts'
+import { hotspotLeft } from './hotspot.ts'
+import { Badge, Banner, Button, Icon, Sheet } from '../../ui/index.tsx'
+
+/** 조사 화면의 "버튼으로 이동"이 스크롤할 앵커. */
+export const READY_PANEL_ID = 'ready-panel'
+
+/**
+ * 전원 동의 기반 조기 진행 (all_ready 라운드). 시간 상한은 그대로이고, 착석한 참가자 전원이 동의하면 바로 다음 단계로 넘어간다.
+ * 안내 카드(StepGuide) 안에 놓인다. 조사 기회가 남은 채 누르면 확인창을 거친다.
+ */
+export function ReadyPanel({
+  code,
+  token,
+  state,
+  onState,
+  refresh,
+}: {
+  code: string
+  token: string
+  state: StateDTO
+  onState: (s: StateDTO) => void
+  refresh: () => void
+}) {
+  const act = useGameAction(code, token, onState, refresh)
+  // 확인창을 연 라운드. 그 사이 라운드가 넘어가면 창은 닫힌다.
+  const [asking, setAsking] = useState<number | null>(null)
+  const closeAsk = useCallback(() => setAsking(null), [])
+  const phase = state.phase
+  const rr = state.roundReady
+  if (!phase || phase.advanceMode !== 'all_ready' || phase.stage !== 'main') return null
+  const paused = phase.paused
+  const roundIndex = phase.roundIndex
+  const inv = state.investigation
+  const chargesLeft = inv?.chargesLeft ?? 0
+  // hotspot 방식은 장소와 오브젝트 기회를 따로 알린다.
+  const hotspot = inv?.mode === 'hotspot' ? hotspotLeft(inv) : null
+  const unused = hotspot ? hotspot.places > 0 || hotspot.objects > 0 : chargesLeft > 0
+  const unusedText = hotspot
+    ? [hotspot.places > 0 && `남은 장소 ${hotspot.places}곳`, hotspot.objects > 0 && `다녀온 장소의 남은 조사 ${hotspot.objects}회`].filter(Boolean).join(', ')
+    : `남은 조사 기회 ${chargesLeft}회`
+  const missing = rr ? rr.total - rr.count : 0
+  const allDone = rr != null && rr.total > 0 && missing === 0
+  const label = consentLabel(state)
+  const send = () => void act.run('/round/ready', { roundIndex })
+  return (
+    <section className="gm-ready" id={READY_PANEL_ID} aria-label="다음 단계로 진행">
+      <h3>다음 단계로 진행</h3>
+      <p className="gm-step__how">
+        전원이 &apos;{label}&apos;{objectParticle(label)} 누르면 넘어갑니다.
+        {rr && <strong> 현재 {rr.count}/{rr.total}</strong>}
+      </p>
+      {paused && <Banner tone="warn">일시정지 중에는 동의하거나 취소할 수 없습니다. 방장이 재개하면 다시 사용할 수 있습니다.</Banner>}
+      {allDone && (
+        <Banner tone="ok" role="status">
+          <strong>전원 동의 완료</strong> — 곧 다음 라운드로 넘어갑니다.
+        </Banner>
+      )}
+      {rr?.you ? (
+        <>
+          <p aria-live="polite">
+            <strong>
+              &apos;{label}&apos;{objectParticle(label)} 눌렀습니다.
+            </strong>{' '}
+            {missing > 0 && `아직 ${missing}명이 남았습니다.`}
+          </p>
+          <Button block disabled={act.busy || paused} onClick={() => void act.run('/round/unready', { roundIndex })}>
+            {act.busy ? '처리 중...' : '동의 취소'}
+          </Button>
+        </>
+      ) : (
+        <>
+          {unused && <Banner tone="warn">{hotspot ? `${unusedText} — 다음 라운드로 이월되지 않습니다.` : `${unusedText}는 다음 라운드로 이월되지 않습니다.`}</Banner>}
+          <Button tone="primary" block disabled={act.busy || paused} onClick={unused ? () => setAsking(roundIndex) : send}>
+            {act.busy ? '처리 중...' : label}
+          </Button>
+        </>
+      )}
+      {rr && (
+        <details className="gm-more">
+          <summary aria-live="polite">
+            동의 {rr.count} / {rr.total}명 · 누가 눌렀는지 보기
+          </summary>
+          <p className="muted">접속이 끊긴 참가자는 자동으로 동의 처리되지 않습니다.</p>
+          <ul className="gm-ready-list" aria-label="참가자별 동의 상태">
+            {rr.members.map((m) => (
+              <li key={m.characterId}>
+                <span>{characterLabel(state, m.characterId)}</span>
+                <span className="gm-ready-list__state">
+                  {!m.connected && <Badge tone="case">접속 끊김</Badge>}
+                  {m.ready ? (
+                    <span className="cf-pop">
+                      <Badge tone="ok">
+                        <Icon name="check" size={14} /> 동의
+                      </Badge>
+                    </span>
+                  ) : (
+                    <Badge>
+                      <Icon name="clock" size={14} /> 대기 중
+                    </Badge>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {act.error && <p className="error" role="alert">{act.error}</p>}
+      <Sheet open={asking === roundIndex && unused && !rr?.you} onClose={closeAsk} title="조사를 마칠까요?">
+        <p>
+          <strong>{hotspot ? `${unusedText} — 마치면 사라집니다.` : `남은 조사 ${chargesLeft}회가 사라집니다.`}</strong>
+        </p>
+        <p className="muted">남은 조사 기회는 다음 라운드로 이월되지 않습니다.</p>
+        <div className="gm-confirm">
+          <Button
+            tone="primary"
+            disabled={act.busy || paused}
+            onClick={() => {
+              setAsking(null)
+              send()
+            }}
+          >
+            그래도 {label}
+          </Button>
+          <Button onClick={closeAsk}>계속 조사하기</Button>
+        </div>
+      </Sheet>
+    </section>
+  )
+}

@@ -1,0 +1,38 @@
+/* 움직임·터치 반응. 장식이며 화면 상태·서버 요청은 애니메이션을 기다리지 않는다. 시간은 tokens.css (reduced motion 이면 0). */
+
+/* 누름 */
+.cf-btn, .eb-pick, .vp-card, .cf-radiocard, .cf-chip, .eb-item-toggle, .eb-star, .inv-found-toggle, .rec-toggle, .cf-tab { transition: transform var(--cf-t-press) var(--cf-ease), background-color var(--cf-t-press) var(--cf-ease), border-color var(--cf-t-press) var(--cf-ease); }
+.cf-btn:active:not(:disabled), .eb-pick:active:not(:disabled), .vp-card:active, .cf-chip:active { transform: scale(.97); }
+.eb-item-toggle:active, .inv-found-toggle:active, .rec-toggle:active { transform: scale(.99); }
+
+/* 화면·카드 진입 */
+@keyframes cf-rise { from { opacity: 0; transform: translateY(var(--cf-s3)); } to { opacity: 1; transform: none; } }
+@keyframes cf-fade { from { opacity: 0; } to { opacity: 1; } }
+.cf-enter, [role='tabpanel'].gm-panel:not([hidden]) { animation: cf-rise var(--cf-t-page) var(--cf-ease) backwards; }
+
+/* 목록 순차 등장 (처음 8개까지만) */
+.eb-list > li, .hs-list > li, .gm-people > li, .inv-list > li, .vp-list > * { animation: cf-rise var(--cf-t-page) var(--cf-ease) backwards; }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(2) { animation-delay: var(--cf-stagger); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(3) { animation-delay: calc(var(--cf-stagger) * 2); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(4) { animation-delay: calc(var(--cf-stagger) * 3); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(5) { animation-delay: calc(var(--cf-stagger) * 4); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(6) { animation-delay: calc(var(--cf-stagger) * 5); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(7) { animation-delay: calc(var(--cf-stagger) * 6); }
+:is(.eb-list, .hs-list, .gm-people, .inv-list, .vp-list) > :nth-child(n + 8) { animation-delay: calc(var(--cf-stagger) * 7); }
+
+/* 증거 발견 (서버가 지급을 확인한 뒤에만 그려지는 요소) */
+@keyframes cf-found { 0% { opacity: 0; transform: scale(.92); } 60% { opacity: 1; transform: scale(1.02); } 100% { transform: none; } }
+.hs-evidence, .inv-found-item--new { animation: cf-found var(--cf-t-sheet) var(--cf-ease) backwards; }
+
+/* 준비·투표 현황 변화 */
+@keyframes cf-pop { 50% { transform: scale(1.14); } }
+.cf-pop { display: inline-flex; animation: cf-pop var(--cf-t-sheet) var(--cf-ease); }
+
+/* 사건 브리핑·현장 공개 */
+@keyframes cf-develop { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.cf-reveal { animation: cf-develop var(--cf-t-reveal) var(--cf-ease) backwards; }
+
+/* 범인 공개: 새로 열리는 단계(.rs-in)에서만 */
+@keyframes cf-stamp { 0% { opacity: 0; transform: scale(1.7) rotate(-6deg); } 70% { opacity: 1; transform: scale(.97); } 100% { transform: none; } }
+.rs-in .rs-culprit { display: inline-block; animation: cf-stamp var(--cf-t-reveal) var(--cf-ease) calc(var(--cf-t-page)) backwards; }
+.gm-gallery .gm-figure { animation: cf-develop var(--cf-t-reveal) var(--cf-ease) backwards; }

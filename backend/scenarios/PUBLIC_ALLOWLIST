@@ -1,0 +1,5 @@
+# Git에 커밋해도 되는 (공개) 시나리오 폴더 이름 목록. 한 줄에 하나.
+# 여기에 없는 시나리오 폴더가 backend/scenarios/ 아래에서 Git에 추적되면
+# tools/check_repo_hygiene.py 가 실패한다. 본편 시나리오는 이 목록에 넣지 말고
+# private_scenarios/ 또는 SCENARIO_DIR 외부 경로에 둘 것.
+ep00-lost-trophy

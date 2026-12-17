@@ -1,0 +1,505 @@
+{
+  "players": 5,
+  "cast": [
+    "alpha",
+    "bravo",
+    "charlie",
+    "delta",
+    "echo"
+  ],
+  "roles": {
+    "alpha": {
+      "relationToVictim": "SENTINEL_ROLE_V5_ALPHA_RELATION",
+      "relations": [
+        {
+          "to": "bravo",
+          "text": "SENTINEL_REL_V5_ALPHA_PUBLIC",
+          "public": true
+        },
+        {
+          "to": "echo",
+          "text": "SENTINEL_REL_V5_ALPHA_PRIVATE",
+          "public": false
+        }
+      ],
+      "whereabouts": "SENTINEL_ROLE_V5_ALPHA_WHEREABOUTS",
+      "knownFacts": [
+        "SENTINEL_ROLE_V5_ALPHA_FACT"
+      ],
+      "secrets": [
+        "SENTINEL_SECRET_V5_ALPHA"
+      ],
+      "goal": "SENTINEL_ROLE_V5_ALPHA_GOAL",
+      "actingNotes": "SENTINEL_ROLE_V5_ALPHA_ACTING",
+      "isCulprit": false,
+      "privateUpdates": [
+        {
+          "id": "pu-hidden-twist",
+          "visibleFromRound": "r-talk1",
+          "title": "A twist",
+          "body": "SENTINEL_PU_V5_ALPHA_TWIST",
+          "image": "private/pu-hidden-twist.png"
+        }
+      ]
+    },
+    "bravo": {
+      "relationToVictim": "SENTINEL_ROLE_V5_BRAVO_RELATION",
+      "relations": [
+        {
+          "to": "charlie",
+          "text": "SENTINEL_REL_V5_BRAVO_PUBLIC",
+          "public": true
+        },
+        {
+          "to": "alpha",
+          "text": "SENTINEL_REL_V5_BRAVO_PRIVATE",
+          "public": false
+        }
+      ],
+      "whereabouts": "SENTINEL_ROLE_V5_BRAVO_WHEREABOUTS",
+      "knownFacts": [
+        "SENTINEL_ROLE_V5_BRAVO_FACT"
+      ],
+      "secrets": [
+        "SENTINEL_SECRET_V5_BRAVO"
+      ],
+      "goal": "SENTINEL_ROLE_V5_BRAVO_GOAL",
+      "actingNotes": "SENTINEL_ROLE_V5_BRAVO_ACTING",
+      "isCulprit": false,
+      "privateUpdates": [
+        {
+          "id": "pu-bravo-extra",
+          "visibleFromRound": "r-brief",
+          "title": "Extra info",
+          "body": "SENTINEL_PU_V5_BRAVO_EXTRA"
+        }
+      ]
+    },
+    "charlie": {
+      "relationToVictim": "SENTINEL_ROLE_V5_CHARLIE_RELATION",
+      "relations": [
+        {
+          "to": "delta",
+          "text": "SENTINEL_REL_V5_CHARLIE_PUBLIC",
+          "public": true
+        },
+        {
+          "to": "bravo",
+          "text": "SENTINEL_REL_V5_CHARLIE_PRIVATE",
+          "public": false
+        }
+      ],
+      "whereabouts": "SENTINEL_ROLE_V5_CHARLIE_WHEREABOUTS",
+      "knownFacts": [
+        "SENTINEL_ROLE_V5_CHARLIE_FACT"
+      ],
+      "secrets": [
+        "SENTINEL_SECRET_V5_CHARLIE"
+      ],
+      "goal": "SENTINEL_ROLE_V5_CHARLIE_GOAL",
+      "actingNotes": "SENTINEL_ROLE_V5_CHARLIE_ACTING",
+      "isCulprit": false,
+      "privateUpdates": []
+    },
+    "delta": {
+      "relationToVictim": "SENTINEL_ROLE_V5_DELTA_RELATION",
+      "relations": [
+        {
+          "to": "echo",
+          "text": "SENTINEL_REL_V5_DELTA_PUBLIC",
+          "public": true
+        },
+        {
+          "to": "charlie",
+          "text": "SENTINEL_REL_V5_DELTA_PRIVATE",
+          "public": false
+        }
+      ],
+      "whereabouts": "SENTINEL_ROLE_V5_DELTA_WHEREABOUTS",
+      "knownFacts": [
+        "SENTINEL_ROLE_V5_DELTA_FACT"
+      ],
+      "secrets": [
+        "SENTINEL_SECRET_V5_DELTA"
+      ],
+      "goal": "SENTINEL_ROLE_V5_DELTA_GOAL",
+      "actingNotes": "SENTINEL_ROLE_V5_DELTA_ACTING",
+      "isCulprit": false,
+      "privateUpdates": []
+    },
+    "echo": {
+      "relationToVictim": "SENTINEL_ROLE_V5_ECHO_RELATION",
+      "relations": [
+        {
+          "to": "alpha",
+          "text": "SENTINEL_REL_V5_ECHO_PUBLIC",
+          "public": true
+        },
+        {
+          "to": "delta",
+          "text": "SENTINEL_REL_V5_ECHO_PRIVATE",
+          "public": false
+        }
+      ],
+      "whereabouts": "SENTINEL_ROLE_V5_ECHO_WHEREABOUTS",
+      "knownFacts": [
+        "SENTINEL_ROLE_V5_ECHO_FACT"
+      ],
+      "secrets": [
+        "SENTINEL_SECRET_V5_ECHO"
+      ],
+      "goal": "SENTINEL_ROLE_V5_ECHO_GOAL",
+      "actingNotes": "SENTINEL_ROLE_V5_ECHO_ACTING",
+      "isCulprit": true,
+      "privateUpdates": [
+        {
+          "id": "pu-final-push",
+          "visibleFromRound": "r-inv2",
+          "title": "Late instruction",
+          "body": "SENTINEL_PU_V5_ECHO_LATE"
+        }
+      ],
+      "culpritBrief": "SENTINEL_CULPRITBRIEF_V5"
+    }
+  },
+  "evidence": [
+    {
+      "id": "ev-atrium-note",
+      "title": "Folded note",
+      "teaser": "A small folded paper.",
+      "locationId": "atrium",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "text",
+      "content": {
+        "paragraphs": [
+          "SENTINEL_EVTEXT_V5_ATRIUM_NOTE A synthetic note with no real meaning."
+        ]
+      },
+      "tags": {
+        "kind": "narrative",
+        "pointsTo": []
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-atrium-chat",
+      "title": "Message thread",
+      "teaser": "A phone left on a bench.",
+      "locationId": "atrium",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "chat",
+      "content": {
+        "participants": [
+          "Alex Alpha",
+          "Eli Echo"
+        ],
+        "messages": [
+          {
+            "from": "Alex Alpha",
+            "text": "SENTINEL_EVCHAT_V5_ATRIUM_CHAT_1 Did you move it?",
+            "time": "18:01"
+          },
+          {
+            "from": "Eli Echo",
+            "text": "SENTINEL_EVCHAT_V5_ATRIUM_CHAT_2 Not me.",
+            "time": "18:02"
+          }
+        ]
+      },
+      "tags": {
+        "kind": "connective",
+        "pointsTo": [
+          "echo"
+        ]
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-atrium-ledger",
+      "title": "Visitor ledger",
+      "teaser": "A sign-in sheet.",
+      "locationId": "atrium",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "record",
+      "content": {
+        "heading": "Synthetic ledger",
+        "lines": [
+          "SENTINEL_EVREC_V5_ATRIUM_LEDGER_1 17:55 in",
+          "SENTINEL_EVREC_V5_ATRIUM_LEDGER_2 18:20 out"
+        ]
+      },
+      "tags": {
+        "kind": "alibi",
+        "pointsTo": []
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-atrium-photo",
+      "title": "Instant photo",
+      "teaser": "A faded photo.",
+      "locationId": "atrium",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "image",
+      "content": {
+        "asset": "private/plain-photo.png",
+        "caption": "SENTINEL_EVIMGCAP_V5_ATRIUM_PHOTO A plain synthetic photo."
+      },
+      "tags": {
+        "kind": "red_herring",
+        "pointsTo": [
+          "alpha"
+        ]
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-atrium-update",
+      "title": "Fresh footprint note",
+      "teaser": "Something new appeared.",
+      "locationId": "atrium",
+      "availableRounds": [
+        "r-inv2"
+      ],
+      "type": "text",
+      "content": {
+        "paragraphs": [
+          "SENTINEL_EVTEXT_V5_ATRIUM_UPDATE New in round two."
+        ]
+      },
+      "tags": {
+        "kind": "connective",
+        "pointsTo": [
+          "echo"
+        ]
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-culprit-hint-report",
+      "title": "Lab report",
+      "teaser": "A stapled report.",
+      "locationId": "lab",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "record",
+      "content": {
+        "heading": "Synthetic lab report",
+        "lines": [
+          "SENTINEL_EVREC_V5_LAB_REPORT_1 reading A",
+          "SENTINEL_EVREC_V5_LAB_REPORT_2 reading B"
+        ]
+      },
+      "tags": {
+        "kind": "decisive",
+        "pointsTo": [
+          "echo"
+        ]
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-smoking-gun",
+      "title": "Workbench photo",
+      "teaser": "A photo on the workbench.",
+      "locationId": "lab",
+      "availableRounds": [
+        "r-inv2"
+      ],
+      "type": "image",
+      "mandatory": true,
+      "mandatoryRevealBy": "r-inv2",
+      "content": {
+        "asset": "private/decisive-photo.png",
+        "caption": "SENTINEL_EVIMGCAP_V5_DECISIVE The decisive synthetic photo.",
+        "transcript": "SENTINEL_EVTRANSCRIPT_V5_DECISIVE Text visible in the photo."
+      },
+      "tags": {
+        "kind": "decisive",
+        "pointsTo": [
+          "echo"
+        ]
+      }
+    },
+    {
+      "id": "ev-lab-alibi",
+      "title": "Door log",
+      "teaser": "A door access log.",
+      "locationId": "lab",
+      "availableRounds": [
+        "r-inv2"
+      ],
+      "type": "record",
+      "content": {
+        "heading": "Synthetic door log",
+        "lines": [
+          "SENTINEL_EVREC_V5_LAB_ALIBI_1 18:10 badge"
+        ]
+      },
+      "tags": {
+        "kind": "alibi",
+        "pointsTo": []
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-garden-memo",
+      "title": "Garden memo",
+      "teaser": "A memo under a bench.",
+      "locationId": "garden",
+      "availableRounds": [
+        "r-inv1",
+        "r-inv2"
+      ],
+      "type": "text",
+      "content": {
+        "paragraphs": [
+          "SENTINEL_EVTEXT_V5_GARDEN_MEMO Available in both rounds."
+        ]
+      },
+      "tags": {
+        "kind": "narrative",
+        "pointsTo": []
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-vault-receipt",
+      "title": "Storage receipt",
+      "teaser": "A crumpled receipt.",
+      "locationId": "vault",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "record",
+      "mandatory": true,
+      "mandatoryRevealBy": "r-talk1",
+      "content": {
+        "heading": "Synthetic receipt",
+        "lines": [
+          "SENTINEL_EVREC_V5_VAULT_RECEIPT_1 item stored 18:15"
+        ]
+      },
+      "tags": {
+        "kind": "connective",
+        "pointsTo": [
+          "echo"
+        ]
+      }
+    },
+    {
+      "id": "ev-vault-chat",
+      "title": "Old thread",
+      "teaser": "An old message thread.",
+      "locationId": "vault",
+      "availableRounds": [
+        "r-inv1"
+      ],
+      "type": "chat",
+      "content": {
+        "participants": [
+          "Bea Bravo",
+          "Alex Alpha"
+        ],
+        "messages": [
+          {
+            "from": "Bea Bravo",
+            "text": "SENTINEL_EVCHAT_V5_VAULT_CHAT_1 Remember the plan?"
+          },
+          {
+            "from": "Alex Alpha",
+            "text": "SENTINEL_EVCHAT_V5_VAULT_CHAT_2 Of course."
+          }
+        ]
+      },
+      "tags": {
+        "kind": "red_herring",
+        "pointsTo": [
+          "bravo"
+        ]
+      },
+      "mandatory": false
+    },
+    {
+      "id": "ev-roof-trinket",
+      "title": "Shiny trinket",
+      "teaser": "Something glints.",
+      "locationId": "roof",
+      "availableRounds": [
+        "r-inv2"
+      ],
+      "type": "text",
+      "content": {
+        "paragraphs": [
+          "SENTINEL_EVTEXT_V5_ROOF_TRINKET A shiny but irrelevant object."
+        ]
+      },
+      "tags": {
+        "kind": "macguffin",
+        "pointsTo": []
+      },
+      "mandatory": false
+    }
+  ],
+  "imageAlt": {
+    "private/decisive-photo.png": "Synthetic decisive photo placeholder",
+    "private/plain-photo.png": "Synthetic plain photo placeholder",
+    "private/pu-hidden-twist.png": "Synthetic twist image placeholder",
+    "private/truth.png": "Synthetic truth image placeholder",
+    "private/ending-alpha.png": "Synthetic ending image placeholder",
+    "private/ending-bravo.png": "Synthetic ending image placeholder"
+  },
+  "solution": {
+    "culpritId": "echo",
+    "motive": "SENTINEL_MOTIVE_V5",
+    "truth": [
+      "SENTINEL_TRUTH_V5_1",
+      "SENTINEL_TRUTH_V5_2"
+    ],
+    "timeline": [
+      {
+        "time": "17:50",
+        "text": "SENTINEL_TIMELINE_V5_1"
+      },
+      {
+        "time": "18:10",
+        "text": "SENTINEL_TIMELINE_V5_2"
+      },
+      {
+        "time": "18:30",
+        "text": "SENTINEL_TIMELINE_V5_3"
+      }
+    ],
+    "keyEvidence": [
+      {
+        "evidenceId": "ev-smoking-gun",
+        "explanation": "SENTINEL_KEYEXPL_V5_GUN"
+      },
+      {
+        "evidenceId": "ev-culprit-hint-report",
+        "explanation": "SENTINEL_KEYEXPL_V5_REPORT"
+      }
+    ],
+    "endings": {
+      "alpha": "SENTINEL_ENDING_V5_ALPHA",
+      "bravo": "SENTINEL_ENDING_V5_BRAVO",
+      "charlie": "SENTINEL_ENDING_V5_CHARLIE",
+      "delta": "SENTINEL_ENDING_V5_DELTA",
+      "echo": "SENTINEL_ENDING_V5_ECHO"
+    },
+    "truthImage": "private/truth.png",
+    "endingImages": {
+      "alpha": "private/ending-alpha.png",
+      "bravo": "private/ending-bravo.png"
+    }
+  }
+}

@@ -1,0 +1,33 @@
+/* 퍼즐 시트·목록. 토큰만 사용한다. */
+.pz-item { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.pz-where { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); font-weight: 400; }
+.pz-head { display: flex; align-items: center; gap: var(--cf-s3); margin: var(--cf-s2) 0 var(--cf-s3); }
+.pz-head h4 { margin: 0; }
+.pz-icon { display: inline-flex; flex: none; color: var(--cf-marker); }
+.pz-text { white-space: pre-line; overflow-wrap: anywhere; }
+.pz-hints { padding-left: 1.4em; overflow-wrap: anywhere; }
+.pz-form { margin: var(--cf-s3) 0; }
+.pz-hint { margin-top: var(--cf-s3); }
+.pz-wait { color: var(--cf-text-soft); }
+.pz-done { display: flex; align-items: flex-start; gap: var(--cf-s2); font-weight: 700; color: var(--cf-ok); }
+.pz-board { margin-top: var(--cf-s4); }
+
+/* 오답 흔들림 */
+@keyframes pz-shake-a { 20%, 60% { transform: translateX(calc(var(--cf-s2) * -1)); } 40%, 80% { transform: translateX(var(--cf-s2)); } }
+@keyframes pz-shake-b { 20%, 60% { transform: translateX(calc(var(--cf-s2) * -1)); } 40%, 80% { transform: translateX(var(--cf-s2)); } }
+.pz-shake-1 { animation: pz-shake-a var(--cf-t-sheet) var(--cf-ease); }
+.pz-shake-0 { animation: pz-shake-b var(--cf-t-sheet) var(--cf-ease); }
+
+/* 잠금 해제 */
+@keyframes pz-unlock { 0% { transform: scale(.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(1.25) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+.pz-head--unlock .pz-icon { animation: pz-unlock var(--cf-t-reveal) var(--cf-ease) backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pz-shake-0, .pz-shake-1, .pz-head--unlock .pz-icon { animation: none; }
+}
+
+/* 결과 화면의 퍼즐 기록 (종이 위) */
+.pz-record { list-style: none; margin: var(--cf-s2) 0; padding: 0; }
+.cf-doc .pz-record { padding: 0; }
+.pz-record > li { padding: var(--cf-s3); margin: var(--cf-s3) 0; border: var(--cf-bw) solid var(--cf-ink-soft); border-radius: var(--cf-r-sm); overflow-wrap: anywhere; }
+.pz-record strong { font-family: var(--cf-font-ui); }

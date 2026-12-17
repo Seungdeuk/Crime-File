@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>핫스팟 좌표 뽑기</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 16px; }
+  #stage { position: relative; display: inline-block; touch-action: none; user-select: none; max-width: 100%; }
+  #stage img { display: block; max-width: 100%; }
+  .box { position: absolute; border: 2px solid #d33; background: rgba(255,255,255,.25); pointer-events: none; font-size: 12px; }
+  textarea { width: 100%; height: 12em; font-family: monospace; }
+</style>
+<p>그림을 고른 뒤 물건(평면도라면 장소) 위를 드래그하세요. 그림은 이 컴퓨터 밖으로 보내지지 않습니다. (결과를 <code>locations[].hotspots</code> 에 붙여 넣습니다. 평면도에서는 <code>x·y·w·h</code> 만 <code>mapArea</code> 에 씁니다. SCENARIO_GUIDE 6.9)</p>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp">
+<button id="undo">마지막 지우기</button>
+<div><div id="stage"></div></div>
+<textarea id="out" readonly></textarea>
+<script>
+  const stage = document.getElementById('stage'), out = document.getElementById('out')
+  const spots = []
+  let img = null, start = null, live = null
+  const clamp = (v) => Math.min(1, Math.max(0, v))
+  const r3 = (v) => Math.round(v * 1000) / 1000
+  const at = (e) => { const r = img.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)] }
+  const place = (el, s) => Object.assign(el.style, { left: s.x * 100 + '%', top: s.y * 100 + '%', width: s.w * 100 + '%', height: s.h * 100 + '%' })
+  const rect = (a, b) => ({ x: r3(Math.min(a[0], b[0])), y: r3(Math.min(a[1], b[1])), w: r3(Math.abs(a[0] - b[0])), h: r3(Math.abs(a[1] - b[1])) })
+  function draw() {
+    stage.querySelectorAll('.box').forEach((e) => e.remove())
+    for (const s of spots) { const d = document.createElement('div'); d.className = 'box'; d.textContent = s.label; place(d, s); stage.append(d) }
+    out.value = JSON.stringify(spots, null, 2)
+  }
+  document.getElementById('file').onchange = (e) => {
+    const f = e.target.files[0]
+    if (!f) return
+    img = new Image()
+    img.draggable = false
+    img.src = URL.createObjectURL(f)
+    stage.replaceChildren(img)
+    spots.length = 0
+    draw()
+  }
+  stage.onpointerdown = (e) => { if (!img) return; start = at(e); live = document.createElement('div'); live.className = 'box'; stage.append(live); stage.setPointerCapture(e.pointerId) }
+  stage.onpointermove = (e) => { if (start) place(live, rect(start, at(e))) }
+  stage.onpointerup = (e) => {
+    if (!start) return
+    const s = rect(start, at(e))
+    start = null
+    if (s.w > 0.02 && s.h > 0.02) {
+      const label = prompt('물건 이름 (중립적으로)', '') || '이름 없음'
+      spots.push({ id: 'h' + (spots.length + 1), label, ...s })
+      if (s.w < 0.14 || s.h < 0.14) alert('작은 영역입니다. 폰에서 누르기 어려울 수 있습니다 (0.14 이상 권장).')
+    }
+    draw()
+  }
+  document.getElementById('undo').onclick = () => { spots.pop(); draw() }
+</script>

@@ -1,0 +1,185 @@
+{
+  "players": 6,
+  "cast": ["owner", "winner", "runnerup", "staff", "host", "regular"],
+  "characterPatches": {
+    "owner": { "publicBio": "30년째 '스트라이크 볼링장'을 운영한다. 올해 대회 트로피를 직접 맞췄고, 단골들을 가족처럼 여긴다." }
+  },
+  "roundPatches": {
+    "r-talk1": { "durationSec": 180 },
+    "r-inv2": { "durationSec": 120, "investigation": { "charges": 3 } }
+  },
+  "roles": {
+    "owner": {
+      "relationToVictim": "트로피의 주인이자 대회 주최자.",
+      "relations": [
+        { "to": "regular", "text": "매일 오는 단골. 오래 믿어서 창고 열쇠를 맡길 정도다.", "public": true },
+        { "to": "host", "text": "시상식을 맡긴 지인. 연출 욕심이 걱정이다.", "public": false }
+      ],
+      "whereabouts": "18:00부터 사무실에서 시상식 순서를 정리했고, 18:25에 창고에서 트로피를 확인했다.",
+      "knownFacts": ["단골 박단골에게 창고 열쇠를 맡겨 두었다."],
+      "secrets": ["트로피에 보험을 들지 않았고, 단골에게 열쇠를 맡겼다는 사실을 다른 사람들에게 말하지 않았다."],
+      "goal": "시상식 전에 트로피를 되찾는다.",
+      "actingNotes": "걱정하는 마음을 투덜거림으로 숨긴다.",
+      "isCulprit": false
+    },
+    "winner": {
+      "relationToVictim": "트로피를 받게 될 올해 우승자.",
+      "relations": [
+        { "to": "runnerup", "text": "결승 상대. 승부 뒤에 어색함이 남았다.", "public": true }
+      ],
+      "whereabouts": "18:15부터 카운터 앞에서 신발을 빌리고 음료를 마시며 대기했다.",
+      "knownFacts": ["18:30쯤 3번 레인 단골이 큰 가방을 들고 창고 쪽을 지나갔다."],
+      "secrets": ["우승 소감 연설을 준비하지 못했다."],
+      "goal": "트로피를 받고 우승 소감을 말한다.",
+      "actingNotes": "허세를 부리다 긴장하면 말이 꼬인다.",
+      "isCulprit": false
+    },
+    "runnerup": {
+      "relationToVictim": "결승에서 3점 차로 진 준우승자.",
+      "relations": [
+        { "to": "winner", "text": "결승 상대. 겉으로는 축하하지만 속이 쓰리다.", "public": true },
+        { "to": "owner", "text": "판정 때문에 사장에게 항의한 적이 있다.", "public": false }
+      ],
+      "whereabouts": "18:10부터 레인에서 점수표를 보며 판정을 다시 따져 보고 있었다.",
+      "knownFacts": ["점수표에 마지막 프레임 판정 이의 표시가 남아 있다."],
+      "secrets": ["트로피가 사라졌다는 소식에 잠깐 '나라도 가져가 볼걸' 하고 생각했다."],
+      "goal": "내 승부욕이 의심의 이유가 되지 않도록 진짜 범인을 찾는다.",
+      "actingNotes": "쿨한 척하지만 판정 이야기가 나오면 발끈한다.",
+      "isCulprit": false
+    },
+    "staff": {
+      "relationToVictim": "트로피 유리장 청소를 맡은 직원.",
+      "relations": [
+        { "to": "regular", "text": "단골이 오면 항상 음료를 서비스로 준다.", "public": true }
+      ],
+      "whereabouts": "18:10부터 18:45까지 레인을 청소했고, 18:40에 창고를 확인해 유리장이 빈 것을 발견했다.",
+      "knownFacts": ["단골의 가방이 평소보다 훨씬 불룩했다."],
+      "secrets": ["가방이 이상하다고 생각했지만 단골이라 말을 꺼내지 못했다."],
+      "goal": "내 동선과 본 것을 정확히 설명한다.",
+      "actingNotes": "빠르게 말하며 눈치를 본다.",
+      "isCulprit": false,
+      "privateUpdates": [
+        { "id": "staff-bag", "visibleFromRound": "r-talk1", "title": "불룩한 가방", "body": "단골이 3번 레인에 앉을 때 가방을 의자 밑 깊숙이 밀어 넣던 모습이 떠올랐다. 말할지 말지는 당신이 정한다." }
+      ]
+    },
+    "host": {
+      "relationToVictim": "시상식을 진행하는 대회 진행자.",
+      "relations": [
+        { "to": "owner", "text": "오랜 지인이지만 연출 문제로 자주 부딪힌다.", "public": false }
+      ],
+      "whereabouts": "18:00부터 레인 쪽에서 시상식 대본을 연습했다.",
+      "knownFacts": ["대본에는 트로피 소개 멘트만 있다."],
+      "secrets": ["몰래 깜짝 연출을 구상했지만 사장이 반대할 것 같아 포기했다."],
+      "goal": "시상식을 무사히 진행한다.",
+      "actingNotes": "당황해도 방송 톤을 유지한다.",
+      "isCulprit": false
+    },
+    "regular": {
+      "relationToVictim": "트로피 주인이 믿고 열쇠를 맡긴 단골손님.",
+      "relations": [
+        { "to": "owner", "text": "30년 지기. 열쇠를 맡길 만큼 서로 믿는다.", "public": true },
+        { "to": "staff", "text": "이름만 대면 음료를 갖다주는 고마운 직원이다.", "public": false }
+      ],
+      "whereabouts": "18:28에 맡아 둔 창고 열쇠로 창고에 들어갔고, 이후 3번 레인 자리로 돌아와 앉아 있었다.",
+      "knownFacts": ["손자에게 '금색 핀 트로피를 보여주겠다'고 약속했다."],
+      "secrets": ["손자에게 보여줄 사진만 찍고 돌려놓으려다가 시상식이 일찍 시작될까 봐 가방에 넣어 둔 채 돌려놓을 타이밍을 놓쳤다."],
+      "goal": "끝까지 들키지 않고 시상식 전에 몰래 돌려놓을 방법을 찾는다.",
+      "actingNotes": "느긋하고 수다스럽게 말하며 화제를 자주 돌린다.",
+      "isCulprit": true,
+      "culpritBrief": "당신이 범인이다. 손자에게 트로피를 보여주고 싶어 18:28에 맡아 둔 창고 열쇠로 트로피를 꺼냈고, 사진만 찍고 돌려놓으려다 타이밍을 놓쳐 가방에 넣어 두었다. 악의는 없지만 이제 말하기 부끄럽다. 거짓말을 해도 되지만 확인 가능한 증거와 어긋나지 않게 하라.",
+      "privateUpdates": [
+        { "id": "regular-worry", "visibleFromRound": "r-inv2", "title": "가방이 무겁다", "body": "가방을 슬쩍 바꿔 치우거나 화장실에 다녀오는 척 돌려놓을 기회를 노릴 수 있다. 누가 가방을 보고 있는지 살펴라." }
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "id": "ev-glass-log", "type": "record", "title": "창고 유리장 점검 기록", "teaser": "유리장 옆 벽에 붙은 점검표",
+      "locationId": "storage", "availableRounds": ["r-inv1", "r-inv2"], "mandatory": true, "mandatoryRevealBy": "r-talk1",
+      "content": { "heading": "유리장 점검표", "lines": ["18:25 오달수 — 트로피 이상 없음", "18:40 김하루 — 유리장 열려 있음, 트로피 없음"] }
+    },
+    {
+      "id": "ev-key-log", "type": "record", "title": "열쇠 사용 장부", "teaser": "카운터 서랍 속 장부",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "열쇠 사용 장부", "lines": ["18:05 김하루 — 청소도구함 열쇠", "18:28 박단골 — 창고 열쇠 (사장 위임 열쇠 사용)", "18:44 박단골 — 열쇠 반납"] },
+      "tags": { "pointsTo": ["regular"] }
+    },
+    {
+      "id": "ev-owner-memo", "type": "text", "title": "사장님의 메모", "teaser": "카운터 벽에 붙은 포스트잇",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "paragraphs": ["\"단골 박단골 씨에게 창고 열쇠 맡겨둠. 청소할 때 도와주는 고마운 분이니 다른 사람에게는 말 말 것.\" — 오달수"] },
+      "tags": { "pointsTo": ["regular"] }
+    },
+    {
+      "id": "ev-chat-regular", "type": "chat", "title": "단골과 손자의 메시지", "teaser": "의자 위에 놓인 휴대폰 화면",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": {
+        "participants": ["박단골", "손자 민재"],
+        "messages": [
+          { "from": "손자 민재", "text": "할아버지 오늘 금색 핀 트로피 볼 수 있어요?", "time": "17:40" },
+          { "from": "박단골", "text": "할아버지가 몰래 사진 보내줄게. 비밀이다~", "time": "17:42" },
+          { "from": "박단골", "text": "사진 찍었다! 근데 이걸 어떻게 돌려놓지...", "time": "18:36" }
+        ]
+      },
+      "tags": { "pointsTo": ["regular"] }
+    },
+    {
+      "id": "ev-photo-bag", "type": "image", "title": "3번 레인 사진", "teaser": "직원이 정리 중 찍어 둔 3번 레인 의자 사진",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "asset": "private/ep00-photo.png", "caption": "3번 레인 의자 밑 가방 틈새로 금색 물체가 살짝 보인다." },
+      "tags": { "pointsTo": ["regular"] }
+    },
+    {
+      "id": "ev-winner-pos", "type": "record", "title": "포스기 영수증", "teaser": "카운터 포스기에서 뽑은 종이",
+      "locationId": "counter", "availableRounds": ["r-inv1", "r-inv2"],
+      "content": { "heading": "포스 기록", "lines": ["18:15 한강타 — 신발 대여", "18:22 한강타 — 음료 1", "18:32 한강타 — 음료 1 추가"] }
+    },
+    {
+      "id": "ev-scoresheet", "type": "record", "title": "결승 점수표", "teaser": "레인 위에 놓인 점수표",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "heading": "결승 점수표", "lines": ["한강타 212점", "나준우 209점", "마지막 프레임 판정에 대해 나준우가 이의를 제기함"] },
+      "tags": { "pointsTo": ["runnerup"] }
+    },
+    {
+      "id": "ev-host-script", "type": "text", "title": "시상식 대본", "teaser": "레인 옆 의자 위의 종이",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "paragraphs": ["시상식 대본: \"오늘의 주인공 황금 핀 트로피를 소개합니다!\" (깜짝 연출 지시 없음)"] },
+      "tags": { "pointsTo": ["host"] }
+    },
+    {
+      "id": "ev-staff-shift", "type": "record", "title": "직원 근무 기록", "teaser": "레인 옆 청소 체크리스트",
+      "locationId": "lane", "availableRounds": ["r-inv2"],
+      "content": { "heading": "청소 체크리스트", "lines": ["18:10~18:45 레인 청소 (김하루)", "18:40 창고 확인 후 사장님께 보고"] }
+    }
+  ],
+  "solution": {
+    "culpritId": "regular",
+    "motive": "손자에게 금색 트로피를 보여주고 싶어서 맡아 둔 열쇠로 잠깐 꺼냈다가, 돌려놓을 타이밍을 놓쳤다.",
+    "truth": [
+      "범인은 단골손님 박단골이었다.",
+      "박단골은 손자에게 금색 핀 트로피를 보여주겠다고 약속했다. 사장이 맡겨 둔 창고 열쇠로 18:28에 창고에 들어가 트로피를 꺼냈다.",
+      "사진을 찍은 뒤 돌려놓으려 했지만 직원이 유리장이 비었다고 소동을 키우는 바람에 타이밍을 놓쳐, 트로피를 가방에 넣은 채 3번 레인 의자 밑에 두었다."
+    ],
+    "timeline": [
+      { "time": "17:42", "text": "박단골이 손자에게 트로피 사진을 보내주겠다고 약속한다." },
+      { "time": "18:25", "text": "사장이 유리장을 확인한다. 트로피는 그대로 있다." },
+      { "time": "18:28", "text": "박단골이 맡아 둔 창고 열쇠로 창고에 들어간다." },
+      { "time": "18:36", "text": "박단골이 사진을 찍고 돌려놓을 방법을 고민한다." },
+      { "time": "18:40", "text": "직원이 빈 유리장을 발견한다." },
+      { "time": "18:44", "text": "박단골이 열쇠를 반납한다." }
+    ],
+    "keyEvidence": [
+      { "evidenceId": "ev-key-log", "explanation": "18:28~18:44에 창고 열쇠를 사용한 사람은 박단골뿐이다." },
+      { "evidenceId": "ev-chat-regular", "explanation": "손자와의 대화에서 몰래 사진을 찍었고 돌려놓을 방법을 모르겠다고 말한다." },
+      { "evidenceId": "ev-photo-bag", "explanation": "3번 레인 의자 밑 가방 틈새로 트로피가 보인다." }
+    ],
+    "endings": {
+      "owner": "사장은 트로피를 되찾고, 열쇠는 더 이상 아무에게도 맡기지 않기로 했다. 단, 단골에게는 서비스 음료를 하나 더 줬다.",
+      "winner": "우승자는 가방 속에서 나온 트로피를 받았다. 손자와 함께 사진도 찍었다.",
+      "runnerup": "준우승자는 의심받았다는 사실에 한참 웃었다. 다음 대회에서 설욕전을 다짐했다.",
+      "staff": "직원은 불룩한 가방을 진작 말하지 못한 것을 두고두고 놀림받았다.",
+      "host": "진행자는 이번 사건을 소재로 시상식 오프닝 멘트를 썼고, 의외로 호응이 좋았다.",
+      "regular": "단골은 모두에게 사과하고 손자와 함께 트로피를 닦았다. 다음 달부터 볼링장 청소를 돕기로 약속했다."
+    }
+  }
+}

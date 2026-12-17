@@ -1,0 +1,136 @@
+import { useCallback, useState } from 'react'
+import type { EvidenceCardDTO } from '../api/types.ts'
+import { Button, Doc, Icon, Sheet } from '../ui/index.tsx'
+import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
+import ImageViewer from './ImageViewer.tsx'
+import { cardImages, splitRecordLine, timedRows } from './evidenceUtils.ts'
+import './board.css'
+
+/**
+ * 증거 상세(종이 문서). 내용 형식별로 읽기 쉽게: 글(문단), 이미지(확대 뷰어+판독 텍스트), 대화(말풍선), 기록(표).
+ * 형식 이름·내부 ID 는 화면에 쓰지 않는다. 표현 힌트(presentation)는 틀만 바꾸고 원문 글자는 그대로다.
+ */
+export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: string }) {
+  const [zoom, setZoom] = useState(false)
+  const close = useCallback(() => setZoom(false), [])
+  const k = card.content
+  const hasText = !!(k.heading || k.paragraphs?.length || k.lines?.length || k.messages?.length || k.transcript || k.caption)
+  return (
+    <SecondsGroup source={k}>
+      <Doc>
+        <p className="eb-doc-meta">
+          발견 장소: {card.locationName} · 획득 라운드: {card.acquiredRound}
+        </p>
+        <EvidenceBody card={card} token={token} />
+      </Doc>
+      {hasText && (
+        <Button small block onClick={() => setZoom(true)}>
+          <Icon name="zoomin" size={18} /> 글 크게 보기
+        </Button>
+      )}
+      <Sheet open={zoom} onClose={close} title={card.title}>
+        {/* 그림은 자체 확대 뷰어가 있으므로 글만 키운다 (같은 그림을 다시 받지 않는다). */}
+        <Doc className="eb-zoom">
+          <EvidenceBody card={card} token={token} textOnly />
+        </Doc>
+      </Sheet>
+    </SecondsGroup>
+  )
+}
+
+type BodyCard = Pick<EvidenceCardDTO, 'title' | 'content'> & { locationName?: string }
+
+/** 증거 내용만(종이 틀 없음). 결과 화면의 전체 증거 기록처럼 이미 문서 안에 있을 때 쓴다. */
+export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard; token: string; textOnly?: boolean }) {
+  const k = card.content
+  const images = textOnly ? [] : cardImages(card)
+  const participants = k.participants ?? []
+  const look = k.presentation ?? null
+  const body = (
+    <>
+      {k.heading && <h4><Tm text={k.heading} /></h4>}
+      {(k.paragraphs ?? []).map((p, i) => (
+        <p key={`p${i}`}><Tm text={p} /></p>
+      ))}
+      {images.length > 0 && <ImageViewer images={images} token={token} variant="large" />}
+      {k.caption && <p className="eb-caption"><Tm text={k.caption} /></p>}
+      {k.transcript && (
+        <div className="eb-transcript">
+          <h4>판독 텍스트</h4>
+          <p><Tm text={k.transcript} /></p>
+        </div>
+      )}
+      {k.messages && k.messages.length > 0 && (
+        <div className="eb-chat" role="list" aria-label="대화 내용">
+          {participants.length > 0 && <p className="eb-chat-who">대화 참여: {participants.join(', ')}</p>}
+          {k.messages.map((m, i) => (
+            <div key={`m${i}`} role="listitem" className={`eb-bubble ${participants.length > 0 && m.sender !== participants[0] ? 'eb-bubble--b' : 'eb-bubble--a'}`}>
+              <span className="eb-bubble-name">
+                {m.sender}
+                {m.time ? <span className="eb-bubble-time"><Tm text={m.time} /></span> : null}
+              </span>
+              <p className="eb-bubble-text"><Tm text={m.text} /></p>
+            </div>
+          ))}
+        </div>
+      )}
+      {k.lines && k.lines.length > 0 && <RecordTable lines={k.lines} caption={k.heading ?? '기록'} receipt={look === 'receipt'} />}
+    </>
+  )
+  if (look === 'document' || look === 'receipt' || look === 'photo' || look === 'letter') return <div className={`eb-pres eb-pres--${look}`}>{body}</div>
+  if (look === 'object') {
+    return (
+      <div className="eb-pres eb-pres--object">
+        <table className="eb-tag" aria-label="발견 물품">
+          <caption>발견 물품</caption>
+          <tbody>
+            <tr>
+              <th scope="row">품명</th>
+              <td>{card.title}</td>
+            </tr>
+            {card.locationName && (
+              <tr>
+                <th scope="row">발견 장소</th>
+                <td>{card.locationName}</td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        {body}
+      </div>
+    )
+  }
+  return body
+}
+
+/** 기록: 모든 줄이 시각으로 시작하면 시각/항목 표, 아니면 번호 표. 영수증은 번호 없이 줄만. */
+function RecordTable({ lines, caption, receipt }: { lines: string[]; caption: string; receipt: boolean }) {
+  const timed = receipt ? null : timedRows(lines)
+  const rows = timed ?? lines.map(splitRecordLine)
+  const cols = Math.max(...rows.map((r) => r.length))
+  return (
+    <table className={`eb-record${timed ? ' eb-record--timed' : ''}`}>
+      <caption className="sr-only">{caption}</caption>
+      {timed && (
+        <thead>
+          <tr>
+            <th scope="col">시각</th>
+            <th scope="col" colSpan={cols - 1}>항목</th>
+          </tr>
+        </thead>
+      )}
+      <tbody>
+        {rows.map((cells, i) => (
+          <tr key={`l${i}`}>
+            {!timed && !receipt && <th scope="row">{i + 1}</th>}
+            {cells.map((c, j) => (
+              <td key={j} colSpan={j === cells.length - 1 && cells.length < cols ? cols - j : undefined}>
+                <Tm text={c} />
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

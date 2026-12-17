@@ -1,0 +1,21 @@
+# CRIME FILE 공인 도메인용 (Let's Encrypt 자동 발급, 80/443 필요).
+# 필요한 환경변수: CF_DOMAIN(예: game.example.org), CF_WEB_ROOT, CF_LOG_DIR. site.caddy 를 같은 폴더에 둔다.
+{
+	# 관리 API 는 `systemctl reload caddy`(설정 무중단 반영)가 쓰므로 기본은 이 서버의 localhost 에만 둔다.
+	# 서버에 로그인할 수 있는 사용자는 이 API 로 설정을 바꿀 수 있으니 운영자만 계정을 갖게 한다.
+	# reload 를 쓰지 않는 Windows 스크립트는 CF_ADMIN=off 로 끈다.
+	admin {$CF_ADMIN:localhost:2019}
+	servers {
+		timeouts {
+			read_header 10s
+			read_body 15s
+			idle 2m
+		}
+	}
+}
+
+import site.caddy
+
+{$CF_DOMAIN} {
+	import crimefile_site "max-age=31536000"
+}

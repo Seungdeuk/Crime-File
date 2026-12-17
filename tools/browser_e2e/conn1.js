@@ -1,0 +1,20 @@
+const out = []; const H = await b.tab('host'); await H.viewport(390, 844); const CODE = store.codeC
+const banner = async (t) => (await t.text()).split(String.fromCharCode(10)).filter((l) => /연결|오프라인|재접속|폴링|끊|불안정|네트워크|서버/.test(l)).slice(0, 6).join(' | ')
+out.push('normal: ' + await banner(H))
+// WS 차단 탭 (같은 컨텍스트 = 같은 로그인)
+const P = await b.tab('poll', { context: 'host' }); await P.viewport(390, 844); await P.blockWebSocket()
+await P.goto('http://localhost:5173/r/' + CODE); await sleep(4000)
+out.push('ws-blocked: ' + await banner(P))
+out.push('polling reqs in 6s: ' + (await sleep(6000), P.net.filter((r) => r.url.includes('/state')).length))
+await P.shot(store.SHOT + '/polling-fallback-390.png')
+out.push(await store.snap(P, 'conn-polling-fallback', { shotAt: [] }))
+await P.viewport(390, 844)
+out.push('ws events: ' + JSON.stringify(P.ws.slice(0, 3)))
+// 오프라인
+await H.offline(true); await sleep(6000)
+out.push('offline: ' + await banner(H))
+await H.shot(store.SHOT + '/offline-390.png')
+out.push(await store.snap(H, 'conn-offline', { shotAt: [] })); await H.viewport(390, 844)
+await H.offline(false); await sleep(8000)
+out.push('online again: ' + await banner(H))
+return out

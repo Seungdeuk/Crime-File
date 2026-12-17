@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "id": "syn-location",
+  "episode": 900,
+  "title": "[SYNTHETIC FIXTURE] Location mode test scenario",
+  "publicSynopsis": "PUBLICMARK_SYNOPSIS This is an obviously synthetic test scenario used only by automated tests. It contains no real mystery.",
+  "genres": [
+    "test"
+  ],
+  "difficulty": "beginner",
+  "estimatedMinutes": {
+    "min": 1,
+    "max": 5
+  },
+  "supportedPlayers": [
+    4,
+    5,
+    6
+  ],
+  "props": [
+    "PUBLICMARK_PROP test phone"
+  ],
+  "poster": "public/poster.png",
+  "victimPortrait": "public/victim.png",
+  "briefingImage": "public/briefing.png",
+  "siteMap": "public/sitemap.png",
+  "imageAlt": {
+    "public/poster.png": "Synthetic poster placeholder",
+    "public/victim.png": "Synthetic victim portrait placeholder",
+    "public/briefing.png": "Synthetic briefing image placeholder",
+    "public/sitemap.png": "Synthetic site map placeholder",
+    "public/round-brief.png": "Synthetic round image placeholder",
+    "public/loc-atrium.png": "Synthetic atrium preview placeholder",
+    "public/loc-lab.png": "Synthetic lab preview placeholder",
+    "public/loc-garden.png": "Synthetic garden preview placeholder",
+    "public/portrait-alpha.png": "Synthetic portrait placeholder",
+    "private/loc-atrium-detail.png": "Synthetic atrium detail placeholder",
+    "private/loc-lab-detail.png": "Synthetic lab detail placeholder"
+  },
+  "rules": [
+    "PUBLICMARK_RULE Each player may investigate two locations per investigation round.",
+    "A chosen location is final. Everything found there in that round goes to your personal evidence box.",
+    "Only the culprit may lie about their own whereabouts.",
+    "Vote in secret at the end. You cannot vote for yourself."
+  ],
+  "options": {
+    "revealVoters": true,
+    "revoteDiscussionSec": 10,
+    "revoteSec": 10,
+    "revealStepSec": 1
+  },
+  "locations": [
+    {
+      "id": "atrium",
+      "name": "Test Atrium",
+      "description": "PUBLICMARK_LOC_ATRIUM A synthetic entrance hall.",
+      "image": "public/loc-atrium.png",
+      "detailImage": "private/loc-atrium-detail.png"
+    },
+    {
+      "id": "lab",
+      "name": "Test Lab",
+      "description": "PUBLICMARK_LOC_LAB A synthetic workroom.",
+      "image": "public/loc-lab.png",
+      "detailImage": "private/loc-lab-detail.png"
+    },
+    {
+      "id": "garden",
+      "name": "Test Garden",
+      "description": "PUBLICMARK_LOC_GARDEN A synthetic courtyard.",
+      "image": "public/loc-garden.png"
+    },
+    {
+      "id": "vault",
+      "name": "Test Vault",
+      "description": "PUBLICMARK_LOC_VAULT A synthetic storeroom."
+    },
+    {
+      "id": "roof",
+      "name": "Test Roof",
+      "description": "PUBLICMARK_LOC_ROOF A synthetic rooftop, opened late."
+    }
+  ],
+  "characters": [
+    {
+      "id": "alpha",
+      "name": "Alex Alpha",
+      "age": 31,
+      "job": "Synthetic curator",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_ALPHA Synthetic public bio.",
+      "portrait": "public/portrait-alpha.png"
+    },
+    {
+      "id": "bravo",
+      "name": "Bea Bravo",
+      "age": 44,
+      "job": "Synthetic guard",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_BRAVO Synthetic public bio."
+    },
+    {
+      "id": "charlie",
+      "name": "Cal Charlie",
+      "age": 38,
+      "job": "Synthetic technician",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_CHARLIE Synthetic public bio."
+    },
+    {
+      "id": "delta",
+      "name": "Dee Delta",
+      "age": 27,
+      "job": "Synthetic courier",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_DELTA Synthetic public bio."
+    },
+    {
+      "id": "echo",
+      "name": "Eli Echo",
+      "age": 52,
+      "job": "Synthetic donor",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_ECHO Synthetic public bio."
+    },
+    {
+      "id": "foxtrot",
+      "name": "Fay Foxtrot",
+      "age": 35,
+      "job": "Synthetic intern",
+      "persona": "Synthetic persona for tests.",
+      "publicBio": "PUBLICMARK_BIO_FOXTROT Synthetic public bio."
+    }
+  ],
+  "rounds": [
+    {
+      "id": "r-read",
+      "type": "role_read",
+      "title": "Read roles",
+      "mcText": "PUBLICMARK_MC_READ Read your role card.",
+      "durationSec": 10,
+      "advance": {
+        "mode": "all_ready"
+      }
+    },
+    {
+      "id": "r-brief",
+      "type": "briefing",
+      "title": "Briefing",
+      "mcText": "PUBLICMARK_MC_BRIEF The synthetic idol is missing.",
+      "durationSec": 8,
+      "image": "public/round-brief.png"
+    },
+    {
+      "id": "r-intro",
+      "type": "introduction",
+      "title": "Introductions",
+      "mcText": "PUBLICMARK_MC_INTRO Introduce yourselves.",
+      "durationSec": 8,
+      "advance": {
+        "mode": "all_ready"
+      }
+    },
+    {
+      "id": "r-inv1",
+      "type": "investigation",
+      "title": "Investigation 1",
+      "mcText": "PUBLICMARK_MC_INV1 Choose two locations.",
+      "durationSec": 20,
+      "investigation": {
+        "mode": "location",
+        "charges": 2,
+        "locations": [
+          "atrium",
+          "lab",
+          "garden",
+          "vault"
+        ]
+      }
+    },
+    {
+      "id": "r-talk1",
+      "type": "discussion",
+      "title": "Discussion 1",
+      "mcText": "PUBLICMARK_MC_TALK1 Compare what you found.",
+      "durationSec": 10,
+      "advance": {
+        "mode": "all_ready"
+      }
+    },
+    {
+      "id": "r-inv2",
+      "type": "investigation",
+      "title": "Investigation 2",
+      "mcText": "PUBLICMARK_MC_INV2 The roof is now open.",
+      "durationSec": 20,
+      "advance": {
+        "mode": "all_ready"
+      },
+      "investigation": {
+        "mode": "location",
+        "charges": 2,
+        "locations": [
+          "atrium",
+          "lab",
+          "garden",
+          "roof"
+        ]
+      }
+    },
+    {
+      "id": "r-talk2",
+      "type": "discussion",
+      "title": "Final discussion",
+      "mcText": "PUBLICMARK_MC_TALK2 Decide who did it.",
+      "durationSec": 15
+    },
+    {
+      "id": "r-vote",
+      "type": "vote",
+      "title": "Vote",
+      "mcText": "PUBLICMARK_MC_VOTE Vote now.",
+      "durationSec": 10
+    }
+  ]
+}

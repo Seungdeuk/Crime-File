@@ -1,0 +1,8 @@
+# 공개 시나리오 폴더(PUBLIC_ALLOWLIST)의 파일 내용 해시. 형식: <sha256>  <backend/scenarios 기준 상대 경로>
+# 텍스트 파일은 CRLF->LF 정규화 후 해시, 바이너리는 원본 그대로. 의도적 변경 시에만:
+#   python tools/check_repo_hygiene.py --update-manifest
+42bd543a79a6313b5cad63fa4b5f558271cd14be419018553156ee8da6ebb910  ep00-lost-trophy/assets/private/ep00-photo.png
+92923769e0a569295474f7557ea15e03c926d10a1416c34438ded71cd7daea50  ep00-lost-trophy/scenario.json
+9588bc35524f2d76f45b5bc0548ac8b052998f16deb1936dfaeee461f4845f2c  ep00-lost-trophy/variants/4.json
+bce3e8a5b370e4f89dbcfef35d92701698fe8787018e7e0fde805ffc7b8c662f  ep00-lost-trophy/variants/5.json
+f974971bd2e6ef599a6e6ea1f20f2e27e0cfa354d3e4579d4c3389eb8394e418  ep00-lost-trophy/variants/6.json

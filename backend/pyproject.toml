@@ -1,0 +1,26 @@
+[project]
+name = "crime-file-backend"
+version = "0.1.0"
+description = "CRIME FILE — 멀티플레이 추리 게임 서버 (시나리오 모델·검증기·순수 상태 머신·멀티플레이 API)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary,pool]>=3.2,<4"]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+markers = ["realserver: 임시 DB와 합성 데이터로 실제 uvicorn HTTP·WebSocket을 검증한다"]
+
+[tool.setuptools.package-data]
+"app.db" = ["*.sql"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]

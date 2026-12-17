@@ -1,0 +1,114 @@
+import type { StateDTO } from '../../api/types.ts'
+import { consentLabel, objectParticle, screenKind } from '../../game/names.ts'
+
+/** 라운드 종류별 고정 안내. 특정 인물·증거·장소를 가리키거나 의심을 유도하지 않는다. */
+export interface StepGuideText {
+  purpose: string
+  steps: string[]
+  /** timer 라운드의 주 버튼 (아래 본문으로 이동). */
+  jump: string
+}
+
+export const STUCK_QUESTIONS = [
+  '사건 당시 어디에 있었나요?',
+  '피해자와 마지막으로 만난 것은 언제인가요?',
+  '이 증거에 대해 알고 있는 것이 있나요?',
+  '당시 다른 사람을 목격했나요?',
+  '앞서 한 말과 지금 설명이 다른 이유는 무엇인가요?',
+]
+
+export function stepGuide(state: StateDTO): StepGuideText {
+  const phase = state.phase
+  const label = consentLabel(state)
+  const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
+  const finish = (fallback: string) => (consent ? `끝나면 '${label}'${objectParticle(label)} 누릅니다.` : fallback)
+  if (phase?.stage === 'revote') {
+    return {
+      purpose: '동률이 된 후보 중에서 다시 지목합니다.',
+      steps: ['후보 한 명 또는 기권을 고릅니다.', "'투표하기'를 누르고 확정합니다."],
+      jump: '투표 대상 보기',
+    }
+  }
+  if (phase?.stage === 'revote_discussion') {
+    return {
+      purpose: '동률이 나와 다시 이야기합니다.',
+      steps: ['동률이 된 후보의 말을 다시 듣습니다.', '증거함을 보며 생각을 정합니다.'],
+      jump: '토론 자료 보기',
+    }
+  }
+  switch (screenKind(state)) {
+    case 'role_read':
+      return {
+        purpose: '내 역할을 혼자 확인합니다.',
+        steps: ['다른 사람에게 화면이 보이지 않게 합니다.', "'역할 열기'를 눌러 핵심·행적·비밀을 읽습니다.", finish("읽었으면 '가리기'를 누릅니다.")],
+        jump: '역할 카드 보기',
+      }
+    case 'briefing':
+      return {
+        purpose: '어떤 사건인지 함께 확인합니다.',
+        steps: ['아래 MC 안내를 함께 읽습니다.', "위의 '사건 기록'에서 개요와 규칙을 확인합니다.", finish('다 읽었으면 다음 단계를 기다립니다.')],
+        jump: '사건 안내 보기',
+      }
+    case 'introduction':
+      return {
+        purpose: '서로가 누구인지 알아봅니다.',
+        steps: ['돌아가며 자신의 인물을 소개합니다.', '다른 인물의 공개 정보를 읽습니다.', finish('비밀은 말하지 않아도 됩니다.')],
+        jump: '등장인물 보기',
+      }
+    case 'scene':
+      return {
+        purpose: '수사를 시작하기 전에 사건 현장을 함께 살펴봅니다.',
+        steps: ['위의 현장 그림을 눌러 크게 봅니다.', '눈에 띄는 것을 함께 이야기합니다. 증거는 아직 얻지 않습니다.', finish('다 살펴봤으면 다음 단계를 기다립니다.')],
+        jump: '사건 현장 보기',
+      }
+    case 'investigation':
+      if (state.investigation?.mode === 'hotspot') {
+        return {
+          purpose: '증거를 모읍니다.',
+          steps: [
+            '평면도에서 장소를 고릅니다.',
+            '장소 안에서 살펴볼 곳을 고릅니다.',
+            '모두에게 알릴 증거는 공용 증거함에 공개합니다.',
+            finish('남은 조사 기회는 다음 단계로 이월되지 않습니다.'),
+          ],
+          jump: '평면도 보기',
+        }
+      }
+      return {
+        purpose: '증거를 모읍니다.',
+        steps: [
+          state.investigation?.mode === 'evidence' ? "열고 싶은 증거의 '봉인 열기'를 누릅니다." : "조사할 곳을 골라 '이 장소 조사하기'를 누릅니다.",
+          '얻은 증거를 눌러 읽습니다.',
+          '모두에게 알릴 증거는 공용 증거함에 공개합니다.',
+          finish('남은 조사 기회는 다음 단계로 이월되지 않습니다.'),
+        ],
+        jump: '조사할 곳 보기',
+      }
+    case 'discussion':
+      return {
+        purpose: '서로 묻고 답하며 범인을 찾습니다.',
+        steps: ['사건 당시 무엇을 했는지 돌아가며 말합니다.', '증거함을 보며 서로에게 질문합니다.', finish('설명이 맞지 않는 부분을 다시 확인합니다.')],
+        jump: '토론 자료 보기',
+      }
+    case 'midgame':
+      return {
+        purpose: '새로 드러난 상황을 확인합니다.',
+        steps: ['아래 MC 안내를 함께 읽습니다.', finish('지금까지 모은 증거와 맞춰 봅니다.')],
+        jump: '새 상황 보기',
+      }
+    case 'final_defense':
+      return {
+        purpose: '투표 전에 각자 입장을 말합니다.',
+        steps: ['한 사람씩 자신의 생각을 말합니다.', finish('투표할 사람을 마음속으로 정합니다.')],
+        jump: '발언 안내 보기',
+      }
+    case 'vote':
+      return {
+        purpose: '범인이라고 생각하는 사람을 지목합니다.',
+        steps: ['후보 한 명 또는 기권을 고릅니다.', "'투표하기'를 누르고 확정합니다.", '확정한 투표는 바꿀 수 없습니다.'],
+        jump: '투표 대상 보기',
+      }
+    default:
+      return { purpose: '진행 안내를 확인합니다.', steps: ['아래 MC 안내를 읽습니다.', finish('다음 단계를 기다립니다.')], jump: '진행 안내 보기' }
+  }
+}
