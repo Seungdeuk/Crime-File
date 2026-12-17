@@ -28,10 +28,16 @@ def _error(status: int, code: str, message: str, headers: dict[str, str] | None 
     return JSONResponse({"error": {"code": code, "message": message}}, status_code=status, headers=headers)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, strict_catalog: bool = False) -> FastAPI:
     settings = settings or Settings.from_env()
     logs.configure(settings.log_level)
     catalog = load_catalog(settings.scenario_roots)
+    if strict_catalog:
+        if not catalog.ok:
+            raise RuntimeError("운영 시나리오를 읽을 수 없습니다.")
+        catalog.packages = [p for p in catalog.packages if p.scenario.episode != 0]
+        if not catalog.packages:
+            raise RuntimeError("운영 시나리오가 없습니다.")
     for p in catalog.packages:
         if not p.ok:
             log.warning("시나리오 로드 실패(제외됨): %s", p.directory.name)
@@ -40,16 +46,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             log.warning("제작 예정 카드 로드 실패(제외됨): %s", a.directory.name)
     ctx = AppContext(settings, catalog)
     try:
-        return _assemble(ctx, settings)
+        return _assemble(ctx, settings, strict_catalog)
     except BaseException:
         ctx.close()
         raise
 
 
-def _assemble(ctx, settings):
+def _assemble(ctx, settings, strict_catalog):
     ctx.init_db()
     with closing(ctx.connect()) as conn:
-        abort_orphan_rooms(conn, ctx)
+        abort_orphan_rooms(conn, ctx, fail_on_missing=strict_catalog)
 
     app = FastAPI(title="CRIME FILE", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.ctx = ctx

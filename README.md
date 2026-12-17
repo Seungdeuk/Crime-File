@@ -92,7 +92,13 @@ backend\.venv\Scripts\python.exe tools/audit_secrets.py --history --dist
 
 ## PostgreSQL 이전과 클라우드 운영 준비
 
-[이전·복구 절차](docs/POSTGRESQL.md)를 따라 먼저 시험 이전을 실행한다. 현재 Docker 개발 구성은 FastAPI와 Caddy를 분리한다. 운영 Neon 이전과 Cloud Run 배포는 아직 실행하지 않았다.
+[이전·복구 절차](docs/POSTGRESQL.md)를 따라 먼저 시험 이전을 실행한다. Compose 개발 구성은 FastAPI와 Caddy를 분리한다. 운영용 이미지는 React 빌드를 FastAPI에서 제공하며 시나리오와 비밀값은 런타임에 주입한다.
+
+```powershell
+docker build --target production -f deploy/postgres/Dockerfile -t crime-file:v1 .
+```
+
+단일 서비스는 `PORT`(기본 8080), `PUBLIC_BASE_URL`(HTTPS), 외부 읽기 전용 `SCENARIO_DIR`, `DATABASE_URL` 및 `SERVER_SECRET`이 필요하다. 두 비밀값은 각각 `_FILE`을 붙인 환경변수로 마운트 경로를 지정할 수도 있다. 이전용 주소와 SQLite 경로는 운영 컨테이너에 전달하지 않는다. 유효한 시나리오가 없거나 진행 중인 방에 필요한 버전이 없으면 시작이 중단된다.
 
 배포를 진행할 때는 다음 순서를 따른다.
 
@@ -102,4 +108,16 @@ backend\.venv\Scripts\python.exe tools/audit_secrets.py --history --dist
 4. 검증한 이미지의 다이제스트를 기준으로 Cloud Run에 새 리비전을 만들고 HTTPS 원점을 설정한다. 초기 인스턴스 범위는 0~1이다. 장시간 소켓 재접속과 타이머, 휴면 복귀, 초대 링크와 QR, 사용자별 권한을 배포 후 검증한다.
 5. 업데이트할 때도 같은 검사를 하고 트래픽을 전환한다. 장애 시 DB 호환성을 먼저 확인하고 이전 리비전으로 복구한다. 저장소 루트를 통째로 업로드하지 않는다.
 
-향후 검색과 AI 기능의 경계는 [확장 설계](docs/POSTGRESQL.md#향후-검색-경계)에 정리했다. 현재 임베딩, RAG, LangGraph, 힌트 Agent는 구현하지 않았다.
+## 운영 로드맵
+
+v1.0은 실제 4인 게임 진행, 재접속, 정보 보호, 백업과 장애 시 복구에 집중한다. 첫 주말 실사용 이후 다음 순서로 진행한다.
+
+1. 동시 접속자와 방 수를 늘리며 부하를 측정한다.
+2. API 응답 시간과 PostgreSQL 쿼리를 개선한다.
+3. 서버 중단과 네트워크 장애에 대한 복구 훈련을 진행한다.
+4. GitHub Actions 기반 테스트와 배포를 자동화한다.
+5. 비공개 정보가 남지 않도록 로그·메트릭·장애 알림을 구성한다.
+6. Cloud Run 실제 사용량과 비용을 분석한다.
+7. 플레이 피드백을 바탕으로 사용성을 개선한다.
+
+AI 관련 기능은 현 개발 계획에서 제외한다. 향후 실사용에서 구체적인 필요가 확인될 때 재검토한다.

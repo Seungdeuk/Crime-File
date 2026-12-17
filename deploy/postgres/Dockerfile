@@ -1,9 +1,11 @@
-FROM python:3.12-slim-bookworm AS api
+FROM python:3.12-slim-bookworm AS runtime
 WORKDIR /srv
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 COPY deploy/postgres-runtime.lock /srv/requirements.txt
 RUN python -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: -r requirements.txt && python -m pip check
 COPY backend/app ./app
+
+FROM runtime AS api
 COPY backend/tests/fixtures/scenarios/syn-location ./fixtures/syn-location
 COPY deploy/postgres/run_api.py .
 USER 10001:10001
@@ -22,3 +24,11 @@ COPY --from=build /src/dist /srv/public
 COPY deploy/postgres/Caddyfile /etc/caddy/Caddyfile
 USER 10001:10001
 CMD ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+
+FROM runtime AS production
+COPY --from=build /src/dist /srv/public
+COPY deploy/postgres/run_service.py .
+ENV PORT=8080 CRIMEFILE_DIST=/srv/public SCENARIO_DIR=/srv/scenarios DB_AUTO_INIT=0
+USER 10001:10001
+HEALTHCHECK --interval=30s --timeout=5s --start-period=45s --retries=3 CMD ["python","run_service.py","--health"]
+CMD ["python", "run_service.py"]

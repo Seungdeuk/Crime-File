@@ -522,7 +522,7 @@ def redeem_recovery(conn, ctx: AppContext, room_code: str, seat_no: int, code: s
 # ───────────────────────── 서버 시작 시 복구 ─────────────────────────
 
 
-def abort_orphan_rooms(conn, ctx: AppContext) -> int:
+def abort_orphan_rooms(conn, ctx: AppContext, *, fail_on_missing: bool = False) -> int:
     """카탈로그에서 시나리오(해시)를 찾을 수 없는 진행 중 방을 ABORTED 로 만든다 (Phase 1 정책)."""
     n = 0
     with write_tx(conn, ctx):
@@ -531,6 +531,8 @@ def abort_orphan_rooms(conn, ctx: AppContext) -> int:
                               "WHERE status IN ('LOBBY','RUNNING','RESULT')").fetchall():
             rv = get_variant(ctx, r["scenario_id"], r["variant"])
             if rv is None or (r["status"] != "LOBBY" and rv.hash != r["scenario_hash"]):
+                if fail_on_missing:
+                    raise RuntimeError("진행 중인 방의 시나리오 버전이 없어 기동을 중단합니다.")
                 conn.execute("UPDATE rooms SET status='ABORTED', ends_at=NULL, phase_seq=phase_seq+1 WHERE id=?", (r["id"],))
                 _bump(conn, r["id"], now)
                 _event(conn, r["id"], "aborted", {"reason": "scenario_changed"}, now)
