@@ -65,6 +65,9 @@ def test_clean_from_subdirectory(repo):
     ".env", ".env.production", "tools/cloud.env", "prod.env.local", "service-account.json",
     "data.sqlite3-wal", "data.sqlite-shm", "backup.dump", "db.backup", "test-results/result.json",
     "secrets/session", "trace.har", "auth.p12", "application_default_credentials.json",
+    "local/direct.dpapi", "key.ppk", "vault.kdbx", "cloud.tfstate.backup", ".pgpass",
+    "pgpass.conf", ".pg_service.conf", "state/storageState.json", "auth-state-guest.json",
+    ".netrc", ".envrc", "database.pgdump", "profile.trace", "session.webm", "session.mp4",
 ])
 def test_forbidden_paths_detected_even_when_tracked_by_force(repo, rel):
     put(repo, rel)

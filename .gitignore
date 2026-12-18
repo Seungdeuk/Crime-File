@@ -106,3 +106,25 @@ logs/
 *.har
 .coverage*
 /archive/prototype/
+# 개인 인증 파일, 브라우저 산출물과 로컬 공개 검토본
+*.dpapi
+*.ppk
+*.kdbx
+*.pgpass
+.pgpass
+pgpass.conf
+.pg_service.conf
+.envrc
+.netrc
+*.tfstate*
+*.sql.gz
+*.pgdump
+*.sqlite*
+auth-state*.json
+storageState*.json
+*.trace
+*.webm
+*.mp4
+/docs/screenshots/
+/.codex/
+/.agents/

@@ -8,6 +8,11 @@ import subprocess
 import sys
 
 RULES = {
+    "home_directory": rb"(?i)(?:[a-z]:[\\/]+users[\\/]+|/(?:users|home)/)(?!(?:someone|CHANGE_ME)[\\/])[\w.@-]+[\\/]",
+    "neon_endpoint": rb"(?i)\bep-[\w-]+(?:\.[\w-]+)*\.neon\.tech\b",
+    "bearer_token": rb"(?i)\bBearer\s+[a-z0-9_.~-]{32,}",
+    "session_literal": rb'''(?i)["'](?:token|recoveryCode|refreshToken|accessToken)["']\s*:\s*["'][a-z0-9_.~-]{24,}["']''',
+    "gcp_identity": rb"(?i)[\w.-]+@[\w.-]+\.iam\.gserviceaccount\.com\b",
     "database_url": rb"postgres(?:ql)?://[^/\s:@]+:[^/\s@]{5,}@(?:[\w.-]+\.neon\.tech|[\w.-]+\.[a-z]{2,})\b",
     "neon_token": rb"\b(?:npg_|neon_api_key_)[a-zA-Z0-9_-]{12,}",
     "private_key": rb"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----",
