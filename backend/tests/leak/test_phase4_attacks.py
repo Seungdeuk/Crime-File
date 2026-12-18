@@ -509,7 +509,7 @@ def test_rate_limit_429_shape_bypass_attempts_and_isolation(lim_env):
     rr.close()
 
 
-def test_rate_limit_parallel_overshoot_is_bounded(lim_env):
+def test_rate_limit_parallel_overshoot_is_bounded(lim_env, tmp_path):
     s = lim_env.server
     rr = R(s, 4)
     rr.start()
@@ -530,7 +530,7 @@ def test_rate_limit_parallel_overshoot_is_bounded(lim_env):
     # 한도 8. 동시 요청의 확인-기록 비원자성으로 약간 넘을 수 있음 → 한도의 3배(24) 안에서 반드시 일부는 막혀야 한다
     assert r429 > 0, codes
     assert ok <= 8 + 8, (ok, codes)  # 허용 오차(동시성). 정확히 8 이 아닐 수 있음을 문서에 기록
-    (Path(__file__).resolve().parents[3] / ".claude" / "sec_overshoot.json").write_text(json.dumps({"limit": 8, "parallel": 24, "accepted": ok, "limited": r429}), encoding="utf-8")
+    (tmp_path / "sec_overshoot.json").write_text(json.dumps({"limit": 8, "parallel": 24, "accepted": ok, "limited": r429}), encoding="utf-8")
     rr.close()
 
 
@@ -606,7 +606,7 @@ def test_finding_capital_only_cyrillic_greek_lookalikes_not_folded():
 RESIDUAL = [("Alice", "ᴀlice"), ("Bob", "B0b"), ("lol", "IoI"), ("Ili", "lli"), ("mom", "rnom"), ("a", "ɑ"), ("ㅇㅇ", "oo"), ("Bob", "Вob")]
 
 
-def test_residual_confusables_are_recorded_not_asserted():
+def test_residual_confusables_are_recorded_not_asserted(tmp_path):
     """알려진 잔여 위장: rn/m·소형 대문자·한글 자모와 닮은 글자로만 된 이름(l/I/1/0/O)은 접지 않는다. 여기서는 `nick_key` 만 측정한다(l/I/1, 0/O 는 `nick_skeleton`).
     이 테스트는 실패하지 않으며 결과를 Security 문서에 기록하기 위한 측정이다."""
     res = []
@@ -615,7 +615,7 @@ def test_residual_confusables_are_recorded_not_asserted():
             res.append((a, b, nick_key(validate_nickname(a)) == nick_key(validate_nickname(b))))
         except ApiError as e:
             res.append((a, b, f"rejected:{e.code}"))
-    (Path(__file__).resolve().parents[3] / ".claude" / "sec_nick_residual.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "sec_nick_residual.json").write_text(json.dumps(res, ensure_ascii=False), encoding="utf-8")
 
 
 def test_real_join_rejects_spoof_and_allows_cyrillic_only_name(env):

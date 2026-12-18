@@ -97,7 +97,10 @@ class Server:
 
     def start(self) -> "Server":
         self.port = free_port()
-        env = {**os.environ, "CRIMEFILE_DEV": "1", "SERVER_SECRET": SECRET, "DB_PATH": str(self.db),
+        # 모듈 범위 서버는 함수별 환경 격리보다 먼저 실행될 수 있다.
+        local = {k: v for k, v in os.environ.items()
+                 if not k.upper().startswith("PG") and k.upper() not in {"DATABASE_URL", "DIRECT_DATABASE_URL"}}
+        env = {**local, "CRIMEFILE_DEV": "1", "SERVER_SECRET": SECRET, "DB_PATH": str(self.db),
                "SCENARIO_DIR": str(self.scen_root), "PUBLIC_BASE_URL": f"http://127.0.0.1:{self.port}",
                "TICKER_INTERVAL_MS": "200", "RESTART_GRACE_SEC": "2", "PYTHONUNBUFFERED": "1", **self.env_extra}
         cmd = [sys.executable, "-m", "uvicorn", "app.main:create_app", "--factory", "--host", "127.0.0.1", "--port",
