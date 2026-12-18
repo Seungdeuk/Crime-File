@@ -1,0 +1,31 @@
+[Unit]
+Description=CRIME FILE single process
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+User=crimefile
+Group=crimefile
+WorkingDirectory=/opt/crimefile/current
+EnvironmentFile=/etc/crimefile/edge.env
+ExecStart=/opt/crimefile/current/venv/bin/python -I -B /opt/crimefile/current/ops/launch.py
+Restart=always
+RestartSec=8
+TimeoutStopSec=25
+UMask=0077
+MemoryMax=768M
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectHome=true
+ProtectSystem=strict
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/var/lib/crimefile/db
+InaccessiblePaths=/var/backups/crimefile
+LogRateLimitIntervalSec=60s
+LogRateLimitBurst=60
+[Install]
+WantedBy=multi-user.target

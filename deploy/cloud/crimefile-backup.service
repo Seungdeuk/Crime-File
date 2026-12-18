@@ -1,0 +1,14 @@
+[Unit]
+Description=CRIME FILE private data snapshot
+[Service]
+Type=oneshot
+User=crimefile
+Group=crimefile
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateNetwork=true
+ReadWritePaths=/var/backups/crimefile /var/lib/crimefile/db
+ExecStart=/usr/bin/python3 -I -B /opt/crimefile/current/ops/backup.py create --db /var/lib/crimefile/db/rooms.db --scenarios /var/lib/crimefile/scenarios --secret /var/lib/crimefile/server_secret.txt --dest /var/backups/crimefile --keep 14

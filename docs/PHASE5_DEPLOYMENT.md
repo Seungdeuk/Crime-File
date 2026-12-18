@@ -219,9 +219,10 @@ systemctl start crimefile
 Caddy 실행 파일이 필요하다 (<https://caddyserver.com/download>, 저장소에는 넣지 않는다). 시스템 설정은 바꾸지 않는다.
 
 ```powershell
-cd C:\dev\CrimeFile\frontend; npm.cmd run build
-cd C:\dev\CrimeFile\backend; .venv\Scripts\python.exe -m app.scenario.validate   # 필수. 오류가 있으면 실행하지 않는다
-cd C:\dev\CrimeFile
+# 저장소 루트에서 시작
+cd frontend; npm.cmd run build
+cd ..\backend; .venv\Scripts\python.exe -m app.scenario.validate scenarios   # 필수. 오류가 있으면 실행하지 않는다
+cd ..
 powershell -ExecutionPolicy Bypass -File .\deploy\windows\Start-CrimeFile.ps1 -CaddyPath C:\tools\caddy.exe
 # https://localhost:8443  (내부 CA 라 브라우저 경고가 뜬다)
 ```
@@ -238,11 +239,11 @@ Windows 의 기본 실행 정책에서는 `npm` 이 막힐 수 있어(`npm.ps1`)
 
 ### 4-0. 사전 준비 (처음 한 번, 코드를 새로 받은 뒤에도)
 
-PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 PowerShell 에 한 줄씩 붙여 넣고 Enter 를 누른다(시작 버튼 → "PowerShell" 검색). "**관리자** PowerShell" 이라고 적힌 곳만 "관리자 권한으로 실행"으로 연다. 폴더가 `C:\dev\CrimeFile` 이 아니면 경로를 바꾼다.
+PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 PowerShell 에 한 줄씩 붙여 넣고 Enter 를 누른다(시작 버튼 → "PowerShell" 검색). "**관리자** PowerShell" 이라고 적힌 곳만 "관리자 권한으로 실행"으로 연다. 각 PowerShell 창에서 저장소 루트를 열고 먼저 `$repo = (Get-Location).Path`를 실행한다.
 
 1. 서버 부품이 설치돼 있는지 확인한다. `ok` 가 나오면 3으로 간다.
    ```powershell
-   cd C:\dev\CrimeFile\backend
+   cd $repo\backend
    ```
    ```powershell
    .venv\Scripts\python.exe -c "import fastapi, uvicorn, websockets; print('ok')"
@@ -260,7 +261,7 @@ PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 Powe
    ```
 4. 화면 부품을 설치한다(인터넷 필요, 몇 분 걸릴 수 있다). 빨간 `ERR!` 없이 끝나면 된다.
    ```powershell
-   cd C:\dev\CrimeFile\frontend
+   cd $repo\frontend
    ```
    ```powershell
    npm.cmd ci
@@ -285,7 +286,7 @@ PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 Powe
    ```
 3. 첫 번째 PowerShell 창(서버). `<IP>` 를 1에서 확인한 값으로 바꾼다. 서버를 껐다가 다시 켤 때는 같은 창에서 **마지막 uvicorn 줄만** 다시 실행한다. `SERVER_SECRET` 줄을 다시 실행하면 키가 바뀌어 복구 코드가 무효가 된다.
    ```powershell
-   cd C:\dev\CrimeFile\backend
+   cd $repo\backend
    ```
    ```powershell
    $env:SERVER_SECRET = .venv\Scripts\python.exe -c "import secrets;print(secrets.token_urlsafe(48))"
@@ -298,7 +299,7 @@ PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 Powe
    ```
 4. 두 번째 PowerShell 창(화면). 처음 실행할 때 Node.js 에 대한 Windows 방화벽 창이 뜨면 **취소하지 않는다**. 취소하면 차단 규칙이 생기고, 차단 규칙은 2의 허용 규칙보다 우선한다. "개인 네트워크"만 선택해 허용하고, 끝난 뒤 6에서 지운다.
    ```powershell
-   cd C:\dev\CrimeFile\frontend
+   cd $repo\frontend
    ```
    ```powershell
    npm.cmd run build
@@ -341,14 +342,14 @@ PC 에 Python 3.11 이상과 Node.js 가 있어야 한다. 아래 명령은 Powe
    ```
 4. 화면 파일을 만든다. 코드를 새로 받았으면 다시 해야 한다(안 하면 예전 화면이 나오거나 실행되지 않는다).
    ```powershell
-   cd C:\dev\CrimeFile\frontend
+   cd $repo\frontend
    ```
    ```powershell
    npm.cmd run build
    ```
 5. 실행 (`<IP>` 는 1에서 확인한 값, `C:\tools\caddy.exe` 는 Caddy 를 둔 위치). QR 과 참가 링크의 `PUBLIC_BASE_URL` 은 스크립트가 `https://<IP>:8443` 으로 맞춘다.
    ```powershell
-   cd C:\dev\CrimeFile
+   cd $repo
    powershell -ExecutionPolicy Bypass -File .\deploy\windows\Start-CrimeFile.ps1 -CaddyPath C:\tools\caddy.exe -LanHost <IP> -Bind 0.0.0.0
    ```
 6. PC 브라우저에서도 `localhost` 가 아니라 `https://<IP>:8443` 으로 열어 방을 만들고, 휴대폰으로 QR 을 찍는다.

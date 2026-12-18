@@ -1,0 +1,9 @@
+[Unit]
+Description=Renew CRIME FILE short-lived IP certificate
+After=network-online.target caddy.service
+Wants=network-online.target
+[Service]
+Type=oneshot
+EnvironmentFile=/etc/crimefile/edge.env
+ExecStart=/opt/crimefile/acme/bin/certbot renew --non-interactive --cert-name ${CF_IP} --quiet
+ExecStart=/bin/bash /opt/crimefile/current/ops/edge.sh refresh
