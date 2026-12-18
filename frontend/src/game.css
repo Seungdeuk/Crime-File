@@ -155,7 +155,6 @@ html { scroll-padding-top: var(--cf-mini-h); }
 .gm-steps__list { max-height: 35dvh; overflow: auto; margin: 0 0 var(--cf-s2); padding-left: 1.8em; font-size: var(--cf-fs-sm); }
 .gm-steps__list li[aria-current='step'] { color: var(--cf-marker); font-weight: 700; }
 .gm-head--compact .gm-steps, .gm-head--compact .gm-ring { display: none; }
-@media (max-height: 760px) { .gm-steps__bar { min-height: var(--cf-s6); } }
 
 /* 원형 남은 시간 */
 .gm-status__time { display: flex; align-items: center; gap: var(--cf-s2); }

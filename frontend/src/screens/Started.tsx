@@ -5,6 +5,7 @@ import EvidenceBoard from '../components/EvidenceBoard.tsx'
 import { boardAvailable, screenKind } from '../game/names.ts'
 import type { ConnStatus } from '../hooks/useRoomState.ts'
 import { Button, Card, SkeletonShape, Tabs, type TabDef } from '../ui/index.tsx'
+import { NameHighlights } from '../ui/NameHighlight.tsx'
 import '../game.css'
 import { CaseFileSheet } from './game/CaseFileSheet.tsx'
 import { Discussion } from './game/Discussion.tsx'
@@ -217,6 +218,7 @@ export function Started({
 
   return (
     <BoardProvider code={code} token={token} state={state}>
+    <NameHighlights state={state}>
     <div className="page gm-shell">
       <h1 className="gm-title cf-title">{state.room.scenarioTitle}</h1>
       <p className="muted gm-me">
@@ -282,6 +284,7 @@ export function Started({
         />
       )}
     </div>
+    </NameHighlights>
     </BoardProvider>
   )
 }

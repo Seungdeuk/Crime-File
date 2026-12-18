@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { EvidenceCardDTO } from '../api/types.ts'
 import { Button, Doc, Icon, Sheet } from '../ui/index.tsx'
 import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
+import { NameText } from '../ui/NameHighlight.tsx'
 import ImageViewer from './ImageViewer.tsx'
 import { cardImages, splitRecordLine, timedRows } from './evidenceUtils.ts'
 import './board.css'
@@ -19,7 +20,7 @@ export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: 
     <SecondsGroup source={k}>
       <Doc>
         <p className="eb-doc-meta">
-          발견 장소: {card.locationName} · 획득 라운드: {card.acquiredRound}
+          발견 장소: <NameText text={card.locationName} /> · 획득 라운드: {card.acquiredRound}
         </p>
         <EvidenceBody card={card} token={token} />
       </Doc>
@@ -62,11 +63,11 @@ export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard
       )}
       {k.messages && k.messages.length > 0 && (
         <div className="eb-chat" role="list" aria-label="대화 내용">
-          {participants.length > 0 && <p className="eb-chat-who">대화 참여: {participants.join(', ')}</p>}
+          {participants.length > 0 && <p className="eb-chat-who">대화 참여: <NameText text={participants.join(', ')} /></p>}
           {k.messages.map((m, i) => (
             <div key={`m${i}`} role="listitem" className={`eb-bubble ${participants.length > 0 && m.sender !== participants[0] ? 'eb-bubble--b' : 'eb-bubble--a'}`}>
               <span className="eb-bubble-name">
-                {m.sender}
+                <NameText text={m.sender} />
                 {m.time ? <span className="eb-bubble-time"><Tm text={m.time} /></span> : null}
               </span>
               <p className="eb-bubble-text"><Tm text={m.text} /></p>
@@ -86,12 +87,12 @@ export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard
           <tbody>
             <tr>
               <th scope="row">품명</th>
-              <td>{card.title}</td>
+              <td><NameText text={card.title} /></td>
             </tr>
             {card.locationName && (
               <tr>
                 <th scope="row">발견 장소</th>
-                <td>{card.locationName}</td>
+                <td><NameText text={card.locationName} /></td>
               </tr>
             )}
           </tbody>

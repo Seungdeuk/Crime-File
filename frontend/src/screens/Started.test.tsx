@@ -40,6 +40,17 @@ describe('Started', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
+  it('MC 본문에서 현재 방의 공개 인물과 피해자만 강조한다', () => {
+    const phase = makePhase({ type: 'briefing', mcText: '한유진은 윤지호와 참가자1을 만났다.' })
+    const state = makeState({ phase, victim: { name: '윤지호' } })
+    state.players[0].publicName = '한유진'
+    const { container, again } = renderStarted(state)
+    const marks = () => Array.from(container.querySelectorAll('.gm-mc__text mark'), (e) => e.textContent)
+    expect(marks()).toEqual(['한유진', '윤지호'])
+    again(makeState({ phase }))
+    expect(marks()).toEqual([])
+  })
+
   it.each([
     ['briefing', 'MC 안내'],
     ['introduction', '등장인물'],

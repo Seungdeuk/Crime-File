@@ -131,6 +131,16 @@ describe('hotspot 조사 패널', () => {
     expect(screen.getByRole('button', { name: /평면도로/ })).toBeInTheDocument()
   })
 
+  it('지난 라운드에 확인한 곳은 결과가 달라질 가능성과 조사 비용을 확정 전에 안내한다', () => {
+    setup(hs(inv([obj('1', { checkedBefore: true })])))
+    enter()
+    pick('1')
+    const dialog = screen.getByRole('dialog')
+    expect(dialog).toHaveTextContent('라운드에 따라 조사 결과가 달라질 수 있습니다')
+    expect(dialog).toHaveTextContent('조사 1회를 씁니다')
+    expect(post).not.toHaveBeenCalled()
+  })
+
   it('다녀온 장소는 확인·요청 없이 들어가고, 새 오브젝트는 hotspotRef 를 보낸다', async () => {
     const { update } = setup(hs(inv([obj('1')])))
     enter()

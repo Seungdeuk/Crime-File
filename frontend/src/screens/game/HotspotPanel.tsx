@@ -319,7 +319,7 @@ export function HotspotPanel({
                 ? '조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 결과를 다시 보는 것은 무료입니다.'
                 : '장소 조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 다시 들어가는 것은 무료입니다.'}
             </p>
-            {pendingObj?.checkedBefore && <p>지난 수사에서 확인한 곳입니다. 이번 라운드에 다시 살펴보면 조사 1회를 씁니다.</p>}
+            {pendingObj?.checkedBefore && <p>지난 수사에서 확인한 곳입니다. 라운드에 따라 조사 결과가 달라질 수 있습니다.</p>}
             <p className="inv-after">
               남은 기회 {pendingLeft}회 → {Math.max(0, pendingLeft - 1)}회
             </p>

@@ -7,6 +7,7 @@ import { consentLabel } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { Badge, Banner, Button, Card, Icon, Sheet, SkeletonShape } from '../../ui/index.tsx'
 import { Tm } from '../../ui/TimeText.tsx'
+import { NameText } from '../../ui/NameHighlight.tsx'
 import { FoundEvidence } from './FoundEvidence.tsx'
 import { HotspotPanel } from './HotspotPanel.tsx'
 import { READY_PANEL_ID } from './ReadyPanel.tsx'
@@ -181,7 +182,7 @@ export function InvestigationPanel({
             <li key={loc.id}>
               <Card className="inv-loc">
                 <div className="inv-loc-head">
-                  <h3>{loc.name}</h3>
+                  <h3><NameText text={loc.name} /></h3>
                   {isLocation && (
                     <Badge tone={loc.visited ? 'ok' : 'default'}>
                       <span className="inv-state">
@@ -233,7 +234,7 @@ export function InvestigationPanel({
                         <li key={c.ref} className="inv-sealed">
                           <div className="inv-sealed-head">
                             <Icon name={c.opened ? 'file' : 'lock'} />
-                            <span className="inv-sealed-title">{c.title}</span>
+                            <span className="inv-sealed-title"><NameText text={c.title} /></span>
                             {c.opened && <Badge tone="ok">열람함</Badge>}
                           </div>
                           {!c.opened && <p className="inv-sealed-teaser"><Tm text={c.teaser} /></p>}
@@ -278,7 +279,7 @@ export function InvestigationPanel({
       <Sheet open={pending !== null} onClose={closeSheet} title={pending?.kind === 'card' ? '이 증거를 열까요?' : '이 장소를 조사할까요?'}>
         {pending && (
           <div className="inv-confirm">
-            <p className="inv-confirm-name">{pending.kind === 'location' ? pending.loc.name : `${pending.card.title} (${pending.place})`}</p>
+            <p className="inv-confirm-name"><NameText text={pending.kind === 'location' ? pending.loc.name : `${pending.card.title} (${pending.place})`} /></p>
             <p>
               {pending.kind === 'location'
                 ? '확정 후 변경할 수 없고 조사 기회 1회가 사용됩니다. 같은 라운드에 같은 장소를 다시 보는 것은 무료입니다.'

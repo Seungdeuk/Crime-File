@@ -5,6 +5,7 @@ import { Paragraphs } from '../../components/Paragraphs.tsx'
 import { RelationMap, type MapEdge } from '../../components/RelationMap.tsx'
 import { Badge } from '../../ui/index.tsx'
 import { Tm } from '../../ui/TimeText.tsx'
+import { NameText } from '../../ui/NameHighlight.tsx'
 
 export type RoleSection = 'core' | 'relations' | 'movements' | 'secrets' | 'script'
 
@@ -70,7 +71,7 @@ function Updates({ role, token }: { role: RoleCardDTO; token: string }) {
       <h4>추가 정보</h4>
       {role.privateUpdates.map((u) => (
         <div key={u.id} className="gm-update">
-          <strong>{u.title}</strong>
+          <strong><NameText text={u.title} /></strong>
           <Paragraphs text={u.body} />
           {u.image && <GameImage image={u.image} token={token} fallbackAlt={u.title} />}
         </div>
