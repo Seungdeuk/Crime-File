@@ -33,7 +33,8 @@ export function saveSession(code: string, s: StoredSession): void {
   // 같은 방의 토큰이 바뀌면(복구·다시 참가) 이전 토큰으로 받은 이미지를 버린다.
   const prev = loadSession(code)
   if (prev && prev.token !== s.token) clearImageCache()
-  localStorage.setItem(key(code), JSON.stringify({ ...s, at: Date.now() }))
+  const { token, playerId, seatNo } = s
+  localStorage.setItem(key(code), JSON.stringify({ token, playerId, seatNo, at: Date.now() }))
 }
 
 /** 이 방에 마지막으로 들어간 시각을 갱신한다 ('이어하기' 에서 최근 방을 고르기 위함). */
