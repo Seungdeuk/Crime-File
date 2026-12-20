@@ -16,7 +16,7 @@ function Figure({ image, token, alt, caption }: { image: ImageDTO | null | undef
   )
 }
 
-/** 사건 자료(피해자 초상화, 브리핑 이미지, 라운드 이미지). 현장 배치도는 SiteMapSheet 로 언제든 연다. */
+/** 사건 자료(피해자 초상화, 브리핑 이미지, 라운드 이미지). */
 /** skip: 같은 이미지를 진행 탭이 이미 보여 줄 때 중복 마운트(=중복 요청)를 피한다. 'all' 은 전부, 'currentRound' 는 이번 라운드 이미지만 뺀다. */
 export type SkipImages = 'all' | 'currentRound'
 

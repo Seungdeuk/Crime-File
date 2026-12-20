@@ -36,7 +36,6 @@ export function StatusBar({
   clockOffset,
   connStatus,
   refresh,
-  onOpenSiteMap,
   onOpenCaseFile,
   onOpenHelp,
   playActive = false,
@@ -45,7 +44,6 @@ export function StatusBar({
   clockOffset: number
   connStatus?: ConnStatus
   refresh: () => void
-  onOpenSiteMap?: () => void
   onOpenCaseFile?: () => void
   onOpenHelp?: () => void
   playActive?: boolean
@@ -86,11 +84,6 @@ export function StatusBar({
           {onOpenCaseFile && (
             <Button small tone="ghost" onClick={onOpenCaseFile} aria-label="사건 기록 열기">
               <Icon name="file" size={16} /> 사건 기록
-            </Button>
-          )}
-          {onOpenSiteMap && (
-            <Button small tone="ghost" onClick={onOpenSiteMap} aria-label="현장 배치도 열기">
-              <Icon name="map" size={16} /> 현장 배치도
             </Button>
           )}
           {shown != null && (

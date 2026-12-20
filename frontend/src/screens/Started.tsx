@@ -19,7 +19,6 @@ import { Recovery } from './game/Recovery.tsx'
 import { ResultPanel } from './game/ResultPanel.tsx'
 import { RoleCard } from './game/RoleCard.tsx'
 import { RoundIntro } from './game/RoundIntro.tsx'
-import { SiteMapSheet } from './game/SiteMapSheet.tsx'
 import { StaleNotice } from './game/StaleNotice.tsx'
 import { ScenePanel } from './game/ScenePanel.tsx'
 import { STEP_BODY_ID, StepGuide } from './game/StepGuide.tsx'
@@ -116,7 +115,6 @@ export function Started({
   const [tab, setTab] = useState<Tab>('play')
   // 한 번 열어 본 탭은 계속 마운트해 두고 hidden 으로만 가린다 (역할 카드 가림 상태·메모·필터 유지).
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set<Tab>(['play']))
-  const [siteMapOpen, setSiteMapOpen] = useState(false)
   const [caseFileOpen, setCaseFileOpen] = useState(false)
   const [staleRound, setStaleRound] = useState(false)
   const closeCaseFile = useCallback(() => setCaseFileOpen(false), [])
@@ -206,7 +204,6 @@ export function Started({
   const roleInPlay = running && kind === 'role_read'
   const peopleInPlay = running && kind === 'introduction'
   const skipImages: SkipImages | undefined = !running ? undefined : kind === 'briefing' ? 'all' : kind === 'scene' || kind === 'investigation' || kind === 'discussion' || kind === 'midgame' || kind === 'final_defense' ? 'currentRound' : undefined
-  const siteMap = state.images?.siteMap ?? null
   const caseFile = state.caseFile ?? null
   const panel = (t: Tab, label: string) => ({ role: 'tabpanel' as const, className: 'gm-panel', 'aria-label': label, hidden: active !== t })
   const elsewhere = (label: string) => (
@@ -231,7 +228,6 @@ export function Started({
           clockOffset={clockOffset}
           connStatus={connStatus}
           refresh={refresh}
-          onOpenSiteMap={siteMap ? () => setSiteMapOpen(true) : undefined}
           onOpenCaseFile={caseFile ? () => setCaseFileOpen(true) : undefined}
           onOpenHelp={() => setHelpOpen(true)}
         />
@@ -272,7 +268,6 @@ export function Started({
           <EvidenceBoard code={code} token={token} state={state} onState={onState} refresh={refresh} onStale={setStaleRound} />
         </div>
       )}
-      <SiteMapSheet open={siteMapOpen} onClose={() => setSiteMapOpen(false)} siteMap={siteMap} token={token} />
       <HelpSheet open={helpOpen} onClose={closeHelp} rules={caseFile?.rules ?? []} />
       {caseFile && (
         <CaseFileSheet

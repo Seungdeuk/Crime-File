@@ -68,10 +68,11 @@ describe('InvestigationPanel', () => {
     expect(within(a).queryByText(/증거/)).toBeNull() // 미조사 장소는 증거 정보를 가장하지 않는다
   })
 
-  it('shows the full site map when the server provides it', async () => {
+  it('offers location cards without displaying a supplied site map', () => {
     setup(locationState({}, { images: { siteMap: { url: '/api/img/map', alt: '1층 배치' } } }))
-    expect(screen.getByRole('heading', { name: /전체 현장 배치도/ })).toBeInTheDocument()
-    expect(await screen.findByRole('button', { name: '1층 배치 크게 보기' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: /전체 현장 배치도/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: '1층 배치 크게 보기' })).toBeNull()
+    expect(screen.getByRole('button', { name: '이 장소 조사하기' })).toBeEnabled()
   })
 
   it('does not call the API until the confirm sheet is accepted, then posts the location id', async () => {

@@ -51,7 +51,7 @@ function PlaceCard({ place, token, disabled, selected, choose }: {
 }
 
 /**
- * 장소 카드·평면도 → 장소 → 오브젝트 → 결과. 부르는 쪽이 라운드마다 key 를 바꿔 새로 마운트하므로
+ * 장소 카드 → 장소 → 오브젝트 → 결과. 부르는 쪽이 라운드마다 key 를 바꿔 새로 마운트하므로
  * 여기의 상태(열린 장소·확인창·결과 시트)는 라운드를 넘어가지 않는다.
  * 조사 전 오브젝트는 모두 같은 모양으로 그린다.
  */
@@ -88,7 +88,6 @@ export function HotspotPanel({
   const headRef = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
   const [textMode, setTextMode] = useState(loadTextInvestigate)
-  const [showMap, setShowMap] = useState(false)
   const [showGuide, setShowGuide] = useState(false)
   // 투명 영역을 눌렀는데 살펴볼 수 없을 때의 안내 (어느 장소에서 눌렀는지).
   const [refused, setRefused] = useState<string | null>(null)
@@ -199,9 +198,6 @@ export function HotspotPanel({
 
   const goReady = () => jumpToStep('#' + READY_PANEL_ID)
 
-  const siteMap = inv.siteMap
-  const mapped = inv.locations.filter((l) => l.mapArea)
-  const mapAvailable = !!siteMap && mapped.length > 0
   const selectedLocation = asking && pending?.kind === 'location' ? pending.locId : null
   const objects = detail && (
     <ul className="hs-list" aria-label="오브젝트 목록">
@@ -236,23 +232,16 @@ export function HotspotPanel({
                 <p className="hs-left" aria-live="polite">이 장소에서 남은 오브젝트 {Math.max(0, detail.objectsLeft)}개</p>
               </div>
               <Button small onClick={() => goTo(null)}>
-                <Icon name="map" /> {showMap && mapAvailable ? '평면도로' : '장소 목록으로'}
+                장소 목록으로
               </Button>
             </>
           ) : (
-            <>
-              <div>
-                <h2 ref={headRef} tabIndex={-1} className="hs-left" aria-live="polite">
-                  {round}차 수사 · 남은 장소 {Math.max(0, inv.chargesLeft)}곳
-                </h2>
-                <p className="inv-sub">장소당 최대 {inv.objectsPerLocation ?? 3}개 조사</p>
-              </div>
-              {mapAvailable && (
-                <Button small className="hs-map-toggle" aria-expanded={showMap} onClick={() => setShowMap(!showMap)}>
-                  <Icon name="map" /> {showMap ? '평면도 닫기' : '평면도 보기'}
-                </Button>
-              )}
-            </>
+            <div>
+              <h2 ref={headRef} tabIndex={-1} className="hs-left" aria-live="polite">
+                {round}차 수사 · 남은 장소 {Math.max(0, inv.chargesLeft)}곳
+              </h2>
+              <p className="inv-sub">장소당 최대 {inv.objectsPerLocation ?? 3}개 조사</p>
+            </div>
           )}
         </div>
         {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개된 뒤 조사할 수 있습니다. 이미 확인한 것은 다시 볼 수 있습니다.</Banner>}
@@ -288,26 +277,7 @@ export function HotspotPanel({
           {!textMode && objects}
         </div>
       ) : (
-        <div key="map" className="cf-enter">
-          {showMap && mapAvailable && (
-            <ZoomMap image={siteMap} token={token} name="평면도">
-              {mapped.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  className="hs-spot"
-                  style={rectStyle(l.mapArea!)}
-                  disabled={locationDisabled(l)}
-                  data-selected={selectedLocation === l.id}
-                  aria-label={l.visited ? `${l.name}, 다녀옴` : l.name}
-                  onClick={() => chooseLocation(l)}
-                >
-                  <span className="hs-spot-name">{l.name}</span>
-                  {l.visited && <span className="hs-spot-mark">{placeStatus(l, false)}</span>}
-                </button>
-              ))}
-            </ZoomMap>
-          )}
+        <div key="places" className="cf-enter">
           <ul className="hs-places" aria-label="장소 목록">
             {inv.locations.map((l) => (
               <PlaceCard key={l.id} place={l} token={token} disabled={locationDisabled(l)}

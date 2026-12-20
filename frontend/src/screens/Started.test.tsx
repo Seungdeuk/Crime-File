@@ -152,13 +152,14 @@ describe('Started', () => {
     expect(screen.getByText('증거함 내용')).toBeVisible()
   })
 
-  it('site map sheet opens from the status bar and only when a map exists', () => {
+  it('배치도 데이터가 있어도 상단과 대화상자에 노출하지 않는다', () => {
     const { unmount } = renderStarted(makeState())
     expect(screen.queryByRole('button', { name: '현장 배치도 열기' })).not.toBeInTheDocument()
     unmount()
     renderStarted(makeState({ images: { siteMap: { url: '/api/x/map', alt: '배치도' } } }))
-    fireEvent.click(screen.getByRole('button', { name: '현장 배치도 열기' }))
-    expect(screen.getByRole('dialog', { name: '현장 배치도' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /배치도|평면도/ })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: '현장 배치도' })).toBeNull()
+    expect(screen.queryByAltText('배치도')).toBeNull()
   })
 
   it('host pause button is hidden for non-hosts', () => {
@@ -214,10 +215,11 @@ describe('Started', () => {
     box.remove()
   })
 
-  it('연결이 정상이면 상태 바의 칩 하나만 보이고, 현장 배치도 버튼은 48px 클래스(sm)로 상단 줄에 있다', () => {
+  it('연결이 정상이면 상태 바의 칩 하나만 보이고, 도움말 버튼은 48px 클래스(sm)로 상단 줄에 있다', () => {
     renderStarted(makeState({ phase: makePhase({ type: 'discussion' }), images: { siteMap: { url: '/api/x', alt: null } } as StateDTO['images'] }))
     expect(screen.getAllByText('연결됨')).toHaveLength(1)
-    const btn = screen.getByRole('button', { name: '현장 배치도 열기' })
+    const btn = screen.getByRole('button', { name: '도움말 열기' })
+    expect(screen.queryByRole('button', { name: /배치도|평면도/ })).toBeNull()
     expect(btn.closest('.gm-status__top')).not.toBeNull()
     expect(btn.closest('.gm-status__chips')).toBeNull()
   })

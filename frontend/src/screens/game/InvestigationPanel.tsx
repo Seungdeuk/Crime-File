@@ -89,7 +89,6 @@ export function InvestigationPanel({
   const roundIndex = phase?.roundIndex ?? 0
   const mine: EvidenceCardDTO[] = (state.evidence?.mine ?? []).map((c) => (justShared.has(c.ref) ? { ...c, shared: true } : c))
   const places = state.evidence?.places ?? []
-  const siteMap = state.images?.siteMap
   // 증거는 한 곳에만 보여 준다: 아래 장소 목록에 나오지 않는 이번 라운드 증거만 위에 따로 모은다.
   const listed = new Set(
     inv.locations.flatMap((loc) =>
@@ -156,16 +155,6 @@ export function InvestigationPanel({
         {act.error && <Banner tone="error">{act.error}</Banner>}
         {share.error && <Banner tone="error">{share.error}</Banner>}
       </Card>
-
-      {isLocation && siteMap && (
-        <Card>
-          <h3 className="inv-map-title">
-            <Icon name="map" /> 전체 현장 배치도
-          </h3>
-          <p className="inv-sub">그림을 누르면 크게 보고 확대할 수 있습니다.</p>
-          <GameImage image={siteMap} token={token} fallbackAlt="전체 현장 배치도" />
-        </Card>
-      )}
 
       {unlisted.length > 0 && (
         <Card className="inv-new">

@@ -90,29 +90,31 @@ describe('hotspot 조사 패널', () => {
     vi.unstubAllGlobals()
   })
 
-  it('평면도 버튼은 비율 좌표를 백분율로 놓고, 확대해도 같은 상자에서 함께 커진다', async () => {
-    setup(hs(inv()))
+  it('장소 카드만 보여 주고, 장소 내부 그림과 오브젝트는 함께 확대·복원한다', async () => {
+    setup(hs(inv([obj('1')])))
     expect(screen.queryByRole('group', { name: '평면도' })).toBeNull()
-    fireEvent.click(screen.getByRole('button', { name: '평면도 보기' }))
-    const map = await screen.findByRole('group', { name: '평면도' })
-    const a = within(map).getByRole('button', { name: '가 방' })
-    expect(a.style.left).toBe('5%')
-    expect(a.style.top).toBe('10%')
-    expect(a.style.width).toBe('40%')
-    expect(a.style.height).toBe('50%')
+    expect(screen.queryByRole('button', { name: /평면도|확대|축소|원래 크기/ })).toBeNull()
+    enter()
+    const map = await screen.findByRole('group', { name: '가 방 그림' })
+    const a = map.querySelector<HTMLElement>('[data-hit]')!
+    expect(a.style.left).toBe('10%')
+    expect(a.style.top).toBe('20%')
+    expect(a.style.width).toBe('30%')
+    expect(a.style.height).toBe('25%')
     const canvas = a.parentElement as HTMLElement
-    expect(canvas).toContainElement(within(map).getByRole('img', { name: '합성 평면도' }))
+    expect(canvas).toContainElement(within(map).getByRole('img', { name: '가 방 상세' }))
     expect(canvas.style.transform).toBe('translate(0px) scale(1)')
-    fireEvent.click(screen.getByRole('button', { name: '평면도 확대' }))
+    fireEvent.click(screen.getByRole('button', { name: '가 방 그림 확대' }))
     expect(canvas.style.transform).toBe('translate(0px) scale(1.5)')
-    expect(a.style.left).toBe('5%')
-    fireEvent.click(screen.getByRole('button', { name: '평면도 원래 크기' }))
+    expect(a.style.left).toBe('10%')
+    fireEvent.click(screen.getByRole('button', { name: '가 방 그림 원래 크기' }))
     expect(canvas.style.transform).toBe('translate(0px) scale(1)')
+    fireEvent.click(screen.getByRole('button', { name: '장소 목록으로' }))
     expect(screen.getByText('1차 수사 · 남은 장소 2곳')).toBeInTheDocument()
     expect(within(list('장소 목록')).getByRole('button', { name: '나 방' })).toBeInTheDocument()
   })
 
-  it('장소 수에 맞춰 카드가 나오며 미리보기만 받는다. 평면도는 열 때 한 번만 받는다', async () => {
+  it('장소 수에 맞춰 카드가 나오며 미리보기만 받는다. 평면도는 요청하지 않는다', async () => {
     const { calls, fetch } = mockImageFetch()
     const locations = Array.from({ length: 7 }, (_, i) => ({
       ...inv().locations[0], id: `place-${i}`, name: `방 ${i}`, image: { url: `/api/img/thumb/${i}`, alt: `그림 ${i}` },
@@ -124,41 +126,36 @@ describe('hotspot 조사 패널', () => {
     expect(fetch).toHaveBeenCalledWith('/api/img/thumb/0', expect.objectContaining({
       headers: expect.objectContaining({ Authorization: 'Bearer t' }), cache: 'no-store',
     }))
-    for (let i = 0; i < 2; i += 1) {
-      fireEvent.click(screen.getByRole('button', { name: '평면도 보기' }))
-      await screen.findByRole('group', { name: '평면도' })
-      fireEvent.click(screen.getByRole('button', { name: '평면도 닫기' }))
-    }
-    expect(calls).toEqual([...locations.map((l) => l.image.url), '/api/img/map'])
+    expect(screen.queryByRole('button', { name: /평면도/ })).toBeNull()
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('카드와 평면도의 선택과 남은 기회는 한 서버 상태를 따른다. 확인 전 취소는 무료다', async () => {
+  it('장소 선택과 남은 기회는 서버 상태를 따른다. 확인 전 취소는 무료다', async () => {
     const { update } = setup(hs(inv()))
     const card = within(list('장소 목록')).getByRole('button', { name: '가 방' })
     expect(card).toHaveAccessibleDescription('조사 가능')
-    fireEvent.click(screen.getByRole('button', { name: '평면도 보기' }))
-    const map = await screen.findByRole('group', { name: '평면도' })
-    const spot = within(map).getByRole('button', { name: '가 방' })
-    fireEvent.click(spot)
-    expect(spot).toHaveAttribute('data-selected', 'true')
+    const tile = card.closest('li')
+    fireEvent.click(card)
+    expect(tile).toHaveAttribute('data-selected', 'true')
     expect(card).toHaveAccessibleDescription('선택됨')
     expect(screen.getByRole('dialog')).toHaveTextContent('첫 번째 방')
     fireEvent.click(screen.getByRole('button', { name: '취소' }))
-    expect(spot).toHaveAttribute('data-selected', 'false')
+    expect(tile).toHaveAttribute('data-selected', 'false')
     fireEvent.click(card)
-    expect(spot).toHaveAttribute('data-selected', 'true')
+    expect(tile).toHaveAttribute('data-selected', 'true')
     update(hs(inv([obj('1')], 1, { chargesLeft: 0 })))
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(within(map).getByRole('button', { name: '나 방' })).toBeDisabled()
+    expect(screen.getByText('1차 수사 · 남은 장소 0곳')).toBeInTheDocument()
     expect(within(list('장소 목록')).getByRole('button', { name: '나 방' })).toBeDisabled()
     expect(card).toHaveAccessibleDescription('조사 중 · 1회 남음')
     update(hs(inv([obj('1')], 0, { chargesLeft: 0 })))
     expect(card).toHaveAccessibleDescription('조사 완료')
-    expect(spot).toHaveTextContent('조사 완료')
-    fireEvent.click(spot)
-    fireEvent.click(screen.getByRole('button', { name: '평면도로' }))
-    expect(await screen.findByRole('group', { name: '평면도' })).toBeInTheDocument()
+    expect(tile).toHaveTextContent('조사 완료')
+    fireEvent.click(card)
+    await screen.findByRole('group', { name: '가 방 그림' })
+    fireEvent.click(screen.getByRole('button', { name: '장소 목록으로' }))
+    expect(list('장소 목록')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /평면도/ })).toBeNull()
     expect(post).not.toHaveBeenCalled()
   })
 
@@ -355,8 +352,8 @@ describe('hotspot 주변 화면', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('남은 장소 1곳, 다녀온 장소의 남은 조사 1회')
   })
 
-  it('단계 안내는 장소 카드와 평면도를 함께 설명한다', () => {
-    expect(stepGuide(hs(inv())).steps[0]).toBe('장소 카드나 평면도에서 장소를 고릅니다.')
+  it('단계 안내는 장소 카드에서 시작한다', () => {
+    expect(stepGuide(hs(inv())).steps[0]).toBe('장소 카드에서 조사할 곳을 고릅니다.')
   })
 
   it('조사 기록을 라운드별로 보여 주고, 없으면 그리지 않는다', () => {
