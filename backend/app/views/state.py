@@ -1,6 +1,6 @@
 """StateDTO — REST(GET /state, 중복 응답)와 WS 가 같은 빌더를 쓴다. 항상 viewer 기준."""
 from ..context import AppContext
-from ..scenario.models import ResolvedVariant
+from ..scenario.models import ResolvedVariant, RoundType
 from ..services.refs import portrait_ref
 from ..services.scenarios import get_package, get_pinned_variant
 from .assets import asset_url, build_images
@@ -76,6 +76,8 @@ class PhaseDTO(DTO):
     paused: bool = False
     pausedRemainingMs: int | None = None  # 일시정지 중 남은 시간
     roundCount: int = 0  # 전체 라운드 수 ("n/전체" 표시용. 이후 라운드의 제목·내용은 담지 않는다)
+    nextType: RoundType | None = None  # 다음 단계의 고정 분류만 전달한다.
+    investigationCount: int = 0  # 현재 단계까지 시작한 조사 횟수
 
 
 class StateDTO(DTO):
@@ -154,7 +156,11 @@ def build_state(conn, ctx: AppContext, room_id: str, player_id: str, *, connecte
         elif sub == "revote":
             title, mc, dur, adv = "재투표", REVOTE_MC, rv.options.revoteSec, "timer"
         paused = room["paused_remaining_ms"] is not None
+        following = room["round_index"] + 1
+        show_next = room["status"] == "RUNNING" and sub == "main" and following < len(rv.rounds)
         state.phase = PhaseDTO(roundIndex=room["round_index"], roundId=r.id, type=r.type.value, title=title,
+                               nextType=rv.rounds[following].type if show_next else None,
+                               investigationCount=sum(step.type == RoundType.investigation for step in rv.rounds[:following]),
                                mcText=mc, durationSec=dur, endsAt=room["ends_at"], stage=sub, advanceMode=adv,
                                paused=paused, pausedRemainingMs=room["paused_remaining_ms"] if paused else None,
                                roundCount=len(rv.rounds))

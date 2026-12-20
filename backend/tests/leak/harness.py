@@ -253,7 +253,7 @@ ROOM_KEYS = {"code", "status", "scenarioId", "scenarioTitle", "targetPlayers", "
 YOU_KEYS = {"playerId", "seatNo", "nickname", "isHost", "ready", "characterId"}
 PLAYER_KEYS = YOU_KEYS | {"connected", "publicName", "job", "age", "publicBio", "publicRelations", "portrait"}
 PHASE_KEYS = {"roundIndex", "roundId", "type", "title", "mcText", "durationSec", "endsAt",
-              "stage", "advanceMode", "paused", "pausedRemainingMs", "roundCount"}
+              "stage", "advanceMode", "paused", "pausedRemainingMs", "roundCount", "nextType", "investigationCount"}
 ROLE_KEYS = {"character", "relationToVictim", "relations", "whereabouts", "knownFacts", "secrets", "goal",
              "actingNotes", "culpritBrief", "privateUpdates",
              "summary", "timeline", "heard", "guesses", "unknowns", "answerGuide", "fullScript"}
@@ -372,6 +372,14 @@ def shape_problems(data: Any, where: str = "state") -> list[str]:
     chk("room", data.get("room"), ROOM_KEYS)
     chk("you", data.get("you"), YOU_KEYS)
     chk("phase", data.get("phase"), PHASE_KEYS)
+    phase = data.get("phase") or {}
+    if "nextType" in phase and phase["nextType"] not in (
+            "role_read", "briefing", "introduction", "scene", "investigation", "discussion", "vote"):
+        out.append(f"{where}: unknown phase.nextType")
+    if "investigationCount" in phase:
+        count = phase["investigationCount"]
+        if type(count) is not int or not 0 <= count <= phase["roundIndex"] + 1:
+            out.append(f"{where}: invalid phase.investigationCount")
     for q in data.get("players", []):
         chk("player", q, PLAYER_KEYS)
     ev = data.get("evidence")
@@ -404,6 +412,8 @@ def shape_problems(data: Any, where: str = "state") -> list[str]:
     rr = data.get("roundReady")
     if rr is not None:
         chk("roundReady", rr, ROUND_READY_KEYS)
+        if phase.get("type") == "role_read" and rr.get("members") != []:
+            out.append(f"{where}: role_read members exposed")
         if not isinstance(rr.get("members"), list):
             out.append(f"{where}: roundReady.members missing or not a list")
         for m in rr.get("members") or []:

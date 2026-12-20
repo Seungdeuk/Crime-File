@@ -52,7 +52,7 @@ def player_names(conn, rv: ResolvedVariant, room_id: str) -> list[tuple[str, str
     """(player_id, '인물 이름 (닉네임)') 좌석 순. 배역이 있는 참가자만."""
     names = {c.id: c.name for c in rv.characters}
     rows = conn.execute("SELECT id, nickname, character_id FROM players WHERE room_id = ? ORDER BY seat_no", (room_id,))
-    return [(r["id"], f"{names[r['character_id']]} ({r['nickname']})") for r in rows if r["character_id"] in names]
+    return [(r["id"], f"{r['nickname']}({names[r['character_id']]})") for r in rows if r["character_id"] in names]
 
 
 def build_investigation_log(conn, rv: ResolvedVariant, room) -> list[LogRoundDTO] | None:

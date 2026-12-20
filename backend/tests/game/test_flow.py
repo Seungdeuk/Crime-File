@@ -95,13 +95,19 @@ def test_all_ready_early_advance_needs_every_seat(mkgame):
     st = g.state(g.players[0])
     rr = st["roundReady"]
     assert (rr["you"], rr["count"], rr["total"]) == (True, 3, 5)
-    assert sum(m["ready"] for m in rr["members"]) == 3 and sum(m["connected"] for m in rr["members"]) == 3
+    # 숙지 순서를 추론할 수 없도록 공개 목록은 비우되, 각자의 동의와 연결은 검증한다.
+    assert rr["members"] == []
+    assert [g.state(p)["roundReady"]["you"] for p in g.players] == [True, True, True, False, False]
+    assert sum(p["connected"] for p in st["players"]) == 3
     # 나머지 2명도 (접속하지 않아도 REST 로) 동의하면 즉시 전환
     assert g.post(g.players[3], "round/ready").status_code == 200 and g.round_id() == "r-read"
     r = g.post(g.players[4], "round/ready")
     assert r.status_code == 200 and r.json()["state"]["phase"]["roundId"] == "r-brief"
     # 다음 라운드의 완료 표시는 초기화된다
-    assert g.state(g.players[0])["roundReady"]["count"] == 0
+    following = g.state(g.players[0])["roundReady"]
+    assert following["count"] == 0 and len(following["members"]) == 5
+    assert sum(m["connected"] for m in following["members"]) == 3
+    assert not any(m["ready"] for m in following["members"])
 
 
 def test_all_ready_nobody_connected_still_advances_on_full_consent(mkgame):

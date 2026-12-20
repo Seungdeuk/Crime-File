@@ -722,6 +722,47 @@ MEMBER_KEYS = {"characterId", "ready", "connected"}
 RR_KEYS = {"you", "count", "total", "members"}
 
 
+@pytest.mark.parametrize("size", SIZES)
+def test_read_only_shares_total_and_self_across_ws_http_and_actions(syn_env, size):
+    g = G.create(syn_env, "syn-location", size)
+    phase = at(g, "r-read")["phase"]
+    assert phase["nextType"] == g.scen["rounds"][phase["roundIndex"] + 1]["type"]
+    assert phase["investigationCount"] == 0
+    p = g.players[1]
+    cm, ws = open_ws(syn_env, g.code, g.host.token)
+    try:
+        assert recv_state(ws)["roundReady"]["members"] == []
+        r = consent(g, p, roundIndex=phase["roundIndex"])
+        other = {"you": False, "total": size, "count": 1, "members": []}
+        assert r.json()["state"]["roundReady"] == {**other, "you": True}
+        assert recv_state(ws, lambda s: s["roundReady"]["count"] == 1)["roundReady"] == other
+        for viewer in g.players:
+            assert rr(g, viewer) == {**other, "you": viewer == p}
+        assert unready(g, p, roundIndex=phase["roundIndex"]).status_code == 200
+        assert recv_state(ws, lambda s: s["roundReady"]["count"] == 0)["roundReady"] == {**other, "count": 0}
+    finally:
+        close_ws(cm)
+
+
+def test_clue_meeting_cancel_races_double_last_consent(syn_env):
+    g = G.create(syn_env, "syn-location", 4)
+    phase = at(g, "r-talk1")["phase"]
+    assert phase["nextType"] == "investigation" and phase["investigationCount"] == 1
+    seq, index = pos(g)
+    consent_all(g, g.players[:-1])
+    out, errs = run_threads(3, lambda i: g.rawpost(
+        g.players[-1] if i else g.host, "round/ready" if i else "round/unready", {"roundIndex": index}))
+    assert not errs and all(o.status_code == 200 or (o.status_code == 409 and err(o) == "stale_round") for o in out)
+    if pos(g) == (seq, index):
+        assert rr(g, g.host)["you"] is False and rr(g, g.host)["count"] == 3
+        assert consent(g, g.host, roundIndex=index).status_code == 200
+    assert pos(g) == (seq + 1, index + 1)
+    after = g.state(g.host)
+    assert after["phase"]["investigationCount"] == 2
+    assert after["roundReady"]["count"] == 0 and after["phase"]["roundId"] == "r-inv2"
+    g.env.integrity()
+
+
 def test_n_members_shape_and_identical_for_all_viewers(syn_env):
     g = G.create(syn_env, "syn-location", 5)
     at(g, "r-intro")
