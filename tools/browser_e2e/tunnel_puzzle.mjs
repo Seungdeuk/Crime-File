@@ -80,6 +80,8 @@ try {
   const tap = async (css) => { await see(css); await sleep(300); await tab.tap(css) }
   const fit = async () => check(await tab.eval('innerWidth === 360 && document.documentElement.scrollWidth <= innerWidth'))
   mark('첫 조사 라운드 진입 및 평면도 확대·복원')
+  await see('.hs-map-toggle', 60000)
+  await tap('.hs-map-toggle')
   await see('.hs-spot', 60000)
   await fit()
   await tap('.hs-tools button:first-child')

@@ -120,6 +120,8 @@ server.run()
       await measure(tab, step)
     }
     mark('첫 조사 라운드 진입 및 평면도 확대·복원')
+    await see('.hs-map-toggle', 40000)
+    await tap('.hs-map-toggle')
     await see('.hs-spot', 40000)
     await fit()
     await tap('.hs-tools button:first-child')

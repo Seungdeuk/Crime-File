@@ -122,7 +122,7 @@ const hits = async () => {
 }
 
 describe('투명 핫스팟', () => {
-  it('표시·이름이 없고 기본 화면에는 목록도 없다. 확인한 것·퍼즐도 같은 모양이며 작은 것이 위다', async () => {
+  it('그림에는 표시·이름이 없고 목록은 그림 아래에 있다. 확인한 것·퍼즐도 같은 모양이며 작은 것이 위다', async () => {
     await openPlace([obj('small', { w: 0.1, h: 0.1, checked: true, result: { evidenceRefs: [] } }), obj('big')])
     const { picture, hit } = await hits()
     expect(hit).toHaveLength(2)
@@ -135,7 +135,9 @@ describe('투명 핫스팟', () => {
       expect(h.getAttribute('title')).toBeNull()
     }
     expect(picture.textContent).not.toMatch(/합성 물건|확인함|잠김/)
-    expect(screen.queryByRole('list', { name: '오브젝트 목록' })).toBeNull()
+    const list = screen.getByRole('list', { name: '오브젝트 목록' })
+    expect(list).toHaveTextContent('합성 물건 small')
+    expect(picture.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('누르면 확인 시트만 열리고, 확정할 때만 요청한다', async () => {
@@ -177,21 +179,25 @@ describe('투명 핫스팟', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('"글로 조사하기"를 켜면 목록이 나오고 기기에 기억된다', async () => {
+  it('목록 먼저 보기를 켜면 그림 위에 목록이 나오고 기기에 기억된다', async () => {
     const first = await openPlace([obj('1')])
-    fireEvent.click(screen.getByRole('button', { name: '글로 조사하기' }))
+    fireEvent.click(screen.getByRole('button', { name: '목록 먼저 보기' }))
     expect(screen.getByRole('list', { name: '오브젝트 목록' })).toHaveTextContent('합성 물건 1')
     first.view.unmount()
     await openPlace([obj('1')])
-    expect(screen.getByRole('button', { name: '글로 조사하기' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('list', { name: '오브젝트 목록' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '목록 먼저 보기' })).toHaveAttribute('aria-pressed', 'true')
+    const { picture } = await hits()
+    const list = screen.getByRole('list', { name: '오브젝트 목록' })
+    expect(list).toBeInTheDocument()
+    expect(list.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
   it('그림을 불러오지 못하면 목록을 자동으로 보인다', async () => {
     mockImageFetch(() => true)
     await openPlace([obj('1')])
     expect(await screen.findByRole('list', { name: '오브젝트 목록' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '글로 조사하기' })).toHaveAttribute('aria-pressed', 'false')
+    expect(await screen.findByText('이미지를 불러오지 못했습니다. 목록에서도 고를 수 있습니다.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '목록 먼저 보기' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
 
@@ -225,7 +231,7 @@ describe('관계도', () => {
   it('전체 관계도는 피해자와 좌석 순 인물, 공개된 선만 같은 모양으로 그린다', () => {
     render(<PeoplePanel state={makeState({ players, victim: { name: '합성 피해자', intro: '합성 피해자 소개' } })} token="t" />)
     const map = screen.getByRole('group', { name: '전체 관계도' })
-    expect(within(map).getAllByRole('button').map((b) => b.textContent!.slice(1))).toEqual(['합성 피해자', '인물1', '인물2', '인물3', '인물4'])
+    expect(within(map).getAllByRole('button').map((b) => b.textContent!.slice(1))).toEqual(['합성 피해자', '참가자1(인물1)', '참가자2(인물2)', '참가자3(인물3)', '참가자4(인물4)'])
     expect(new Set([...map.querySelectorAll('button')].map((b) => b.className))).toEqual(new Set(['rm-node']))
     const lines = [...map.querySelectorAll('path')]
     expect(lines).toHaveLength(3)
@@ -263,6 +269,9 @@ describe('행적 타임라인', () => {
       makeState({ players }),
       '행적',
     )
+    fireEvent.click(screen.getByText('행적 진술 원문'))
+    expect(await screen.findByText('20:15')).toBeInTheDocument()
+    expect(screen.getByText('행적 진술 원문').parentElement).toHaveTextContent('원문 행적 20:15 복도')
     expect(screen.getByText('관련 인물: 김가람')).toBeInTheDocument()
     expect(screen.getByText('관련 인물: 이나래')).toBeInTheDocument()
     const head = screen.getByRole('button', { name: /20:00/ })
