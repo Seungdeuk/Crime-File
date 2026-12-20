@@ -1,3 +1,4 @@
+import { playerLabel } from '../../game/names.ts'
 import { useState } from 'react'
 import type { StateDTO } from '../../api/types.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
@@ -7,7 +8,7 @@ import './result/result.css'
 
 function candidateInfo(state: StateDTO, id: string): { name: string; sub: string } {
   const p = state.players.find((x) => x.characterId === id)
-  const name = p?.publicName ?? characterLabel(state, id)
+  const name = p ? playerLabel(p) : characterLabel(state, id)
   const sub = [p?.job, p?.age != null ? `${p.age}세` : null].filter(Boolean).join(' · ')
   return { name, sub }
 }
@@ -82,8 +83,7 @@ export function VotePanel({
         </Banner>
       )}
       <p className="vp-note">
-        투표는 비밀이며 확정 후에는 바꿀 수 없습니다. 자기 자신은 고를 수 없습니다. 증거보드의 임시 지목은 참고용이며 투표에 자동 반영되지 않습니다.
-        모두 제출하거나 시간이 끝나면 자동으로 마감됩니다.
+        비밀 투표입니다. 본인은 제외되며 확정 후 바꿀 수 없습니다. 임시 지목과 별개로 선택하세요.
       </p>
       {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개된 뒤 제출할 수 있습니다.</Banner>}
       <div className="vp-list" role="radiogroup" aria-label="투표 대상">

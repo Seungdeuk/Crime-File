@@ -1,3 +1,4 @@
+import { playerLabel } from '../game/names.ts'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { EvidenceCardDTO, StateDTO } from '../api/types.ts'
 import { shareEvidence } from '../api/board.ts'
@@ -405,7 +406,7 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
               disabled={!canWrite || !board.loaded}
               onClick={() => board.pickSuspect(p.characterId ?? null)}
             >
-              {board.suspectId === p.characterId && <Icon name="check" size={16} />} {p.publicName ?? p.nickname}
+              {board.suspectId === p.characterId && <Icon name="check" size={16} />} {playerLabel(p)}
             </button>
           ))}
         </div>

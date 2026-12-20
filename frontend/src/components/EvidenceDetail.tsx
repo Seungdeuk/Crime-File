@@ -5,6 +5,7 @@ import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
 import { NameText } from '../ui/NameHighlight.tsx'
 import ImageViewer from './ImageViewer.tsx'
 import { cardImages, splitRecordLine, timedRows } from './evidenceUtils.ts'
+import { FactList } from './FactList.tsx'
 import './board.css'
 
 /**
@@ -51,7 +52,7 @@ export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard
     <>
       {k.heading && <h4><Tm text={k.heading} /></h4>}
       {(k.paragraphs ?? []).map((p, i) => (
-        <p key={`p${i}`}><Tm text={p} /></p>
+        <FactList key={`p${i}`} text={p} />
       ))}
       {images.length > 0 && <ImageViewer images={images} token={token} variant="large" />}
       {k.caption && <p className="eb-caption"><Tm text={k.caption} /></p>}
@@ -75,7 +76,11 @@ export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard
           ))}
         </div>
       )}
-      {k.lines && k.lines.length > 0 && <RecordTable lines={k.lines} caption={k.heading ?? '기록'} receipt={look === 'receipt'} />}
+      {k.lines && k.lines.length > 0 && (
+        look === 'document' && k.lines.length > 1 && !timedRows(k.lines) && k.lines.every(l => splitRecordLine(l).length === 1)
+          ? <ul className="cf-facts">{k.lines.map((line, i) => <li key={i}><Tm text={line} /></li>)}</ul>
+          : <RecordTable lines={k.lines} caption={k.heading ?? '기록'} receipt={look === 'receipt'} />
+      )}
     </>
   )
   if (look === 'document' || look === 'receipt' || look === 'photo' || look === 'letter') return <div className={`eb-pres eb-pres--${look}`}>{body}</div>

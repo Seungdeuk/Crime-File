@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { StateDTO, TruthDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { characterLabel } from '../../game/names.ts'
@@ -33,6 +33,8 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
   const visible = Math.min(shown, total)
   const has = (label: string) => labels.indexOf(label) !== -1 && labels.indexOf(label) < visible
   const endings = [...truth.endings].sort((a, b) => Number(b.characterId === myId) - Number(a.characterId === myId))
+  const endingList = useRef<HTMLDivElement>(null)
+  const [endingIndex, setEndingIndex] = useState(0)
   const next = visible < total ? labels[visible] : null
 
   return (
@@ -110,6 +112,19 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
       {has('캐릭터별 엔딩') && (
         <RevealSection title="캐릭터별 엔딩" animate>
           <SecondsGroup source={endings.map((e) => e.text)}>
+          {endings.length > 1 && (
+            <div className="rs-people" role="group" aria-label="인물별 엔딩 선택">
+              {endings.map((e, index) => (
+                <Button small key={e.characterId} aria-pressed={endingIndex === index} onClick={() => {
+                  const list = endingList.current
+                  list?.scrollTo?.({ left: list.clientWidth * index, behavior: prefersReducedMotion() ? 'instant' : 'smooth' })
+                }}>{characterLabel(state, e.characterId)}</Button>
+              ))}
+            </div>
+          )}
+          <div className="rs-pages" ref={endingList} onScroll={({ currentTarget }) => {
+            if (currentTarget.clientWidth) setEndingIndex(Math.round(currentTarget.scrollLeft / currentTarget.clientWidth))
+          }}>
           {endings.map((e) => {
             const mine = e.characterId === myId
             return (
@@ -123,6 +138,7 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
               </div>
             )
           })}
+          </div>
           </SecondsGroup>
         </RevealSection>
       )}

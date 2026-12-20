@@ -41,15 +41,15 @@ describe('VotePanel', () => {
 
   it('후보에 본인이 없고 기권이 있다', () => {
     setup()
-    expect(screen.queryByLabelText('이름1 선택')).toBeNull()
-    expect(screen.getByLabelText('이름2 선택')).toBeInTheDocument()
+    expect(screen.queryByLabelText('닉1(이름1) 선택')).toBeNull()
+    expect(screen.getByLabelText('닉2(이름2) 선택')).toBeInTheDocument()
     expect(screen.getByLabelText('기권 선택')).toBeInTheDocument()
   })
 
   it('확정 전에는 호출하지 않고, 확정하면 target 으로 호출한다', async () => {
     post.mockResolvedValue({ state: mkState() })
     setup()
-    fireEvent.click(screen.getByLabelText('이름2 선택'))
+    fireEvent.click(screen.getByLabelText('닉2(이름2) 선택'))
     fireEvent.click(screen.getByRole('button', { name: '투표하기' }))
     expect(screen.getByText(/확정 후에는 변경할 수 없습니다/)).toBeInTheDocument()
     expect(post).not.toHaveBeenCalled()
@@ -81,14 +81,14 @@ describe('VotePanel', () => {
   it('동률 재투표는 서버가 준 후보만 보여 준다', () => {
     const s = mkState({ vote: { voteRound: 2, candidates: ['c2'], youVoted: false, votedCount: 0, total: 3 } })
     setup(s)
-    expect(screen.getByLabelText('이름2 선택')).toBeInTheDocument()
-    expect(screen.queryByLabelText('이름3 선택')).toBeNull()
+    expect(screen.getByLabelText('닉2(이름2) 선택')).toBeInTheDocument()
+    expect(screen.queryByLabelText('닉3(이름3) 선택')).toBeNull()
     expect(screen.getByText(/동률/, { selector: '.cf-banner' })).toBeInTheDocument()
   })
 
   it('이전 라운드 선택은 재투표에서 초기화된다', () => {
     const { rerender } = setup()
-    fireEvent.click(screen.getByLabelText('이름2 선택'))
+    fireEvent.click(screen.getByLabelText('닉2(이름2) 선택'))
     const s2 = mkState({ vote: { voteRound: 2, candidates: ['c2', 'c3'], youVoted: false, votedCount: 0, total: 3 } })
     rerender(<VotePanel code="ABCD" token="t" state={s2} onState={() => {}} refresh={() => {}} />)
     expect(screen.getByRole('button', { name: '대상을 선택하세요' })).toBeDisabled()
