@@ -1,31 +1,51 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
 import { errorMessage, get, isTransient } from '../../api/client.ts'
 import type { RoleCardDTO, StateDTO } from '../../api/types.ts'
 import { useAutoRetry } from '../../hooks/useAutoRetry.ts'
 import { Banner, Button, Card, Doc, Icon, SkeletonShape, Tabs } from '../../ui/index.tsx'
 import { SecondsGroup } from '../../ui/TimeText.tsx'
 import { RoleSections, type RoleSection } from './RoleSections.tsx'
+import { loadRolePage, saveRolePage } from '../../api/session.ts'
+import './roleDeck.css'
 
 const SECTIONS: { id: RoleSection; label: string }[] = [
   { id: 'core', label: '핵심' },
   { id: 'relations', label: '관계' },
-  { id: 'movements', label: '행적' },
   { id: 'secrets', label: '비밀' },
-  { id: 'script', label: '원문' },
+  { id: 'movements', label: '행적' },
+  { id: 'acting', label: '연기' },
 ]
+
+interface Props {
+  code: string
+  token: string
+  state: StateDTO
+  active?: boolean
+}
 
 /**
  * 내 역할 카드. 가림 상태가 기본이고 "역할 열기"/"가리기"로 여닫는다.
  * `active` 가 false(다른 탭으로 이동)가 되거나, 화면이 가려지거나(잠금·백그라운드), 라운드가 바뀌면 다시 가린다.
  */
-export function RoleCard({ code, token, state, active = true }: { code: string; token: string; state: StateDTO; active?: boolean }) {
+export function RoleCard(props: Props) {
+  // 복구·재입장 후 이전 세션의 카드나 열림 상태를 재사용하지 않는다.
+  const [session, setSession] = useState({ token: props.token, revision: 0 })
+  if (session.token !== props.token) setSession({ token: props.token, revision: session.revision + 1 })
+  return <PrivateDeck key={`${props.code}:${props.state.you.playerId}:${session.revision}`} {...props} />
+}
+
+function PrivateDeck({ code, token, state, active = true }: Props) {
   const [role, setRole] = useState<RoleCardDTO | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [retryable, setRetryable] = useState(false)
   const [reload, setReload] = useState(0)
   const [failures, setFailures] = useState(0)
   const [open, setOpen] = useState(false)
-  const [section, setSection] = useState<RoleSection>('core')
+  const bookmark = `crimefile:role-page:${code}:${state.you.playerId}`
+  const [resume, setResume] = useState(() => loadRolePage(bookmark, SECTIONS.length))
+  const [page, setPage] = useState(0)
+  const [backwards, setBackwards] = useState(false)
+  const { id: section, label } = SECTIONS[page]
   const [newUpdates, setNewUpdates] = useState(0)
   const knownUpdates = useRef<Set<string> | null>(null)
   const roundIndex = state.phase?.roundIndex ?? -1
@@ -82,24 +102,62 @@ export function RoleCard({ code, token, state, active = true }: { code: string; 
   useAutoRetry(error !== null && retryable, () => setReload((n) => n + 1), failures)
 
   const topRef = useRef<HTMLDivElement>(null)
-  const toTop = () => topRef.current?.scrollIntoView?.({ block: 'start' })
+  const toTop = () => {
+    const top = topRef.current
+    if (!top) return
+    const head = top.closest('.gm-shell')?.querySelector<HTMLElement>('.gm-head:not(.gm-head--static)')
+    top.style.scrollMarginTop = head ? `${head.offsetHeight + (parseFloat(getComputedStyle(head).top) || 0)}px` : ''
+    top.scrollIntoView?.({ block: 'start' })
+  }
+  useLayoutEffect(() => {
+    if (open) toTop()
+  }, [open, page])
+  const move = (next: number) => {
+    if (next < 0 || next >= SECTIONS.length) return
+    setBackwards(next < page)
+    setPage(next)
+    setResume(next)
+    saveRolePage(bookmark, next)
+  }
+  const onKeys = (event: KeyboardEvent<HTMLDivElement>) => {
+    const next = { ArrowLeft: page - 1, ArrowRight: page + 1, Home: 0, End: SECTIONS.length - 1 }[event.key]
+    if (next == null) return
+    event.preventDefault()
+    move(next)
+    event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus({ preventScroll: true })
+  }
+  const touch = useRef<{ x: number; y: number } | null>(null)
+  const begin = (event: TouchEvent<HTMLElement>) => {
+    const t = event.touches[0]
+    touch.current = event.touches.length === 1 && !(event.target as Element).closest('button, a, summary, input, [role="dialog"]')
+      ? { x: t.clientX, y: t.clientY }
+      : null
+  }
+  const turn = (event: TouchEvent<HTMLElement>) => {
+    const start = touch.current
+    touch.current = null
+    if (!start || event.touches.length || event.changedTouches.length !== 1 || window.getSelection()?.toString()) return
+    const { clientX, clientY } = event.changedTouches[0]
+    const dx = clientX - start.x
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 2 * Math.abs(clientY - start.y)) move(page + (dx < 0 ? 1 : -1))
+  }
   const toggle = () => {
     if (open) {
       setOpen(false)
       toTop()
       return
     }
-    // 열 때는 항상 "핵심"부터: 직전에 본 비밀 탭이 바로 드러나지 않고, 새 추가 정보도 여기에 있다.
-    setSection('core')
+    // 일반 열기는 첫 장부터다. 직전 장은 별도의 '이어 읽기'를 누를 때만 복원한다.
+    move(0)
     setNewUpdates(0)
     setOpen(true)
   }
-  const label = SECTIONS.find((s) => s.id === section)?.label ?? ''
 
   return (
     <Card className="gm-role">
       <div ref={topRef} className="gm-role__top">
         <h2>내 역할 카드</h2>
+        {open && <span className="role-page" aria-live="polite">{label} · {page + 1} / {SECTIONS.length}</span>}
       </div>
       {error && (
         <>
@@ -125,16 +183,27 @@ export function RoleCard({ code, token, state, active = true }: { code: string; 
             </div>
           ) : (
             <>
-              <Tabs tabs={SECTIONS} value={section} onChange={setSection} label="역할 정보 구분" />
+              <div onKeyDown={onKeys}>
+                <Tabs tabs={SECTIONS} value={section} onChange={(id) => move(SECTIONS.findIndex((s) => s.id === id))} label="역할 정보 구분" slide />
+              </div>
               <SecondsGroup source={role}>
-                <Doc stamp="극비" className="gm-script" role="tabpanel" aria-label={`${label} 정보`}>
+                <Doc key={section} stamp="극비" className={`gm-script role-page-turn${backwards ? ' role-page-turn--back' : ''}`}
+                  role="tabpanel" aria-label={`${label} 정보`}
+                  onTouchStart={begin} onTouchEnd={turn} onTouchCancel={() => { touch.current = null }}>
                   <RoleSections section={section} role={role} state={state} token={token} />
                 </Doc>
               </SecondsGroup>
             </>
           )}
           <div className={`gm-role__bar${open ? ' gm-role__bar--open' : ''}`}>
-            {open && <Button small onClick={toTop}>맨 위로</Button>}
+            {open && <>
+              <Button small onClick={() => move(page - 1)} disabled={page === 0}>이전 카드</Button>
+              <Button small onClick={toTop} aria-label="맨 위로">↑</Button>
+              <Button small onClick={() => move(page + 1)} disabled={page === SECTIONS.length - 1}>다음 카드</Button>
+            </>}
+            {!open && resume > 0 && !newUpdates && (
+              <Button onClick={() => { move(resume); setOpen(true) }}>이어 읽기</Button>
+            )}
             <Button tone="primary" className="gm-role__toggle" onClick={toggle}>
               <Icon name={open ? 'lock' : 'eye'} size={18} /> {open ? '가리기' : '역할 열기'}
             </Button>

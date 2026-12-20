@@ -50,7 +50,7 @@ describe('RoleCard', () => {
     get.mockResolvedValue(role())
     render(<RoleCard code="ABCD" token="t" state={makeState()} />)
     await openRole()
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['핵심', '관계', '행적', '비밀', '원문'])
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['핵심', '관계', '비밀', '행적', '연기'])
     expect(screen.queryByText('비밀 하나')).toBeNull()
     section('비밀')
     expect(screen.getByText('비밀 하나')).toBeInTheDocument()
@@ -67,9 +67,12 @@ describe('RoleCard', () => {
     expect(screen.getByText('사실 하나')).toBeInTheDocument()
     for (const t of ['들은 것', '추측', '모르는 것']) expect(screen.queryByText(t)).toBeNull()
     section('비밀')
-    expect(screen.getByText('따로 표시된 비밀이 없습니다. 원문을 확인하세요.')).toBeInTheDocument()
-    section('원문')
-    for (const t of ['차분한 사람', '도서관에 있었다', '사실 하나', '의심을 피한다']) expect(screen.getByText(t)).toBeInTheDocument()
+    expect(screen.getByText('따로 표시된 비밀이 없습니다. 연기 카드에서 원문을 확인하세요.')).toBeInTheDocument()
+    section('연기')
+    const summary = screen.getByText('역할 대본 원문')
+    fireEvent.click(summary)
+    const original = within(summary.parentElement!)
+    for (const t of ['차분한 사람', '도서관에 있었다', '사실 하나', '의심을 피한다']) expect(await original.findByText(t)).toBeInTheDocument()
   })
 
   it('가린 뒤 다시 열면 직전의 비밀 탭이 아니라 핵심부터 보인다', async () => {
@@ -121,8 +124,10 @@ describe('RoleCard', () => {
     expect(screen.getByText('둘째 줄').tagName).toBe('P')
     expect(screen.queryByText('도서관에 있었다')).toBeNull()
     for (const t of ['직접 아는 것', '들은 말', '짐작 하나', '모르는 일']) expect(screen.getByText(t)).toBeInTheDocument()
-    section('원문')
-    expect(screen.getByText('원문 첫 문단')).toBeInTheDocument()
+    section('연기')
+    expect(screen.queryByText('원문 첫 문단')).toBeNull()
+    fireEvent.click(screen.getByText('역할 대본 원문'))
+    expect(await screen.findByText('원문 첫 문단')).toBeInTheDocument()
     expect(screen.getByText('원문 다음 문단')).toBeInTheDocument()
     expect(screen.queryByText('요약 하나')).toBeNull()
   })
@@ -135,7 +140,7 @@ describe('RoleCard', () => {
     section('관계')
     expect(screen.getByText('오랜 친구').closest('li')).toHaveTextContent('공개')
     expect(screen.getByText('빚이 있다').closest('li')).toHaveTextContent('나만 봄')
-    expect(screen.getByText('인물1 → 인물3')).toBeInTheDocument()
+    expect(screen.getByText('참가자1(인물1) → 참가자3(인물3)')).toBeInTheDocument()
     expect(screen.getByText('직장 선후배')).toBeInTheDocument()
   })
 
@@ -144,6 +149,7 @@ describe('RoleCard', () => {
       get.mockResolvedValue(role({ actingNotes: '말투 안내', answerGuide: '대답 안내', ...over }))
       const { container } = render(<RoleCard code="ABCD" token="t" state={makeState()} />)
       await openRole()
+      section('연기')
       const guide = screen.getByRole('region', { name: '말하기 지침' })
       const doc = container.querySelector('.gm-script') as HTMLElement
       const out = {
@@ -151,7 +157,7 @@ describe('RoleCard', () => {
         siblings: doc.children.length,
         cls: guide.className,
         lead: guide.querySelector('strong')!.textContent,
-        paragraphs: [...guide.querySelectorAll('p')].slice(1).map((p) => p.textContent),
+        paragraphs: [...guide.querySelectorAll('li')].map((item) => item.textContent),
       }
       expect(container.textContent).not.toMatch(/범인 전용|범인 지침/)
       cleanup()
@@ -181,6 +187,85 @@ describe('RoleCard', () => {
     await openRole()
     await waitFor(() => expect(screen.queryByText(/새 개인 정보/)).not.toBeInTheDocument())
     expect(within(screen.getByRole('tabpanel', { name: '핵심 정보' })).getByText('새 단서')).toBeInTheDocument()
+  })
+})
+
+describe('개인 카드 넘기기', () => {
+  beforeEach(() => {
+    get.mockReset().mockResolvedValue(role())
+    sessionStorage.clear()
+  })
+
+  it('가로로만 넘기고 맨 끝과 첫 장에서 멈춘다. 서버 호출은 첫 조회뿐이다', async () => {
+    render(<RoleCard code="ABCD" token="t" state={makeState()} />)
+    await openRole()
+    const swipe = (dx: number, dy: number) => {
+      const page = screen.getByRole('tabpanel')
+      fireEvent.touchStart(page, { touches: [{ clientX: 180, clientY: 200 }] })
+      fireEvent.touchEnd(page, { touches: [], changedTouches: [{ clientX: 180 + dx, clientY: 200 + dy }] })
+    }
+    swipe(90, 0)
+    swipe(-80, 120)
+    swipe(-16, 1)
+    expect(screen.getByText('핵심 · 1 / 5')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '이전 카드' })).toBeDisabled()
+    swipe(-80, 6)
+    expect(screen.getByRole('group', { name: '내 관계도' })).toBeInTheDocument()
+    swipe(85, 6)
+    fireEvent.click(screen.getByRole('button', { name: '다음 카드' }))
+    expect(screen.getByText('관계 · 2 / 5')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '이전 카드' }))
+    fireEvent.keyDown(screen.getByRole('tab', { name: '핵심' }), { key: 'End' })
+    swipe(-120, 0)
+    expect(screen.getByRole('tab', { name: '연기' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: '다음 카드' })).toBeDisabled()
+    expect(screen.getByText('연기 · 5 / 5')).toBeInTheDocument()
+    expect(screen.getByText(/저는 김합성입니다/)).toHaveTextContent('교사')
+    expect(screen.getByText(/인물1 씨/)).toBeInTheDocument()
+    expect(screen.queryByText('비밀 하나')).toBeNull()
+    expect(get).toHaveBeenCalledExactlyOnceWith('/rooms/ABCD/me/role', 't')
+  })
+
+  it('새로고침 뒤에도 먼저 가리고, 직접 이어 읽기를 눌러야 같은 사람의 직전 장이 복원된다', async () => {
+    const props = { code: 'ABCD', token: 'original', state: makeState() }
+    const first = render(<RoleCard {...props} />)
+    await openRole()
+    section('비밀')
+    expect(Object.values(sessionStorage)).toEqual(['2'])
+    expect(Object.keys(sessionStorage).join()).not.toContain('original')
+    first.unmount()
+    const view = render(<RoleCard {...props} />)
+    const resume = await screen.findByRole('button', { name: '이어 읽기' })
+    expect(screen.queryByText('비밀 하나')).toBeNull()
+    fireEvent.click(resume)
+    expect(screen.getByText('비밀 하나')).toBeInTheDocument()
+    view.rerender(<RoleCard {...props} token="new" state={makeState({ you: { ...props.state.you, playerId: 'p3' } })} />)
+    await screen.findByRole('button', { name: '역할 열기' })
+    expect(screen.queryByText('비밀 하나')).toBeNull()
+    expect(screen.queryByRole('button', { name: '이어 읽기' })).toBeNull()
+  })
+
+  it('연기 지시문의 줄바꿈과 문장 경계를 구분하고 역할을 다 읽고 닫아도 열람 번호 외의 내용은 저장하지 않는다', async () => {
+    const before = JSON.stringify(localStorage)
+    get.mockResolvedValue(role({
+      actingNotes: '연기 연습. 시간은 13:00.\n답변 연습.',
+      culpritBrief: '합성 전용 비공개 문장',
+      fullScript: ['합성 대본 원문'],
+    }))
+    render(<RoleCard code="ABCD" token="opaque-session" state={makeState()} />)
+    await openRole()
+    for (const title of ['관계', '비밀', '행적', '연기']) section(title)
+    const scope = within(screen.getByRole('region', { name: '말하기 지침' }))
+    expect(scope.getAllByRole('listitem').map((entry) => entry.textContent)).toEqual([
+      '연기 연습.', '시간은 13:00.', '답변 연습.', '합성 전용 비공개 문장',
+    ])
+    fireEvent.click(screen.getByText('역할 대본 원문'))
+    await screen.findByText('합성 대본 원문')
+    fireEvent.click(screen.getByRole('button', { name: '가리기' }))
+    expect(document.body.innerHTML).not.toContain('합성 전용 비공개 문장')
+    expect(document.body.innerHTML).not.toContain('합성 대본 원문')
+    expect(JSON.stringify(localStorage)).toBe(before)
+    expect({ ...sessionStorage }).toEqual({ 'crimefile:role-page:ABCD:p2': '4' })
   })
 })
 

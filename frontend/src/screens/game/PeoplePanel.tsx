@@ -1,3 +1,4 @@
+import { playerLabel } from '../../game/names.ts'
 import type { ImageDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { characterLabel } from '../../game/names.ts'
@@ -76,17 +77,17 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
               <li key={p.playerId} className={`gm-person${p.playerId === me ? ' gm-person--me' : ''}`}>
                 {p.portrait && (
                   <div className="gm-person__pic">
-                    <GameImage image={p.portrait} token={token} fallbackAlt={`${p.publicName ?? p.nickname} 초상화`} />
+                    <GameImage image={p.portrait} token={token} fallbackAlt={`${playerLabel(p)} 초상화`} />
                   </div>
                 )}
                 <div className="gm-person__body">
                   <p className="gm-person__name">
-                    <strong>{p.publicName ?? p.nickname}</strong>{' '}
+                    <strong>{playerLabel(p)}</strong>{' '}
                     {p.playerId === me && <Badge tone="host">나</Badge>}{' '}
                     {p.isHost && <Badge>방장</Badge>}
                   </p>
                   <p className="muted">
-                    참가자 {p.nickname} · 좌석 {p.seatNo}
+                    좌석 {p.seatNo}
                     {p.job ? ` · ${p.job}${p.age != null ? `, ${p.age}세` : ''}` : ''}
                   </p>
                   <p className="gm-person__conn">

@@ -1,3 +1,4 @@
+import { playerLabel } from '../../game/names.ts'
 import type { PlayerDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { Paragraphs } from '../../components/Paragraphs.tsx'
@@ -9,7 +10,7 @@ import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
 /** 관계도의 피해자 자리. 인물 id 와 겹치지 않는 값. */
 const VICTIM_NODE = ' victim'
 
-const nameOf = (p: PlayerDTO) => p.publicName ?? p.nickname
+const nameOf = (p: PlayerDTO) => playerLabel(p)
 const idOf = (p: PlayerDTO) => p.characterId ?? p.playerId
 
 /** 전체 관계도: 가운데 피해자, 참가자는 좌석 순. 선은 공개된 것만이다. 글 목록은 아래 "등장인물" 이다. */
@@ -39,7 +40,7 @@ export function PeopleMap({ state, token }: { state: StateDTO; token: string }) 
     return (
       <SecondsGroup source={[p.publicBio, p.victimTie, rows]}>
         <p className="muted">
-          참가자 {p.nickname}
+          좌석 {p.seatNo}
           {p.job ? ` · ${p.job}${p.age != null ? `, ${p.age}세` : ''}` : ''}
         </p>
         {p.publicBio && <Paragraphs text={p.publicBio} />}
