@@ -117,6 +117,9 @@ export interface PhaseDTO {
   advanceMode: AdvanceMode
   /** 전체 라운드 수 (Phase 7 계약 §1.2). roundIndex 는 0 부터. */
   roundCount?: number
+  /** 진행 안내용 분류와 현재까지 시작한 조사 수. 미래 제목·본문은 포함하지 않는다. */
+  nextType?: string | null
+  investigationCount?: number
   paused: boolean
   pausedRemainingMs?: number | null
 }

@@ -1,11 +1,15 @@
-import type { StateDTO } from '../api/types.ts'
+import type { PlayerDTO, StateDTO } from '../api/types.ts'
+
+export function playerLabel(p: Pick<PlayerDTO, 'nickname' | 'publicName' | 'characterId'>): string {
+  return p.characterId && p.publicName ? `${p.nickname}(${p.publicName})` : p.nickname
+}
 
 /** Character id -> display label via state.players (publicName + nickname). */
 export function characterLabel(state: StateDTO, id: string | null | undefined): string {
   if (!id) return '기권'
   const p = state.players.find((x) => x.characterId === id)
   if (!p) return id
-  const base = p.publicName ? `${p.publicName} (${p.nickname})` : p.nickname
+  const base = playerLabel(p)
   return p.playerId === state.you.playerId ? `${base} — 나` : base
 }
 
@@ -13,6 +17,7 @@ export const PHASE_LABEL: Record<string, string> = {
   role_read: '역할 확인',
   briefing: '사건 브리핑',
   introduction: '인물 소개',
+  scene: '사건 현장',
   investigation: '조사',
   discussion: '토론',
   midgame: '사건 전개',
@@ -84,7 +89,23 @@ const CONSENT_LABEL: Partial<Record<ScreenKind, string>> = {
 }
 
 export function consentLabel(state: StateDTO): string {
+  if (screenKind(state) === 'discussion') {
+    if (state.phase?.nextType === 'investigation') return '단서 회의 완료'
+    if (state.phase?.nextType === 'vote') return '최종 토론 완료'
+  }
   return CONSENT_LABEL[screenKind(state)] ?? '진행 동의'
+}
+
+/** 미래 라운드의 이름이나 본문을 받지 않고 공개된 분류만 안내한다. */
+export function nextStep(state: StateDTO): string {
+  const p = state.phase
+  if (!p || state.room.status !== 'RUNNING') return ''
+  if (p.stage === 'revote') return '결과 발표'
+  if (p.stage === 'revote_discussion') return '재투표'
+  if (p.type === 'vote') return '결과 발표 · 동률 시 재토론'
+  if (p.nextType === 'investigation' && p.investigationCount != null) return `${p.investigationCount + 1}차 조사`
+  if (p.nextType === 'discussion') return p.roundCount === p.roundIndex + 3 ? '최종 토론' : '단서 회의'
+  return p.nextType ? PHASE_LABEL[p.nextType] ?? '' : ''
 }
 
 const hasBatchim = (word: string): boolean => {

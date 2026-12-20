@@ -48,7 +48,7 @@ export function ReadyPanel({
   const send = () => void act.run('/round/ready', { roundIndex })
   return (
     <section className="gm-ready" id={READY_PANEL_ID} aria-label="다음 단계로 진행">
-      <h3>다음 단계로 진행</h3>
+      <h3 className="sr-only">다음 단계로 진행</h3>
       <p className="gm-step__how">
         전원이 &apos;{label}&apos;{objectParticle(label)} 누르면 넘어갑니다.
         {rr && <strong> 현재 {rr.count}/{rr.total}</strong>}
@@ -79,10 +79,13 @@ export function ReadyPanel({
           </Button>
         </>
       )}
-      {rr && (
+      {phase.type === 'role_read' && (
+        <p className="gm-step__private">서로의 완료 순서는 공개하지 않아요.</p>
+      )}
+      {rr && phase.type !== 'role_read' && (
         <details className="gm-more">
           <summary aria-live="polite">
-            동의 {rr.count} / {rr.total}명 · 누가 눌렀는지 보기
+            동의 {rr.count} / {rr.total}명 · 참가자별 현황
           </summary>
           <p className="muted">접속이 끊긴 참가자는 자동으로 동의 처리되지 않습니다.</p>
           <ul className="gm-ready-list" aria-label="참가자별 동의 상태">

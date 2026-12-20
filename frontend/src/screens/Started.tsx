@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import type { StateDTO } from '../api/types.ts'
 import { BoardProvider } from '../components/BoardContext.tsx'
 import EvidenceBoard from '../components/EvidenceBoard.tsx'
-import { boardAvailable, screenKind } from '../game/names.ts'
+import { boardAvailable, playerLabel, screenKind } from '../game/names.ts'
 import type { ConnStatus } from '../hooks/useRoomState.ts'
 import { Button, Card, SkeletonShape, Tabs, type TabDef } from '../ui/index.tsx'
 import { NameHighlights } from '../ui/NameHighlight.tsx'
@@ -222,10 +222,11 @@ export function Started({
     <div className="page gm-shell">
       <h1 className="gm-title cf-title">{state.room.scenarioTitle}</h1>
       <p className="muted gm-me">
-        {state.you.nickname} · 좌석 {state.you.seatNo}
+        {playerLabel(state.players.find(p => p.playerId === state.you.playerId) ?? state.you)} · 좌석 {state.you.seatNo}
       </p>
       <header ref={setHeadEl} className={`gm-head${compact ? ' gm-head--compact' : ''}${unstick ? ' gm-head--static' : ''}`}>
         <StatusBar
+          playActive={active === 'play'}
           state={state}
           clockOffset={clockOffset}
           connStatus={connStatus}
