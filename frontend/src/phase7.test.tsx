@@ -136,7 +136,7 @@ describe('단계 안내 카드', () => {
     expect(steps.length).toBeLessThanOrEqual(4)
     expect(guide()).toHaveTextContent(new RegExp(`전원이 '${label}'(을|를) 누르면 넘어갑니다`))
     expect(guide()).toHaveTextContent('현재 1/4')
-    expect(within(guide()).getByRole('button', { name: label })).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: '단계 진행' })).getByRole('button', { name: label })).toBeInTheDocument()
     // 안내 카드가 MC 안내보다 먼저 보인다
     const mc = screen.getByRole('region', { name: '진행자 안내' })
     expect(guide().compareDocumentPosition(mc) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
@@ -160,8 +160,8 @@ describe('단계 안내 카드', () => {
     expect(guide()).toHaveTextContent('다음 · 2차 조사')
     expect(screen.getByRole('button', { name: '단서 회의 완료' })).toBeEnabled()
     fireEvent.click(screen.getByText('진행 방법'))
-    fireEvent.click(screen.getByRole('button', { name: /동의 1\/4명 · 진행 위치로/ }))
-    expect(window.scrollTo).toHaveBeenCalledWith(expect.objectContaining({ top: expect.any(Number) }))
+    expect(screen.queryByRole('button', { name: /진행 위치로/ })).toBeNull()
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('동의 1/4명')
     expect(calls.some((c) => c.url.endsWith('/round/ready'))).toBe(false)
     u.again(makeState({
       phase: makePhase({ type: 'discussion', roundIndex: 7, nextType: 'vote', advanceMode: 'all_ready' }),
@@ -415,7 +415,7 @@ describe('사건 현장 단계', () => {
     expect(panel).toHaveTextContent('당신은 현장에 도착했습니다. 먼저 사건 현장을 살펴보세요.')
     // 폰 첫 화면에 그림이 보이도록 안내 카드보다 위에 있다
     expect(panel.compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(within(guide).getByRole('button', { name: '수사 시작' })).toBeInTheDocument()
+    expect(within(screen.getByRole('group', { name: '단계 진행' })).getByRole('button', { name: '수사 시작' })).toBeInTheDocument()
     expect(screen.getAllByRole('region', { name: '사건 현장' })).toHaveLength(1)
     expect(screen.queryByRole('tab', { name: '증거함' })).toBeNull()
   })

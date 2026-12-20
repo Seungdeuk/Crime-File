@@ -4,7 +4,6 @@ import { loadTextInvestigate, saveTextInvestigate } from '../../api/session.ts'
 import type { EvidenceCardDTO, HotspotObjectDTO, InvestigationDTO, InvestigationLocationDTO, StateDTO } from '../../api/types.ts'
 import { GameImage, ZoomMap } from '../../components/GameImage.tsx'
 import { ShareSheet } from '../../components/ShareSheet.tsx'
-import { consentLabel } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { Badge, Banner, Button, Card, Icon, Sheet } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
@@ -12,7 +11,6 @@ import { EvidenceClaim } from './EvidenceClaim.tsx'
 import { rectStyle } from './hotspot.ts'
 import { LockBadge, PuzzleList } from './PuzzleList.tsx'
 import { PuzzleSheet } from './PuzzleSheet.tsx'
-import { READY_PANEL_ID } from './ReadyPanel.tsx'
 import { jumpToStep } from './jumpToStep.ts'
 import './investigation.css'
 
@@ -113,7 +111,6 @@ export function HotspotPanel({
   const round = inv.roundNo ?? (state.investigationLog ?? []).filter((r) => r.roundIndex < roundIndex).length + 1
   const noPlaces = inv.chargesLeft <= 0
   const noObjects = (detail?.objectsLeft ?? 0) <= 0
-  const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
 
   useEffect(() => {
     if (!moved.current) return
@@ -195,8 +192,6 @@ export function HotspotPanel({
     if (await share.run('/evidence/share', { evidenceRef: card.ref })) setJustShared((prev) => new Set(prev).add(card.ref))
   }
   const canShare = state.room.status === 'RUNNING' && !paused
-
-  const goReady = () => jumpToStep('#' + READY_PANEL_ID)
 
   const selectedLocation = asking && pending?.kind === 'location' ? pending.locId : null
   const objects = detail && (
@@ -313,7 +308,6 @@ export function HotspotPanel({
           <Button onClick={onOpenBoard}>
             <Icon name="file" /> 증거함 열기
           </Button>
-          {consent && <Button onClick={goReady}>&apos;{consentLabel(state)}&apos; 버튼으로 이동</Button>}
         </div>
       </Card>
 

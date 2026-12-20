@@ -173,12 +173,11 @@ describe('InvestigationPanel', () => {
 
   const consentState = () => locationState({}, { phase: makePhase({ type: 'investigation', title: '현장 조사 1', advanceMode: 'all_ready' }) })
 
-  it('links to the evidence box and the consent button', () => {
+  it('증거함 바로가기를 유지하고 동의 버튼으로 이동하는 링크는 제거한다', () => {
     const { props } = setup(consentState())
     fireEvent.click(screen.getAllByRole('button', { name: /증거함 열기/ })[0])
     expect(props.onOpenBoard).toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: "'조사 마침' 버튼으로 이동" }))
-    expect(window.scrollTo).toHaveBeenCalled() // 앵커가 없으면 맨 아래로
+    expect(screen.queryByRole('button', { name: /버튼으로 이동/ })).toBeNull()
   })
 
   it('timer 라운드에는 동의 영역으로 이동하는 버튼이 없다', () => {
@@ -186,19 +185,10 @@ describe('InvestigationPanel', () => {
     expect(screen.queryByRole('button', { name: /버튼으로 이동|동의 영역/ })).toBeNull()
   })
 
-  it('버튼으로 이동은 ReadyPanel 앵커(id)로 스크롤하고, 동의 안내 문구는 중복하지 않는다', () => {
-    const anchor = document.createElement('section')
-    anchor.id = 'ready-panel'
-    anchor.scrollIntoView = vi.fn()
-    document.body.appendChild(anchor)
-    try {
-      setup(consentState())
-      fireEvent.click(screen.getByRole('button', { name: "'조사 마침' 버튼으로 이동" }))
-      expect(anchor.scrollIntoView).toHaveBeenCalled()
-      expect(document.body.textContent).not.toMatch(/다음 단계 진행 동의/)
-    } finally {
-      anchor.remove()
-    }
+  it('고정 동의 영역과 조사 안내 문구를 중복하지 않는다', () => {
+    setup(consentState())
+    expect(screen.queryByRole('button', { name: '조사 마침' })).toBeNull()
+    expect(document.body.textContent).not.toMatch(/다음 단계 진행 동의/)
   })
 
   it('does not leak internal ids into the DOM', () => {

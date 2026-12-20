@@ -3,14 +3,12 @@ import { ApiError } from '../../api/client.ts'
 import type { EvidenceCardDTO, InvestigationLocationDTO, SealedCardDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { ShareSheet } from '../../components/ShareSheet.tsx'
-import { consentLabel } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { Badge, Banner, Button, Card, Icon, Sheet, SkeletonShape } from '../../ui/index.tsx'
 import { Tm } from '../../ui/TimeText.tsx'
 import { NameText } from '../../ui/NameHighlight.tsx'
 import { FoundEvidence } from './FoundEvidence.tsx'
 import { HotspotPanel } from './HotspotPanel.tsx'
-import { READY_PANEL_ID } from './ReadyPanel.tsx'
 import './investigation.css'
 
 /** `roundIndex` 는 조사 버튼을 누른 시점의 라운드. 그 사이 라운드가 넘어가면 서버가 stale_round 로 거절한다. */
@@ -96,7 +94,6 @@ export function InvestigationPanel({
     ),
   )
   const unlisted = roundTitle ? mine.filter((c) => c.acquiredRound === roundTitle && !listed.has(c.ref)) : []
-  const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
   const shareProps = { onShare: state.room.status === 'RUNNING' && !paused ? setShareTarget : undefined }
   const doShare = async (card: EvidenceCardDTO) => {
     setShareTarget(null)
@@ -118,12 +115,6 @@ export function InvestigationPanel({
     }
     // 본문은 여기서 한 번 만들고, 네트워크 재시도는 같은 requestId·본문을 다시 보낸다 (api/client.ts post).
     if (await act.run('/investigate', { roundIndex: p.roundIndex, ...target }, stale)) setDone(true)
-  }
-
-  const goReady = () => {
-    const el = document.getElementById(READY_PANEL_ID)
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })
   }
 
   return (
@@ -259,7 +250,6 @@ export function InvestigationPanel({
           <Button onClick={onOpenBoard}>
             <Icon name="file" /> 증거함 열기
           </Button>
-          {consent && <Button onClick={goReady}>&apos;{consentLabel(state)}&apos; 버튼으로 이동</Button>}
         </div>
       </Card>
 

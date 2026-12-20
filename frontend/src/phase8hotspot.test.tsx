@@ -346,6 +346,7 @@ describe('hotspot 주변 화면', () => {
   it('조사 마침 확인창은 남은 장소와 오브젝트 기회를 알린다', () => {
     const state = hs(inv([obj('1'), obj('2')], 1, { chargesLeft: 1 }), {
       phase: makePhase({ type: 'investigation', advanceMode: 'all_ready' }),
+      roundReady: { you: false, count: 0, total: 4, members: [] },
     })
     render(<ReadyPanel code="ABCD" token="t" state={state} onState={() => {}} refresh={() => {}} />)
     fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))

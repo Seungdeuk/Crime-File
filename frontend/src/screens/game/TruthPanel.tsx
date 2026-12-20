@@ -1,4 +1,6 @@
-import { useRef, useState } from 'react'
+import { jumpToStep } from './jumpToStep.ts'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { StageAction } from './StageAction.tsx'
 import type { StateDTO, TruthDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { characterLabel } from '../../game/names.ts'
@@ -35,6 +37,11 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
   const endings = [...truth.endings].sort((a, b) => Number(b.characterId === myId) - Number(a.characterId === myId))
   const endingList = useRef<HTMLDivElement>(null)
   const [endingIndex, setEndingIndex] = useState(0)
+  const previous = useRef(visible)
+  useLayoutEffect(() => {
+    if (visible > previous.current) jumpToStep(`.rs-truth > .rs-section:nth-of-type(${previous.current + 1})`)
+    previous.current = visible
+  }, [visible])
   const next = visible < total ? labels[visible] : null
 
   return (
@@ -144,12 +151,12 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
       )}
 
       {next && (
-        <div className="rs-actions">
+        <StageAction>
           <Button tone="primary" onClick={() => setShown(visible + 1)}>
             다음: {next}
           </Button>
           <Button onClick={() => setShown(total)}>한 번에 모두 보기</Button>
-        </div>
+        </StageAction>
       )}
     </Doc>
   )

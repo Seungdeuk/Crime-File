@@ -80,6 +80,34 @@ describe('Started', () => {
     expect(screen.getByRole('progressbar', { name: '라운드 남은 시간' })).toBeInTheDocument()
   })
 
+  it('역할 숙지 하단에는 집계와 본인 동작만 표시하고 다른 탭에서는 숨긴다', () => {
+    const phase = makePhase({ type: 'role_read', advanceMode: 'all_ready' })
+    const roundReady = { you: false, count: 2, total: 4, members: [] }
+    const { again } = renderStarted(makeState({ phase, roundReady }))
+    const group = () => screen.queryByRole('group', { name: '단계 진행' })
+    expect(group()).toHaveTextContent('동의 2/4명역할 확인 완료')
+    expect(screen.queryByLabelText('참가자별 동의 상태')).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: '인물' }))
+    expect(group()).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: '진행' }))
+    again(makeState({ phase, roundReady: { ...roundReady, you: true, count: 3 } }))
+    expect(group()).toHaveTextContent('동의 3/4명동의 취소')
+    expect(screen.getByRole('button', { name: '동의 취소' })).toBeEnabled()
+  })
+
+  it('중지와 동의 상태 수신 전에는 이유와 함께 막고 자동 진행이면 하단 조작을 없앤다', () => {
+    const phase = makePhase({ type: 'briefing', advanceMode: 'all_ready' })
+    const { again } = renderStarted(makeState({ phase, roundReady: null }))
+    const action = () => screen.getByRole('button', { name: '브리핑 확인' })
+    expect(action()).toBeDisabled()
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('동의 정보 확인 중')
+    again(makeState({ phase: { ...phase, paused: true }, roundReady: { you: false, count: 0, total: 4, members: [] } }))
+    expect(action()).toBeDisabled()
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('일시정지')
+    again(makeState({ phase: makePhase({ type: 'briefing' }) }))
+    expect(screen.queryByRole('group', { name: '단계 진행' })).toBeNull()
+  })
+
   it('flags an almost expired timer with text as well as colour', () => {
     renderStarted(makeState({ phase: makePhase({ endsAt: Date.now() + 10_000 }) }))
     expect(screen.getByText('곧 끝나요')).toBeInTheDocument()

@@ -70,7 +70,7 @@
 .rec-place { max-width: 100%; margin-top: var(--cf-s2); }
 .rec-tools { display: flex; flex-wrap: wrap; gap: var(--cf-s2); margin: var(--cf-s2) 0; }
 /* 긴 목록을 읽는 동안 따라오는 "맨 위로". 낮은 화면·큰 글자에서는 본문을 가리지 않게 고정하지 않는다. */
-.rec-up { position: sticky; bottom: var(--cf-safe-b); display: flex; justify-content: flex-end; pointer-events: none; padding: var(--cf-s2) 0; }
+.rec-up { position: sticky; bottom: max(var(--cf-safe-b), var(--cf-nav-h)); display: flex; justify-content: flex-end; pointer-events: none; padding: var(--cf-s2) 0; }
 .rec-up .cf-btn { pointer-events: auto; box-shadow: var(--cf-shadow-paper); }
 .rs-person > summary { display: flex; align-items: center; gap: var(--cf-s2); min-height: var(--cf-tap); cursor: pointer; font-family: var(--cf-font-ui); }
 .rs-person > summary::before { content: '▸'; }

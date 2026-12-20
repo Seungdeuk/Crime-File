@@ -105,7 +105,7 @@ async function advance(tabs, id, investigate = false) {
   mark('전원 동의 · ' + id)
   await synced(tabs, s => s.phase?.roundId === id && s.roundReady && !s.roundReady.you)
   await all(tabs, async t => {
-    await tap(t, '.gm-ready > button')
+    await tap(t, '.gm-action > button')
     if (investigate) await tap(t, { tag: 'button', text: '그래도 ' })
   })
 }

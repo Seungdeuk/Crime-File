@@ -134,7 +134,8 @@ html { scroll-padding-top: var(--cf-mini-h); }
 
 /* 폰: 탭을 화면 아래에 고정한다. DOM 위치는 헤더 안 그대로다. 낮은 화면(가로 방향)에서는 위에 둔다. */
 @media (max-width: 699px) and (min-height: 480px) {
-  .gm-nav .cf-tabs { position: fixed; top: auto; left: 0; right: 0; bottom: 0; z-index: 40; flex-wrap: nowrap; padding: 0 var(--cf-safe-r) var(--cf-safe-b) var(--cf-safe-l); background: var(--cf-bg-deep); border-top: 1px solid var(--cf-line); border-bottom: 0; }
+  .gm-nav .cf-tabs { position: fixed; top: auto; left: 0; right: 0; bottom: var(--cf-action-h, 0px); z-index: 40; flex-wrap: nowrap; padding: 0 var(--cf-safe-r) var(--cf-safe-b) var(--cf-safe-l); background: var(--cf-bg-deep); border-top: 1px solid var(--cf-line); border-bottom: 0; }
+  .gm-shell:has(.gm-action-dock:not([hidden]):not(:empty)) .cf-tabs { padding-bottom: 0; }
   .gm-nav .cf-tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; position: relative; padding: var(--cf-s2) var(--cf-s1); border-bottom: 0; font-size: var(--cf-fs-xs); line-height: var(--cf-lh-tight); }
   .gm-nav .cf-tab__icon { display: block; }
   .gm-nav .cf-tab__badge { position: absolute; top: var(--cf-s2); left: calc(50% + var(--cf-s3)); }
@@ -164,3 +165,25 @@ html { scroll-padding-top: var(--cf-mini-h); }
 .gm-ring__left { stroke: var(--cf-marker); transition: stroke-dashoffset 1s linear; }
 .gm-ring--low .gm-ring__left { stroke: var(--cf-case-soft); }
 @media (prefers-reduced-motion: reduce) { .gm-ring__left { transition: none; } }
+
+/* 진행 버튼은 모바일 탭보다 아래, 대화상자보다 뒤에 둔다. */
+.gm-action-dock:not([hidden]):not(:empty) {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 41;
+  background: var(--cf-bg-deep);
+  border-top: 1px solid var(--cf-line);
+  padding: var(--cf-s2) max(var(--cf-s3), var(--cf-safe-r)) calc(var(--cf-s2) + var(--cf-safe-b)) max(var(--cf-s3), var(--cf-safe-l));
+}
+.gm-action {
+  display: flex;
+  align-items: center;
+  gap: var(--cf-s3);
+  margin-inline: auto;
+  max-width: var(--cf-page-w);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.gm-action > span { max-width: 42%; flex: none; font-size: var(--cf-fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gm-action .cf-btn { flex: 1; min-width: 0; min-height: var(--cf-tap); white-space: normal; }
+.gm-action .cf-btn + .cf-btn { flex: 0 1 auto; font-size: var(--cf-fs-sm); }

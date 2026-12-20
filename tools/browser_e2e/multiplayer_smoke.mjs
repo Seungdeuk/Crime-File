@@ -102,7 +102,7 @@ async function lobby(t) {
   await checkLayout(t)
 }
 async function consent(t, unused = false) {
-  await press(t, '.gm-ready > button')
+  await press(t, '.gm-action > button')
   if (unused) await press(t, { tag: 'button', text: '그래도 ' })
 }
 async function phase(tabs, id, timeout = 15000) {

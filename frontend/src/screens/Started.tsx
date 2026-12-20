@@ -19,6 +19,7 @@ import { Recovery } from './game/Recovery.tsx'
 import { ResultPanel } from './game/ResultPanel.tsx'
 import { RoleCard } from './game/RoleCard.tsx'
 import { RoundIntro } from './game/RoundIntro.tsx'
+import { StageFooter } from './game/StageAction.tsx'
 import { StaleNotice } from './game/StaleNotice.tsx'
 import { ScenePanel } from './game/ScenePanel.tsx'
 import { STEP_BODY_ID, StepGuide } from './game/StepGuide.tsx'
@@ -164,7 +165,7 @@ export function Started({
   }, [])
 
   useGameNotices(state, connStatus)
-  useNavHeight(tabsRef, compact)
+  useNavHeight(tabsRef, '--cf-tabs-h')
 
   // 다른 참가자가 새로 공개한 증거: 증거함을 볼 때까지 탭에 점을 단다. 접속할 때 이미 있던 것은 새것이 아니다.
   const sharedRefs = (state.evidence?.shared ?? []).map((c) => c.ref)
@@ -223,7 +224,6 @@ export function Started({
       </p>
       <header ref={setHeadEl} className={`gm-head${compact ? ' gm-head--compact' : ''}${unstick ? ' gm-head--static' : ''}`}>
         <StatusBar
-          playActive={active === 'play'}
           state={state}
           clockOffset={clockOffset}
           connStatus={connStatus}
@@ -240,18 +240,20 @@ export function Started({
       {staleRound && running && <StaleNotice onClose={() => setStaleRound(false)} />}
       <RoundIntro state={state} />
 
-      <div {...panel('play', '진행')}>
-        <PlayTab
-          code={code}
-          token={token}
-          state={state}
-          onState={onState}
-          refresh={refresh}
-          goBoard={() => select('board')}
-          active={active === 'play'}
-          onStale={setStaleRound}
-        />
-      </div>
+      <StageFooter visible={active === 'play' && !compact}>
+        <div {...panel('play', '진행')}>
+          <PlayTab
+            code={code}
+            token={token}
+            state={state}
+            onState={onState}
+            refresh={refresh}
+            goBoard={() => select('board')}
+            active={active === 'play'}
+            onStale={setStaleRound}
+          />
+        </div>
+      </StageFooter>
       {visited.has('role') && (
         <div {...panel('role', '내 역할')}>
           {roleInPlay ? elsewhere('내 역할 카드') : <RoleCard code={code} token={token} state={state} active={active === 'role'} />}

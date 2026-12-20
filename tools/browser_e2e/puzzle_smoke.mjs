@@ -65,7 +65,7 @@ try {
   const spot = place.hotspots.find(h => h.id === puzzle.hotspotId)
   check(scenario.id === 'syn-puzzle' && place.name && spot && reward)
   for (const round of scenario.rounds) {
-    if (round.type === 'investigation') { round.durationSec = 120; break }
+    if (round.type === 'investigation') { round.durationSec = 120; round.advance = { mode: 'all_ready' }; break }
     round.durationSec = 5
   }
   writeFileSync(join(fixture, 'scenario.json'), JSON.stringify(scenario))
@@ -162,6 +162,14 @@ server.run()
     const pinch = await tab.waitFor('parseInt(document.querySelector(".iv-zoom-text").innerText) > 150 && document.querySelector(".iv-zoom-text").innerText')
     await fit()
     await tap('.iv-bar [aria-label="닫기"]')
+    mark('입력 포커스와 가상 키보드 높이에서 진행 영역 숨김·복원')
+    await see('.gm-action button')
+    await tap('.pz-form input')
+    await tab.viewport(width, height - 280)
+    check(await tab.eval('document.activeElement.matches(".pz-form input") && !document.querySelector(".gm-action").getClientRects().length'))
+    await tab.viewport(width, height)
+    await tab.eval('document.activeElement.blur()')
+    await see('.gm-action button')
     const submit = async value => {
       await tab.type('.pz-form input', value)
       await tap('.pz-form button[type="submit"]:enabled')

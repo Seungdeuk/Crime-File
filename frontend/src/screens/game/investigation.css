@@ -46,7 +46,8 @@
 .hs-place .gi { margin: 0; }
 .hs-place .gi-img, .hs-place .gi-ph {
   border-radius: var(--cf-r-md) var(--cf-r-md) 0 0;
-  height: clamp(var(--cf-s7), 9svh, 8rem);
+  /* 작은 폰에서는 세 줄과 하단 진행 영역이 함께 보이도록 그림만 줄인다. */
+  height: clamp(var(--cf-s7), min(9svh, calc((100svh - var(--cf-nav-h) - 435px) / 3)), 8rem);
   object-fit: cover;
 }
 .hs-place .gi-fail { padding: var(--cf-s2); font-size: var(--cf-fs-xs); }

@@ -8,8 +8,6 @@ import { phaseLabel } from '../../game/names.ts'
 import { Badge, Banner, Button, Card, Icon } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
 import { StepProgress } from './StepProgress.tsx'
-import { READY_PANEL_ID } from './ReadyPanel.tsx'
-import { jumpToStep } from './jumpToStep.ts'
 import './progress.css'
 
 const CONN_TEXT: Record<ConnStatus, string> = {
@@ -38,7 +36,6 @@ export function StatusBar({
   refresh,
   onOpenCaseFile,
   onOpenHelp,
-  playActive = false,
 }: {
   state: StateDTO
   clockOffset: number
@@ -46,7 +43,6 @@ export function StatusBar({
   refresh: () => void
   onOpenCaseFile?: () => void
   onOpenHelp?: () => void
-  playActive?: boolean
 }) {
   const phase = state.phase ?? null
   const status = state.room.status
@@ -106,17 +102,13 @@ export function StatusBar({
             <Icon name="pause" size={14} /> 일시정지
           </Badge>
         )}
-        {showReady && (playActive ? (
-          <Button small onClick={() => jumpToStep('#' + READY_PANEL_ID)}>
-            동의 {rr.count}/{rr.total}명 · {rr.you ? '취소' : '진행'} 위치로
-          </Button>
-        ) : (
+        {showReady && (
           <span key={rr.count} className="cf-pop">
             <Badge tone={rr.count >= rr.total ? 'ok' : 'default'}>
               <Icon name="check" size={14} /> 동의 {rr.count}/{rr.total}명
             </Badge>
           </span>
-        ))}
+        )}
         {showCharges && (
           <Badge tone="case">
             <Icon name="search" size={14} /> {state.investigation?.mode === 'hotspot' ? `남은 장소 ${charges}곳` : `조사 기회 ${charges}회`}

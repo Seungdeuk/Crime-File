@@ -1,5 +1,6 @@
 import { playerLabel } from '../../game/names.ts'
 import { useState } from 'react'
+import { StageAction } from './StageAction.tsx'
 import type { StateDTO } from '../../api/types.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { characterLabel } from '../../game/names.ts'
@@ -112,9 +113,11 @@ export function VotePanel({
       </p>
       <ProgressBar value={vote.total ? vote.votedCount / vote.total : 0} label="투표 제출 현황" />
       {act.error && <Banner tone="error">{act.error}</Banner>}
-      <Button tone="primary" block disabled={!sel || act.busy || paused} onClick={() => setConfirming(true)}>
-        {sel ? '투표하기' : '대상을 선택하세요'}
-      </Button>
+      <StageAction status={paused ? '일시정지' : act.busy ? '제출 중' : <>투표 {vote.votedCount}/{vote.total}명</>}>
+        <Button tone="primary" block disabled={!sel || act.busy || paused} onClick={() => setConfirming(true)}>
+          {sel ? '투표하기' : '대상을 선택하세요'}
+        </Button>
+      </StageAction>
       <Sheet open={confirming && !!sel} onClose={() => setConfirming(false)} title="투표 확정">
         <p>{selName ? `${selName}에게 투표합니다.` : '기권합니다.'}</p>
         <p className="vp-note">확정 후에는 변경할 수 없습니다. 비밀 투표입니다.</p>

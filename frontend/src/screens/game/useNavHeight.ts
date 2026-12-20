@@ -1,15 +1,15 @@
-import { useEffect, type RefObject } from 'react'
+import { useLayoutEffect, type RefObject } from 'react'
 
-/** 탭이 화면 아래에 고정돼 있으면(폰) 그 높이를 `--cf-nav-h` 로 내보낸다. 본문 여백·토스트·고정 버튼 줄이 이 값을 쓴다. */
-export function useNavHeight(wrap: RefObject<HTMLElement | null>, deps: unknown): void {
-  useEffect(() => {
+/** 하단 탭과 진행 영역의 실측 높이를 각각 내보낸다. 본문 여백·토스트·고정 버튼 줄이 이 값을 쓴다. */
+export function useNavHeight(target: RefObject<HTMLElement | null> | HTMLElement | null, property: '--cf-tabs-h' | '--cf-action-h'): void {
+  useLayoutEffect(() => {
     const root = document.documentElement
-    const el = wrap.current?.firstElementChild as HTMLElement | null | undefined
+    const el = (target instanceof HTMLElement ? target : target?.current?.firstElementChild) as HTMLElement | null
     if (!el) return
     const set = () => {
       const fixed = window.getComputedStyle(el).position === 'fixed'
-      if (fixed && el.offsetHeight > 0) root.style.setProperty('--cf-nav-h', `${el.offsetHeight}px`)
-      else root.style.removeProperty('--cf-nav-h')
+      if (fixed && el.offsetHeight > 0) root.style.setProperty(property, `${el.offsetHeight}px`)
+      else root.style.removeProperty(property)
     }
     set()
     const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(set)
@@ -18,7 +18,7 @@ export function useNavHeight(wrap: RefObject<HTMLElement | null>, deps: unknown)
     return () => {
       ro?.disconnect()
       window.removeEventListener('resize', set)
-      root.style.removeProperty('--cf-nav-h')
+      root.style.removeProperty(property)
     }
-  }, [wrap, deps])
+  }, [target, property])
 }
