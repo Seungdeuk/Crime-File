@@ -59,7 +59,7 @@ export function PeopleMap({ state, token }: { state: StateDTO; token: string }) 
   return (
     <Card aria-label="관계도">
       <h2>관계도</h2>
-      <p className="muted">인물을 누르면 공개된 정보를 볼 수 있습니다. 같은 내용은 아래 등장인물에 글로 있습니다.</p>
+      <p className="muted">인물을 누르면 공개된 정보를 볼 수 있습니다. 위 인물 카드에서도 관계를 확인할 수 있습니다.</p>
       <RelationMap
         label="전체 관계도"
         token={token}

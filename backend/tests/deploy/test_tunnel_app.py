@@ -22,10 +22,10 @@ def setup(tmp_path, monkeypatch):
     (dist / "assets").mkdir(parents=True)
     (dist / "licenses").mkdir()
     for name in ("index.html", "favicon.svg", "assets/index-D2ZY6_aM.js", "assets/index-QQ2M12qf.css",
-                 "assets/test-01234567.woff2", "licenses/D2Coding-OFL.txt"):
+                 "assets/test-01234567.woff2", "assets/case-desk-01234567.webp", "licenses/D2Coding-OFL.txt"):
         (dist / name).write_text("BUILD", encoding="utf-8")
     for name in (".env", "game.db", "scenario.json", "assets/index-D2ZY6_aM.js.map", "assets/debug.js",
-                 "assets/backup.zip", "assets/private.jpg", "licenses/secret.txt"):
+                 "assets/backup.zip", "assets/private.jpg", "assets/private-01234567.webp", "licenses/secret.txt"):
         (dist / name).write_text(MARKER, encoding="utf-8")
     root = tmp_path / "packages"
     shutil.copytree(SYN, root / "syn-location")
@@ -81,7 +81,7 @@ def test_missing_build_does_not_serve_another_folder(setup, monkeypatch):
 def test_build_and_security_headers(client):
     for path in ("/", "/episodes/syn-location", "/episodes/syn-location/", "/r/ABC123", "/r/abc123/",
                  "/favicon.svg", "/assets/index-D2ZY6_aM.js", "/assets/index-QQ2M12qf.css",
-                 "/assets/test-01234567.woff2", "/licenses/D2Coding-OFL.txt"):
+                 "/assets/test-01234567.woff2", "/assets/case-desk-01234567.webp", "/licenses/D2Coding-OFL.txt"):
         r = client.get(path)
         assert r.status_code == 200 and r.text == "BUILD"
         assert client.head(path).content == b""
@@ -101,7 +101,7 @@ def test_build_and_security_headers(client):
 def test_no_spa_fallback_or_file_exposure(client):
     for path in ("/docs", "/redoc", "/openapi.json", "/admin", "/api/admin", "/api/unknown", "/index.html",
                  "/.env", "/game.db", "/scenario.json", "/assets/index-D2ZY6_aM.js.map", "/assets/debug.js",
-                 "/assets/backup.zip", "/assets/private.jpg", "/licenses/secret.txt", "/assets/private/foo.png",
+                 "/assets/backup.zip", "/assets/private.jpg", "/assets/private-01234567.webp", "/licenses/secret.txt", "/assets/private/foo.png",
                  "/assets/%2e%2e%2f.env", "/assets/..%5Cgame.db", "/assets/index-D2ZY6_aM.js%00",
                  "/assets/index-D2ZY6_aM.js%0A", "/assets/index-D2ZY6_aM.js%3Asecret",
                  "/r/not.a.room", "/episodes/unknown", "/assets/test-99999999.woff2"):

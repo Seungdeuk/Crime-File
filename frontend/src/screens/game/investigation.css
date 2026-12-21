@@ -90,3 +90,8 @@
 .hs-item { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--cf-s2); text-align: left; }
 .hs-note { white-space: pre-line; }
 .hs-evidence { margin-top: var(--cf-s4); }
+
+.hs-place .hs-place-empty { display: grid; place-items: center; background: var(--cf-bg-deep); color: var(--cf-text-soft); }
+.hs-receipt { display: flex; align-items: center; gap: var(--cf-s2); margin: 0; font-weight: 700; color: var(--cf-ok); }
+.hs-place[data-visited='true'] .hs-place-button::after { border-color: var(--cf-ok); }
+.hs-place[data-selected='true'] .hs-place-button::after { border-color: var(--cf-marker); }

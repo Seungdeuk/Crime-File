@@ -1,8 +1,13 @@
-import { playerLabel } from '../../game/names.ts'
+import { useState } from 'react'
+import { CharacterMemo } from '../../components/CharacterMemo.tsx'
+import { ProfileImage } from '../../components/ProfileImage.tsx'
+import { EvidenceDetail } from '../../components/EvidenceDetail.tsx'
+import { evidenceTitle, relatedEvidence } from '../../components/evidenceUtils.ts'
+import { boardAvailable, playerLabel } from '../../game/names.ts'
 import type { ImageDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { characterLabel } from '../../game/names.ts'
-import { Badge, Card, Icon } from '../../ui/index.tsx'
+import { Badge, Button, Card, Icon, Sheet } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
 import { PeopleMap } from './PeopleMap.tsx'
 
@@ -57,10 +62,12 @@ export function CaseImages({
 
 export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; token: string; skipImages?: SkipImages }) {
   const me = state.you.playerId
+  const [opened, setOpened] = useState<string | null>(null)
+  const card = boardAvailable(state) && opened
+    ? [...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])].find(item => item.ref === opened)
+    : undefined
   return (
     <>
-      <CaseImages token={token} state={state} skip={skipImages} />
-      <PeopleMap state={state} token={token} />
       <Card aria-label="등장인물">
         <h2>등장인물</h2>
         <SecondsGroup source={[state.victim, state.players.map((p) => [p.publicBio, p.victimTie, p.publicRelations])]}>
@@ -75,11 +82,9 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
             .sort((a, b) => a.seatNo - b.seatNo)
             .map((p) => (
               <li key={p.playerId} className={`gm-person${p.playerId === me ? ' gm-person--me' : ''}`}>
-                {p.portrait && (
-                  <div className="gm-person__pic">
-                    <GameImage image={p.portrait} token={token} fallbackAlt={`${playerLabel(p)} 초상화`} />
-                  </div>
-                )}
+                <div className="gm-person__pic">
+                  <ProfileImage player={p} token={token} />
+                </div>
                 <div className="gm-person__body">
                   <p className="gm-person__name">
                     <strong>{playerLabel(p)}</strong>{' '}
@@ -88,7 +93,8 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
                   </p>
                   <p className="muted">
                     좌석 {p.seatNo}
-                    {p.job ? ` · ${p.job}${p.age != null ? `, ${p.age}세` : ''}` : ''}
+                    {p.job && <> · {p.job}</>}
+                    {p.age != null && <> · {p.age}세</>}
                   </p>
                   <p className="gm-person__conn">
                     <Icon name="wifi" size={14} /> {p.connected ? '접속 중' : '접속 끊김'}
@@ -110,11 +116,35 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
                     </div>
                   )}
                 </div>
+                {boardAvailable(state) && (
+                  <div className="gm-person__notes">
+                    {p.characterId && (
+                      <details>
+                        <summary>관련 단서</summary>
+                        <p className="muted">열람 가능한 자료에서 이름이 직접 언급된 경우만 표시합니다.</p>
+                        {relatedEvidence(state, p.characterId).map(item => (
+                          <Button small block key={item.ref} onClick={() => setOpened(item.ref)}>
+                            {evidenceTitle(item)}
+                          </Button>
+                        ))}
+                      </details>
+                    )}
+                    <CharacterMemo player={p} />
+                  </div>
+                )}
               </li>
             ))}
         </ul>
         </SecondsGroup>
       </Card>
+      <details className="gm-more">
+        <summary>전체 관계도 보기</summary>
+        <PeopleMap state={state} token={token} />
+      </details>
+      <CaseImages token={token} state={state} skip={skipImages} />
+      <Sheet open={!!card} title={card ? evidenceTitle(card) : '관련 단서'} onClose={() => setOpened(null)}>
+        {card && <EvidenceDetail card={card} token={token} />}
+      </Sheet>
     </>
   )
 }

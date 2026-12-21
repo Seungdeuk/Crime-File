@@ -1,4 +1,4 @@
-import type { EvidenceCardDTO } from '../api/types.ts'
+import type { EvidenceCardDTO, StateDTO } from '../api/types.ts'
 import type { ViewerImage } from './ImageViewer.tsx'
 
 /** 이미지 증거 → 뷰어 입력. alt 는 서버가 준 alt, 없으면 캡션, 없으면 제목(경로·ID 아님). */
@@ -41,10 +41,42 @@ export function timedRows(lines: string[]): string[][] | null {
 export function searchText(c: EvidenceCardDTO): string {
   const k = c.content
   const parts: string[] = [c.title, c.locationName]
-  parts.push(...(k.paragraphs ?? []), ...(k.lines ?? []), ...(k.participants ?? []))
+  parts.push(...(k.paragraphs ?? []), ...(k.lines ?? []))
+  if (k.messages?.length) parts.push(...(k.participants ?? []))
   if (k.heading) parts.push(k.heading)
   if (k.caption) parts.push(k.caption)
   if (k.transcript) parts.push(k.transcript)
   for (const m of k.messages ?? []) parts.push(m.sender, m.text)
   return parts.join('\n').toLowerCase()
+}
+
+/** 제목에 붙은 서류 번호는 자료 표기로 확인한다. 의미 있는 숫자나 본문은 바꾸지 않는다. */
+export function evidenceTitle(card: EvidenceCardDTO): string {
+  const clean = (title: string) => title.trim()
+    .replace(/^(?:\[?[A-Z]{1,4}-\d+\]?)(?:$|[\s·:–—-]+)/, '')
+    .replace(/\s+[[(][A-Z]{1,4}-\d+[\])]$/, '')
+    .trim()
+  return clean(card.title) || clean(card.content.heading ?? '') || `${card.locationName}에서 발견한 자료`
+}
+
+/** 어떤 개인 메모나 숨겨진 태그도 검색하지 않는다. 공개 이름이 실제 자료에 나온 경우만 연결한다. */
+export function mentionsPerson(text: string, name: string): boolean {
+  if (!name.trim()) return false
+  const word = name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\p{L}\\p{N}_])${word}(?=(?:씨|님)?(?:은|는|이|가|의|을|를|에게서?|한테|께|와|과|도|만|에|로|으로|부터|까지|이라고|라고)?(?:[^\\p{L}\\p{N}_]|$))`, 'iu').test(text)
+}
+
+export function relatedEvidence(state: StateDTO, characterId: string): EvidenceCardDTO[] {
+  const name = state.players.find(p => p.characterId === characterId)?.publicName
+  if (!name || !state.evidence) return []
+  const cards = [...state.evidence.mine, ...state.evidence.shared]
+  return [...new Map(cards.filter(card => mentionsPerson(searchText(card), name)).map(card => [card.ref, card])).values()]
+}
+
+/** 임의로 줄이거나 해석하지 않고 원문의 첫 단위만 발췌한다. */
+export function evidenceExcerpt(card: EvidenceCardDTO): string {
+  const k = card.content
+  const first = k.messages?.[0]
+  return k.caption || k.paragraphs?.[0] || k.lines?.[0] || k.transcript?.split('\n')[0] ||
+    (first ? [first.time, first.sender, first.text].filter(Boolean).join(' · ') : '') || k.heading || ''
 }

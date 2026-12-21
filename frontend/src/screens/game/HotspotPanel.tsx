@@ -36,8 +36,10 @@ function PlaceCard({ place, token, disabled, selected, choose }: {
   return (
     <li className="hs-place" data-visited={place.visited} data-selected={selected}>
       {/* 재시도 버튼과 선택 버튼을 중첩하지 않는다. 선택 영역은 미리보기까지 덮는다. */}
-      {place.image && (
+      {place.image ? (
         <GameImage image={place.image} token={token} fallbackAlt={`${place.name} 미리보기`} zoomable={false} />
+      ) : (
+        <div className="gi-ph hs-place-empty" aria-hidden="true"><Icon name="pin" size={28} /></div>
       )}
       <button type="button" className="hs-place-button" disabled={disabled} aria-label={place.name}
         aria-describedby={statusId} onClick={() => choose(place)}>
@@ -76,6 +78,7 @@ export function HotspotPanel({
   const share = useGameAction(code, token, onState, refresh)
   const [locId, setLocId] = useState<string | null>(null)
   const [pending, setPending] = useState<Pending | null>(null)
+  const [review, setReview] = useState(false)
   const [resultRef, setResultRef] = useState<string | null>(null)
   // '내 잠긴 것' 목록에서 연 퍼즐. 오브젝트에서 연 퍼즐은 resultRef 로 찾는다.
   const [listPuzzle, setListPuzzle] = useState<string | null>(null)
@@ -139,6 +142,7 @@ export function HotspotPanel({
     // 발견한 퍼즐과 확인한 것은 다시 열어도 횟수를 쓰지 않으므로 확인창이 없다.
     if (o.checked || puzzleOf(o)) {
       nav.current += 1
+      setReview(true)
       setResultRef(o.ref)
     } else ask({ kind: 'object', locId: location.id, ref: o.ref })
   }
@@ -180,7 +184,10 @@ export function HotspotPanel({
     if (!(await act.run('/investigate', { roundIndex, ...target }, stale))) return
     if (nav.current !== at) return
     if (p.kind === 'location') goTo(p.locId)
-    else setResultRef(p.ref)
+    else {
+      setReview(false)
+      setResultRef(p.ref)
+    }
   }
 
   const picked = detail?.objects.find((o) => o.ref === resultRef) ?? null
@@ -338,6 +345,7 @@ export function HotspotPanel({
       <Sheet open={resultObj !== null} onClose={closeResult} title={resultObj ? `조사 결과: ${resultObj.label}` : '조사 결과'}>
         {resultObj?.result && (
           <HotspotResult
+            review={review}
             object={resultObj}
             token={token}
             cards={[...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])]}
@@ -375,6 +383,7 @@ export function HotspotPanel({
 }
 
 function HotspotResult({
+  review,
   object,
   token,
   cards,
@@ -384,6 +393,7 @@ function HotspotResult({
   error,
   onOpenBoard,
 }: {
+  review: boolean
   object: HotspotObjectDTO
   token: string
   cards: EvidenceCardDTO[]
@@ -397,6 +407,11 @@ function HotspotResult({
   const empty = !note && !zoomImage && evidenceRefs.length === 0
   return (
     <div className="hs-result">
+      {review ? <Badge>다시 보기 · 추가 차감 없음</Badge> : (
+        <p className="hs-receipt" role="status">
+          <Icon name="check" /> {cards.some(card => evidenceRefs.includes(card.ref)) ? '조사 완료 · 증거함에서 확인 가능' : '조사 완료'}
+        </p>
+      )}
       <SecondsGroup source={[note, cards.filter((c) => evidenceRefs.includes(c.ref)).map((c) => c.content)]}>
       {empty && <p>특별한 단서를 찾지 못했습니다.</p>}
       {note && <p className="hs-note"><Tm text={note} /></p>}

@@ -18,5 +18,6 @@
 !frontend/src/**/*.tsx
 !frontend/src/**/*.css
 !frontend/src/**/*.woff2
+!frontend/src/brand/case-desk.webp
 !frontend/public/favicon.svg
 !frontend/public/licenses/*-OFL.txt

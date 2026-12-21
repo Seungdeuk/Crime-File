@@ -63,6 +63,16 @@ describe('Home', () => {
       localStorage.removeItem(key)
     }
   })
+  it('공개 표지 실패 시 제목을 유지하고 게임 방법을 화면 이동 없이 확인한다', async () => {
+    stubFetch(base)
+    render(<Home />)
+    const logo = screen.getByRole('img', { name: 'CRIME FILE' })
+    fireEvent.error(logo)
+    expect(screen.getByRole('heading', { name: 'CRIME FILE' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '게임 방법' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('범인만 거짓말')
+  })
+
   it('shows offline error with retry', async () => {
     stubFetch(() => 'network')
     render(<Home />)

@@ -15,7 +15,8 @@ import { useKeepVisible } from './useKeepVisible.ts'
 import { useSavedToast } from './useSavedToast.ts'
 import { EvidenceDetail } from './EvidenceDetail.tsx'
 import { InvestigationLog } from './InvestigationLog.tsx'
-import { searchText } from './evidenceUtils.ts'
+import { EvidenceTimeline } from './EvidenceTimeline.tsx'
+import { evidenceTitle, mentionsPerson, searchText } from './evidenceUtils.ts'
 import { ShareSheet } from './ShareSheet.tsx'
 import { Tm } from '../ui/TimeText.tsx'
 import { NameText } from '../ui/NameHighlight.tsx'
@@ -33,10 +34,11 @@ export interface EvidenceBoardProps {
 
 const noop = () => {}
 
-type Filter = 'all' | 'starred' | 'shared'
+type Filter = 'mine' | 'all' | 'starred' | 'shared'
 
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'all', label: '전체' },
+  { id: 'mine', label: '개인' },
   { id: 'starred', label: '중요(별표)' },
   { id: 'shared', label: '공개' },
 ]
@@ -90,6 +92,7 @@ function EvidenceItem({
     toggleRef.current?.focus({ preventScroll: true })
     toggleRef.current?.scrollIntoView?.({ block: 'center' })
   }
+  const title = evidenceTitle(card)
   const body = open && (
     <>
       <EvidenceDetail card={card} token={token} />
@@ -109,7 +112,7 @@ function EvidenceItem({
         <button ref={toggleRef} type="button" className="eb-item-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
           <Marker>{index + 1}</Marker>
           <span className="eb-item-text">
-            <span className="eb-item-title"><Tm text={card.title} /></span>
+            <span className="eb-item-title"><Tm text={title} /></span>
             <span className="eb-item-meta">
               발견 장소 <NameText text={card.locationName} /> · 획득 라운드 {card.acquiredRound}
             </span>
@@ -126,7 +129,7 @@ function EvidenceItem({
           type="button"
           className="eb-star"
           aria-pressed={starred}
-          aria-label={starred ? `${card.title} 내 별표 해제` : `${card.title} 내 별표 표시`}
+          aria-label={starred ? `${title} 내 별표 해제` : `${title} 내 별표 표시`}
           onClick={onStar}
           disabled={!canStar}
         >
@@ -137,11 +140,11 @@ function EvidenceItem({
       <div id={panelId} hidden={!open || phone} className="eb-detail">
         {!phone && body}
         {!phone && open && (
-          <Button small block tone="ghost" onClick={fold} aria-label={`${card.title} 접기`}>접기</Button>
+          <Button small block tone="ghost" onClick={fold} aria-label={`${title} 접기`}>접기</Button>
         )}
       </div>
       {phone && (
-        <Sheet open={open} onClose={close} title={card.title}>
+        <Sheet open={open} onClose={close} title={title}>
           {body}
         </Sheet>
       )}
@@ -163,9 +166,12 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
   const [query, setQuery] = useState('')
   const [place, setPlace] = useState('')
   const [round, setRound] = useState('')
+  const [person, setPerson] = useState('')
+  const [order, setOrder] = useState('acquired')
+  const [timeline, setTimeline] = useState(false)
   const [shareError, setShareError] = useState<string | null>(null)
   const [sharingRef, setSharingRef] = useState<string | null>(null)
-  const [shareTarget, setShareTarget] = useState<EvidenceCardDTO | null>(null)
+  const [shareTarget, setShareTarget] = useState<string | null>(null)
   const [justShared, setJustShared] = useState<ReadonlySet<string>>(new Set())
   const noteRef = useRef<HTMLTextAreaElement>(null)
   const keep = useKeepVisible(noteRef)
@@ -179,18 +185,36 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
   const mineList = useMemo(() => (mine ?? []).map((c) => (justShared.has(c.ref) ? { ...c, shared: true } : c)), [mine, justShared])
   const sharedList = shared ?? []
 
-  // 서버가 준 순서 그대로 걸러내기만 한다(정렬하지 않는다).
-  const pass = (c: EvidenceCardDTO) =>
-    (filter !== 'starred' || board.starred.has(c.ref)) &&
-    (!place || c.locationName === place) &&
-    (!round || c.acquiredRound === round) &&
-    (!q || searchText(c).includes(q) || board.memos.textOf(c.ref).toLowerCase().includes(q))
-  const all = [...mineList, ...sharedList]
-  const places = [...new Set(all.map((c) => c.locationName))]
-  const rounds = [...new Set(all.map((c) => c.acquiredRound))]
+  // 개인함은 획득 순서, 공용함은 공개 순서다. 양쪽에 있는 같은 단서는 전체·중요 보기에서 한 번만 센다.
+  const visible = useMemo(() =>
+    [...new Map([...(mine ?? []), ...(shared ?? [])].map(c => [c.ref, c])).values()], [mine, shared])
+  const texts = useMemo(() => new Map(visible.map(c => [c.ref, searchText(c)])), [visible])
+  const people = useMemo(() => {
+    const names = [...state.players.map(p => p.publicName), state.victim?.name]
+    return [...new Set(names.filter((name): name is string =>
+      !!name && visible.some(c => mentionsPerson(texts.get(c.ref) ?? '', name))))]
+  }, [state.players, state.victim?.name, visible, texts])
+  const places = [...new Set(visible.map(c => c.locationName))]
+  const roundOrder = new Map(state.caseFile?.rounds.map(r => [r.title, r.roundIndex]))
+  const byRound = (a: string, b: string) =>
+    (roundOrder.get(a) ?? Infinity) - (roundOrder.get(b) ?? Infinity) ||
+    a.localeCompare(b, 'ko', { numeric: true })
+  const rounds = [...new Set(visible.map(c => c.acquiredRound))].sort(byRound)
+  const selectCards = (cards: EvidenceCardDTO[]) => {
+    const filtered = cards.filter(c =>
+      (filter !== 'starred' || board.starred.has(c.ref)) &&
+      (!place || c.locationName === place) &&
+      (!round || c.acquiredRound === round) &&
+      (!person || mentionsPerson(texts.get(c.ref) ?? '', person)) &&
+      (!q || texts.get(c.ref)?.includes(q) || evidenceTitle(c).toLowerCase().includes(q) || board.memos.textOf(c.ref).toLowerCase().includes(q)))
+    if (order === 'recent') return filtered.reverse()
+    if (order === 'round') return filtered.sort((a, b) => byRound(a.acquiredRound, b.acquiredRound))
+    return filtered
+  }
   const memoProps = { memos: board.memos, memoReadOnly: !canWrite, memoDisabled: !board.loaded }
-  const mineShown = filter === 'shared' ? [] : mineList.filter(pass)
-  const sharedShown = sharedList.filter(pass)
+  const mineShown = filter === 'shared' ? [] : selectCards(mineList)
+  const ownRefs = new Set(mineList.map(c => c.ref))
+  const sharedShown = filter === 'mine' ? [] : selectCards(sharedList.filter(c => filter === 'shared' || !ownRefs.has(c.ref)))
 
   const others = state.players.filter((p) => p.playerId !== state.you.playerId && p.characterId)
   const sharedCanWrite = status === 'RUNNING' && !(state.phase?.paused ?? false)
@@ -207,6 +231,8 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
     setQuery('')
     setPlace('')
     setRound('')
+    setPerson('')
+    setTimeline(false)
     window.setTimeout(() => mineRef.current?.scrollIntoView?.({ block: 'start' }), 0)
   }
   const doShare = async (card: EvidenceCardDTO) => {
@@ -234,7 +260,12 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
   return (
     <section className="eb" aria-label="증거 보드">
       <header className="eb-header">
-        <h2>수사 기록</h2>
+        <div className="eb-heading">
+          <h2>수사 기록</h2>
+          <Button small aria-pressed={timeline} onClick={() => setTimeline(v => !v)}>
+            {timeline ? '단서 목록 보기' : '타임라인 보기'}
+          </Button>
+        </div>
         <p className="eb-note-hint">별표·메모·임시 지목은 나만 보는 내 표시입니다.</p>
       </header>
 
@@ -251,6 +282,10 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         maxLength={100}
       />
       <div className="eb-selects">
+        <select value={person} onChange={e => setPerson(e.target.value)} aria-label="관련 인물별 보기">
+          <option value="">모든 인물</option>
+          {people.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
         <select value={place} onChange={(e) => setPlace(e.target.value)} aria-label="장소별 보기">
           <option value="">모든 장소</option>
           {places.map((p) => (
@@ -263,7 +298,22 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
             <option key={r} value={r}>{r}</option>
           ))}
         </select>
+        {!timeline && (
+          <select value={order} onChange={e => setOrder(e.target.value)} aria-label="단서 정렬">
+            <option value="acquired">획득·공개순</option>
+            <option value="recent">최신순</option>
+            <option value="round">조사 라운드순</option>
+          </select>
+        )}
       </div>
+      {(person || place || round || query) && (
+        <Button small tone="ghost" onClick={() => {
+          setPerson('')
+          setPlace('')
+          setRound('')
+          setQuery('')
+        }}>검색과 필터 초기화</Button>
+      )}
       {board.starError && <Banner tone="error">{board.starError}</Banner>}
       {shareError && <Banner tone="error">{shareError}</Banner>}
       {board.loadError && (
@@ -273,7 +323,9 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         </Banner>
       )}
 
-      {filter !== 'shared' && (
+      {timeline && <EvidenceTimeline cards={[...mineShown, ...sharedShown]} person={person} token={token} />}
+
+      {!timeline && filter !== 'shared' && (
         <Card className="eb-zone">
           <h3 ref={mineRef} className="eb-zone-title">
             내 증거함 <span className="eb-count">{mineShown.length}개</span>
@@ -294,7 +346,7 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
                   canShare={sharedCanWrite}
                   sharing={sharingRef === c.ref}
                   onStar={() => board.toggleStar(c.ref)}
-                  onAskShare={() => setShareTarget(c)}
+                  onAskShare={() => setShareTarget(c.ref)}
                   {...memoProps}
                 />
               ))}
@@ -303,38 +355,40 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         </Card>
       )}
 
-      <Card className="eb-zone">
-        <h3 className="eb-zone-title">
-          공용 증거함 <span className="eb-count">{sharedShown.length}개</span>
-        </h3>
-        {sharedShown.length === 0 ? (
-          <p className="eb-empty">{sharedList.length === 0 ? '공개된 증거가 아직 없습니다.' : '조건에 맞는 증거가 없습니다.'}</p>
-        ) : (
-          <ul className="eb-list">
-            {sharedShown.map((c, i) => (
-              <EvidenceItem
-                key={c.ref}
-                card={c}
-                index={i}
-                token={token}
-                starred={board.starred.has(c.ref)}
-                canStar={canWrite}
-                isNew={false}
-                canShare={false}
-                sharing={false}
-                onStar={() => board.toggleStar(c.ref)}
-                onAskShare={() => {}}
-                {...memoProps}
-              />
-            ))}
-          </ul>
-        )}
-      </Card>
+      {!timeline && filter !== 'mine' && (filter === 'shared' || sharedShown.length > 0 || sharedList.length === 0) && (
+        <Card className="eb-zone">
+          <h3 className="eb-zone-title">
+            공용 증거함 <span className="eb-count">{sharedShown.length}개</span>
+          </h3>
+          {sharedShown.length === 0 ? (
+            <p className="eb-empty">{sharedList.length === 0 ? '공개된 증거가 아직 없습니다.' : '조건에 맞는 증거가 없습니다.'}</p>
+          ) : (
+            <ul className="eb-list">
+              {sharedShown.map((c, i) => (
+                <EvidenceItem
+                  key={c.ref}
+                  card={c}
+                  index={i}
+                  token={token}
+                  starred={board.starred.has(c.ref)}
+                  canStar={canWrite}
+                  isNew={false}
+                  canShare={false}
+                  sharing={false}
+                  onStar={() => board.toggleStar(c.ref)}
+                  onAskShare={() => {}}
+                  {...memoProps}
+                />
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       <InvestigationLog log={state.investigationLog} />
 
       <Card className="eb-zone">
-        <h3 className="eb-zone-title">전체 메모</h3>
+        <h3 id="personal-note-heading" className="eb-zone-title">전체 메모</h3>
         <textarea
           ref={noteRef}
           className="eb-textarea"
@@ -413,7 +467,11 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         {board.suspectError && <Banner tone="error">{board.suspectError}</Banner>}
       </Card>
 
-      <ShareSheet card={shareTarget} onClose={closeShare} onConfirm={(c) => void doShare(c)} />
+      <ShareSheet
+        card={sharedCanWrite ? mineList.find(c => c.ref === shareTarget && !c.shared) ?? null : null}
+        onClose={closeShare}
+        onConfirm={(c) => void doShare(c)}
+      />
 
       <PuzzleSheet
         code={code}
