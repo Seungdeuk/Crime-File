@@ -6,31 +6,32 @@
 
 [서비스 열기](https://crime-file-1023211384634.asia-northeast3.run.app/) · [로컬 실행](#로컬에서-시작하기) · [검증 기록](docs/RELEASE_CHECKS.md) · [운영 매뉴얼](docs/V1_OPERATIONS.md)
 
-> 링크는 실제 v1.0 운영 서비스입니다. 이 브랜치는 [v1.1 플레이 개선 후보](docs/V11_PLAYTEST.md)이며 운영 반영 전입니다. 개발·자동화 테스트에는 저장소의 합성 자료를 사용하세요.
+> 운영 중인 서비스는 v1.1입니다. 이 브랜치의 [v1.2 화면과 검증 범위](docs/V12_UX.md)는 로컬 배포 후보입니다. 연습과 테스트에는 합성 자료를 사용하세요.
 
 ## 플레이 경험
 
 <p align="center">
-  <img src="docs/showcase/home.png" width="30%" alt="모바일 사건 목록과 참가 화면">
-  <img src="docs/showcase/episode.png" width="30%" alt="연습용 사건 소개">
-  <img src="docs/showcase/create.png" width="30%" alt="인원 선택과 방 만들기">
+  <img src="docs/showcase/v12-catalog.png" width="30%" alt="사건 선택과 코드 참가">
+  <img src="docs/showcase/v12-intro.png" width="30%" alt="사건 소개와 방 만들기">
+  <img src="docs/showcase/v12-places.png" width="30%" alt="두 열로 배치된 여섯 장소">
 </p>
 
-세 화면은 합성 소개 자료로 실행한 Chrome 390px 화면입니다. [모바일 홍보 이미지](docs/showcase/vertical.webp)와 [이미지 설계 기준](docs/VISUAL_ASSETS.md)도 볼 수 있습니다.
+같은 방에 접속해도 각자 볼 수 있는 단서가 다릅니다. FastAPI가 현재 단계와 참가자 권한을 확인해 화면에 필요한 정보만 반환합니다. 포스터는 공개 경로에서, 조사 이미지는 참가자 인증을 거쳐 불러옵니다.
 
 1. **방과 역할** — QR 또는 링크로 참가합니다. 각자 자기 역할과 비밀만 읽습니다. 방장도 다른 사람의 역할을 열람할 수 없습니다.
 2. **조사와 토론** — 이미지 카드를 눌러 장소를 선택하고 그림이나 목록으로 사물을 조사합니다. 제한된 기회 안에서 퍼즐을 풉니다. 공개할 증거를 골라 공유합니다. 개인 메모는 다른 참가자와 분리됩니다.
 3. **진술과 투표** — 범인만 거짓말할 수 있습니다. 다른 참가자는 먼저 밝히지 않은 비밀도 직접 질문을 받으면 사실대로 답합니다. 최종 투표를 마치면 서버가 정한 순서에 따라 결과가 공개됩니다.
 
-### v1.1 모바일 화면
+### 단서에서 투표까지
 
-<p>
-  <img src="docs/showcase/v11-places.png" width="30%" alt="두 열로 배치된 조사 장소 여섯 곳">
-  <img src="docs/showcase/v11-inside.png" width="30%" alt="그림과 목록으로 조사하는 장소 내부">
-  <img src="docs/showcase/v11-discussion.png" width="30%" alt="하단에 고정된 회의 완료 버튼과 동의 인원">
+<p align="center">
+  <img src="docs/showcase/v12-board.png" width="30%" alt="개인·공유·중요 표시와 단서 필터">
+  <img src="docs/showcase/v12-timeline.png" width="30%" alt="단서의 시각과 원문 연결">
+  <img src="docs/showcase/v12-vote.png" width="30%" alt="후보 카드와 하단 투표 영역">
 </p>
 
-합성 4인 방의 Chrome 화면입니다. 390×844에서 여섯 장소를 나열한 페이지가 4,414px에서 1,814px로 짧아졌습니다. [카드 이동, 익명 숙지와 전후 화면](docs/V11_PLAYTEST.md)에서 측정 조건과 이미지 로딩 비용을 확인할 수 있습니다.
+공개 홍보용 포스터와 합성 자료를 사용한 Chrome 390×844 화면입니다. 투표 예시는 사진이 없는 인물의 대체 표시도 보여 줍니다. 공개된 이름이 자료에 직접 언급된 경우만 인물 카드와 연결합니다. 인물별 기록은 [기존 개인 메모](docs/V12_MEMOS.md)에 저장합니다. 중요도는 플레이어가 직접 표시합니다.
+
 
 ## 시스템 구조
 
@@ -130,7 +131,7 @@ docker compose ps
 
 ## 테스트
 
-v1.1 기준판은 Linux와 Windows 보완 검사를 합쳐 백엔드 1,634개 항목을 확인했습니다. 마지막 UI 변경 후에는 Windows에서 프런트엔드 437건과 동시 진행·조사 한도 등 백엔드 8건을 확인했습니다. [환경별 결과와 한계](docs/V11_PLAYTEST.md)를 참고하세요.
+v1.2의 Windows 프런트엔드 검사는 40개 파일 455건을 통과했습니다. 변경과 관련된 백엔드 검사는 316건이 통과했고, PostgreSQL이 없어 보류한 1건은 격리된 PostgreSQL에서 동시성 검사 3건과 함께 통과했습니다. [실행 환경과 검증 범위](docs/V12_UX.md) 및 [v1.1 기록](docs/V11_PLAYTEST.md)을 구분해 보세요.
 
 루트에서 아래 명령을 실행한다. PostgreSQL 도구는 매번 별도 Docker 인스턴스를 만들고 종료한다. 운영 DB 주소는 테스트에 쓰지 않는다.
 
