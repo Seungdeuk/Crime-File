@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useState } from 'react'
 import type { FormEvent, MouseEvent } from 'react'
 import { isTransient } from '../api/client.ts'
-import { difficultyText, fetchConfig, fetchScenarios, isComingSoon, minutesText } from '../api/scenarios.ts'
+import { fetchConfig, fetchScenarios, isComingSoon } from '../api/scenarios.ts'
 import { recentRoomCode } from '../api/session.ts'
 import type { ScenarioSummaryDTO } from '../api/types.ts'
 import { CopyButton } from '../components/CopyButton.tsx'
+import { CatalogInfo } from '../components/CatalogInfo.tsx'
 import { EpisodePoster } from '../components/EpisodePoster.tsx'
 import { QrCode } from '../components/QrCode.tsx'
 import { useAutoRetry } from '../hooks/useAutoRetry.ts'
@@ -14,7 +15,6 @@ import { InlineError } from './ErrorScreen.tsx'
 import desk from '../brand/case-desk.webp'
 import './screens.css'
 
-/** 목록 카드: 포스터·번호·제목·인원·시간·난이도만. 소개와 방 만들기는 고른 뒤의 화면에 있다. */
 function CaseCard({ scenario: s }: { scenario: ScenarioSummaryDTO }) {
   const id = useId()
   const soon = isComingSoon(s)
@@ -29,15 +29,7 @@ function CaseCard({ scenario: s }: { scenario: ScenarioSummaryDTO }) {
           </span>
         )}
       </span>
-      <span className="cf-case__copy">
-        <span className="cf-case__ep" id={`${id}-ep`}>EP.{String(s.episode).padStart(2, '0')}</span>
-        <span className="cf-case__title" id={`${id}-t`}>{s.title}</span>
-        <span className="cf-case__meta" id={`${id}-m`}>
-          <span>{s.supportedPlayers.length ? `${s.supportedPlayers.join('/')}인` : '인원 미정'}</span>
-          <span>{minutesText(s.estimatedMinutes) || '시간 미정'}</span>
-          <span>난이도 {difficultyText(s.difficulty)}</span>
-        </span>
-      </span>
+      <CatalogInfo scenario={s} labelId={id} />
     </>
   )
   if (soon) {
@@ -55,7 +47,7 @@ function CaseCard({ scenario: s }: { scenario: ScenarioSummaryDTO }) {
     openEpisode(s.id)
   }
   return (
-    <a className="cf-case" href={episodePath(s.id)} onClick={open} aria-labelledby={`${id}-ep ${id}-t`} aria-describedby={`${id}-m`}>
+    <a className="cf-case" href={episodePath(s.id)} onClick={open} aria-labelledby={id} aria-describedby={id + '-info'}>
       {body}
     </a>
   )
@@ -178,7 +170,7 @@ export function Home() {
             ))}
           </div>
         )}
-        {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 에피소드가 없습니다.</p>}
+        {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 사건가 없습니다.</p>}
         {scenarios && scenarios.length > 0 && (
           <ul className="cf-grid" aria-label="사건 기록 목록">
             {scenarios.map((s) => (

@@ -43,11 +43,13 @@ describe('사건 기록 목록', () => {
     get.mockImplementation(async (path: string) => (path === '/config' ? { publicBaseUrl: '' } : LIST))
   })
 
-  it('카드에는 번호·제목·인원·시간·난이도만 있고, 카드 하나가 링크 하나다', async () => {
+  it('카드에는 번호 없이 제목·인원·시간·난이도가 있고, 카드 하나가 링크 하나다', async () => {
     render(<App />)
-    const link = await screen.findByRole('link', { name: 'EP.01 합성 사건 가' })
+    const link = await screen.findByRole('link', { name: '합성 사건 가' })
     expect(link).toHaveAttribute('href', '/episodes/syn-a')
-    expect(link).toHaveTextContent('4/5인60분난이도 초급')
+    expect(link).not.toHaveTextContent(/EP\.\s*\d/i)
+    expect(link).toHaveTextContent('4/5인 · 60분★★☆☆☆초급')
+    expect(within(link).getByRole('img', { name: '난이도 초급' })).toBeInTheDocument()
     expect(document.body.textContent).not.toContain('합성 소개 글')
     expect(screen.queryByLabelText('내 닉네임')).toBeNull()
     expect(screen.getByRole('heading', { name: '코드로 참가' })).toBeInTheDocument()

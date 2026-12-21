@@ -18,8 +18,7 @@
 .cf-poster--card { width: 100%; }
 .cf-poster--card .cf-poster__type { padding: var(--cf-s3); }
 .cf-poster__type { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; gap: var(--cf-s1); padding: var(--cf-s2); color: var(--cf-ink); background: var(--cf-paper-tex), var(--cf-paper); font-family: var(--cf-font-doc); overflow: hidden; }
-.cf-poster__ep { font: 700 var(--cf-fs-xs)/1 var(--cf-font-mono); color: var(--cf-case); }
 .cf-poster__title { font-weight: 700; font-size: var(--cf-fs-sm); line-height: var(--cf-lh-tight); word-break: keep-all; overflow-wrap: anywhere; }
 .cf-poster--lg .cf-poster__title { font-size: var(--cf-fs-xl); }
 .cf-poster--lg .cf-poster__type { padding: var(--cf-s4); }
-.cf-poster__stamp { align-self: flex-end; border: var(--cf-bw-md) solid var(--cf-case); color: var(--cf-case); padding: 0 var(--cf-s1); font: 400 var(--cf-fs-xs)/1.4 var(--cf-font-impact); letter-spacing: .1em; transform: rotate(-6deg); }
+.cf-poster__stamp { margin: auto; border: var(--cf-bw-md) solid var(--cf-case); color: var(--cf-case); padding: 0 var(--cf-s1); font: 400 var(--cf-fs-xs)/1.4 var(--cf-font-impact); letter-spacing: .1em; transform: rotate(-6deg); }

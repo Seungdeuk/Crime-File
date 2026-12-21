@@ -60,7 +60,13 @@ describe('프런트 소스 정적 검사', () => {
       expect(tags[0]).toContain('src={' + value + '}')
       expect(tags[0]).not.toMatch(/srcset|\.\.\./i)
     }
-    // 포스터는 공개 라우트 /api/scenarios/{id}/poster 만 가리킨다
+    // 포스터는 고정된 공개 자산 또는 공개 라우트에서만 표시한다.
+    const cover = sources.find(([p]) => p === '/src/components/EpisodePoster.tsx')?.[1] ?? ''
+    expect(cover).toContain('scenario.hasPoster ? catalogFeature(scenario)?.poster ?? posterUrl(scenario.id) : null')
+    const catalog = sources.find(([p]) => p === '/src/api/catalog.ts')?.[1] ?? ''
+    expect(catalog).toContain("import clinicDoor from '../brand/clinic-door.webp'")
+    expect(catalog.match(/poster: [^,]+/g)).toEqual(['poster: clinicDoor'])
+
     const poster = sources.find(([p]) => p === '/src/api/scenarios.ts')?.[1] ?? ''
     expect(poster).toMatch(/scenarios\/\$\{encodeURIComponent\(id\)\}\/poster|\/poster/)
     expect(poster).not.toMatch(/assets\//)

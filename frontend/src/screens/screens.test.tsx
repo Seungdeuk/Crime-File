@@ -115,7 +115,9 @@ describe('EpisodeDetail', () => {
     stubFetch(() => ({ body: SCENARIOS }))
     const { unmount } = render(<EpisodeDetail id="syn-location" />)
     expect(await screen.findByText('공개 시놉시스')).toBeInTheDocument()
-    expect(screen.getByText(/인원 4\/5\/6명/)).toBeInTheDocument()
+    expect(screen.getByText('4/5/6인 · 60분')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '난이도 중급' })).toHaveTextContent('★★★☆☆중급')
+    expect(document.body).not.toHaveTextContent(/EP\.\s*\d/i)
     unmount()
     render(<EpisodeDetail id="secret-xyz" />)
     expect(await screen.findByText('에피소드를 찾을 수 없습니다')).toBeInTheDocument()
@@ -129,9 +131,9 @@ describe('난이도 한글 표기와 준비물·규칙 (D-10)', () => {
     stubFetch((u) => (u === '/api/config' ? { body: { publicBaseUrl: '' } } : { body: [rich[0], { ...rich[0], id: 'b', title: '둘째', difficulty: 'intermediate' }, { ...rich[0], id: 'c', title: '셋째', difficulty: 'weird-x' }] }))
     const { container, unmount } = render(<Home />)
     await screen.findByText('합성 사건')
-    expect(container.textContent).toContain('난이도 초급')
-    expect(container.textContent).toContain('난이도 중급')
-    expect(container.textContent).toContain('난이도 미정')
+    expect(screen.getByRole('img', { name: '난이도 초급' })).toHaveTextContent('★★☆☆☆초급')
+    expect(screen.getByRole('img', { name: '난이도 중급' })).toHaveTextContent('★★★☆☆중급')
+    expect(screen.getByRole('img', { name: '난이도 미정' })).toHaveTextContent('미정')
     expect(container.textContent).not.toMatch(/beginner|intermediate|weird-x/)
     unmount()
   })
@@ -142,7 +144,7 @@ describe('난이도 한글 표기와 준비물·규칙 (D-10)', () => {
     expect(screen.getByRole('heading', { name: '준비물' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '진행 규칙' })).toBeInTheDocument()
     expect(screen.getByText('서로의 화면을 보지 않습니다')).toBeInTheDocument()
-    expect(screen.getByText(/난이도 초급/)).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '난이도 초급' })).toHaveTextContent('★★☆☆☆초급')
     expect(document.body.textContent).not.toContain('42')
   })
   it('준비물·규칙이 없으면 해당 카드를 만들지 않는다', async () => {
@@ -237,5 +239,46 @@ describe('ErrorScreen copy', () => {
     const text = document.body.textContent ?? ''
     expect(screen.getByRole('heading').textContent!.length).toBeGreaterThan(3)
     expect(text).not.toMatch(/[a-z0-9]+-[a-z0-9-]+|\/api|ep0|scenario_|_id|undefined/i)
+  })
+})
+
+describe('공개 사건 목록과 상세 소개', () => {
+  const item = { ...SCENARIOS[0], id: 'syn-catalog', title: '완벽한 얼굴', episode: 2,
+    supportedPlayers: [4], genres: ['범죄 추리', '심리 미스터리'], difficulty: 'advanced',
+    estimatedMinutes: { min: 60, max: 90 } }
+
+  it('같은 표지와 등급을 쓰고 목록·소개·오류 대체 화면에서 번호를 숨긴다', async () => {
+    stubFetch((url) => ({ body: url === '/api/config' ? { publicBaseUrl: '' } : [item] }))
+    const home = render(<Home />)
+    const card = await screen.findByRole('link', { name: item.title })
+    expect(card).toHaveAttribute('href', '/episodes/syn-catalog')
+    expect(card).toHaveTextContent('병원 · 심리 미스터리')
+    expect(card).toHaveTextContent('네 사람은 왜 모였을까?')
+    expect(card).toHaveTextContent('4인 · 60~90분★★★★☆고급')
+    expect(card).not.toHaveTextContent(/EP\.\s*\d|공개 시놉시스/i)
+    const poster = card.querySelector('img')!.getAttribute('src')
+    expect(poster).toMatch(/clinic-door.*\.webp/)
+    home.unmount()
+    render(<EpisodeDetail id={item.id} />)
+    expect(await screen.findByRole('heading', { name: item.title })).toBeInTheDocument()
+    expect(screen.getByText('공개 시놉시스')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '난이도 고급' })).toHaveTextContent('★★★★☆고급')
+    const img = screen.getByRole('img', { name: item.title + ' 포스터' })
+    expect(img).toHaveAttribute('src', poster)
+    fireEvent.error(img)
+    expect(screen.getByRole('img', { name: item.title + ' 표지' })).toBeInTheDocument()
+    expect(screen.getAllByText(item.title)).toHaveLength(1)
+    expect(document.body).not.toHaveTextContent(/EP\.\s*\d/i)
+    expect(calls.every(c => c.url === '/api/scenarios' || c.url === '/api/config')).toBe(true)
+  })
+
+  it('없는 선택 정보와 비공개 포스터는 표시하지 않는다', async () => {
+    const sparse = { ...SCENARIOS[0], genres: [], difficulty: null, estimatedMinutes: null, hasPoster: false }
+    stubFetch(() => ({ body: [sparse] }))
+    render(<EpisodeDetail id={sparse.id} />)
+    await screen.findByRole('heading', { name: sparse.title })
+    expect(document.querySelector('.cf-case__tags, .cf-grade, .cf-poster img')).toBeNull()
+    expect(screen.getByText('4/5/6인')).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/undefined|null|미정|EP\.\s*\d/i)
   })
 })
