@@ -1,3 +1,4 @@
+import { playerLabel } from '../game/names.ts'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { EvidenceCardDTO, StateDTO } from '../api/types.ts'
 import { shareEvidence } from '../api/board.ts'
@@ -17,6 +18,7 @@ import { InvestigationLog } from './InvestigationLog.tsx'
 import { searchText } from './evidenceUtils.ts'
 import { ShareSheet } from './ShareSheet.tsx'
 import { Tm } from '../ui/TimeText.tsx'
+import { NameText } from '../ui/NameHighlight.tsx'
 import './board.css'
 
 export interface EvidenceBoardProps {
@@ -109,7 +111,7 @@ function EvidenceItem({
           <span className="eb-item-text">
             <span className="eb-item-title"><Tm text={card.title} /></span>
             <span className="eb-item-meta">
-              발견 장소 {card.locationName} · 획득 라운드 {card.acquiredRound}
+              발견 장소 <NameText text={card.locationName} /> · 획득 라운드 {card.acquiredRound}
             </span>
             {(isNew || card.shared || memos.textOf(card.ref)) && (
               <span className="eb-item-badges">
@@ -404,7 +406,7 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
               disabled={!canWrite || !board.loaded}
               onClick={() => board.pickSuspect(p.characterId ?? null)}
             >
-              {board.suspectId === p.characterId && <Icon name="check" size={16} />} {p.publicName ?? p.nickname}
+              {board.suspectId === p.characterId && <Icon name="check" size={16} />} {playerLabel(p)}
             </button>
           ))}
         </div>

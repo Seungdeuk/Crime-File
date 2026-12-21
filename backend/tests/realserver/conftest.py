@@ -17,6 +17,7 @@ import sys
 import threading
 import time
 import uuid
+from contextlib import ExitStack
 from pathlib import Path
 
 import httpx
@@ -99,7 +100,10 @@ class Server:
 
     def start(self) -> "Server":
         self.port = free_port()
-        env = {**os.environ, "CRIMEFILE_DEV": "1", "SERVER_SECRET": SECRET, "DB_PATH": str(self.db),
+        # 모듈 범위 서버는 함수별 환경 격리보다 먼저 실행될 수 있다.
+        local = {k: v for k, v in os.environ.items()
+                 if not k.upper().startswith("PG") and k.upper() not in {"DATABASE_URL", "DIRECT_DATABASE_URL"}}
+        env = {**local, "CRIMEFILE_DEV": "1", "SERVER_SECRET": SECRET, "DB_PATH": str(self.db),
                "SCENARIO_DIR": str(self.scen_root), "PUBLIC_BASE_URL": f"http://127.0.0.1:{self.port}",
                "TICKER_INTERVAL_MS": "200", "RESTART_GRACE_SEC": "2", "PYTHONUNBUFFERED": "1", **self.env_extra}
         cmd = [sys.executable, "-m", "uvicorn", "app.main:create_app", "--factory", "--host", "127.0.0.1", "--port",
@@ -110,7 +114,11 @@ class Server:
         def up():
             assert self.proc.poll() is None, f"server exited: {self.log_path.read_text(errors='replace')[-800:]}"
             return httpx.get(self.base + "/api/health", timeout=1).status_code == 200
-        wait_until(up, timeout=30, interval=0.1, msg="server start")
+        try:
+            wait_until(up, timeout=30, interval=0.1, msg="server start")
+        except BaseException:
+            self.stop()
+            raise
         return self
 
     def kill(self) -> None:
@@ -173,8 +181,11 @@ class WsClient:
         self.closed: int | None = None
         self.pings = 0
         self._rec, self._cid = rec, cid_ref
-        self.ws = ws_connect(f"ws://127.0.0.1:{server.port}/api/rooms/{code}/ws", open_timeout=10, max_size=2 ** 20)
-        self.ws.send(json.dumps({"type": "auth", "token": token}))
+        with ExitStack() as stack:
+            self.ws = stack.enter_context(ws_connect(
+                f"ws://127.0.0.1:{server.port}/api/rooms/{code}/ws", open_timeout=10, max_size=2 ** 20))
+            self.ws.send(json.dumps({"type": "auth", "token": token}))
+            self._connection = stack.pop_all()  # 수신 루프가 끝나면 서버가 먼저 닫은 소켓도 정리한다.
         self.thread = threading.Thread(target=self._loop, daemon=True)
         self.thread.start()
 
@@ -189,9 +200,11 @@ class WsClient:
                     self.frames += 1
                 elif d.get("type") == "ping":
                     self.pings += 1
+                    self.ws.send('{"type":"pong"}')
         except Exception:  # noqa: BLE001
             pass
         finally:
+            self._connection.close()
             try:
                 r = self.ws.close_code
                 self.closed = r if r is not None else -1
@@ -210,7 +223,7 @@ class Player:
     def __init__(self, server: Server, rec: Recorder, nick: str) -> None:
         self.server, self.rec, self.nick = server, rec, nick
         # 5초 타이머 경계에서 서버가 닫는 유휴 소켓을 재사용하지 않는다. 요청 제한과 재시도는 그대로 둔다.
-        self.http = httpx.Client(base_url=server.base, timeout=15,
+        self.http = httpx.Client(base_url=server.base, timeout=15, trust_env=False,
                                  limits=httpx.Limits(keepalive_expiry=2.0))
         self.token = self.pid = self.code = ""
         self.seat = 0

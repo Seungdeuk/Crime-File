@@ -10,9 +10,9 @@ vi.mock('../../api/client.ts', async (orig) => ({ ...(await orig<typeof import('
 const members = (readyIds: string[]): RoundReadyDTO['members'] =>
   ['c1', 'c2', 'c3', 'c4'].map((id) => ({ characterId: id, ready: readyIds.includes(id), connected: id !== 'c4' }))
 
-function setup(opts: { you: boolean; ready: string[]; paused?: boolean; charges?: number }) {
+function setup(opts: { you: boolean; ready: string[]; paused?: boolean; charges?: number; type?: string }) {
   const state = makeState({
-    phase: makePhase({ roundIndex: 3, advanceMode: 'all_ready', paused: opts.paused ?? false }),
+    phase: makePhase({ type: opts.type ?? 'role_read', roundIndex: 3, advanceMode: 'all_ready', paused: opts.paused ?? false }),
     roundReady: { you: opts.you, count: opts.ready.length, total: 4, members: members(opts.ready) },
     investigation: opts.charges != null ? { mode: 'location', chargesTotal: 3, chargesLeft: opts.charges, locations: [] } : null,
   })
@@ -31,12 +31,19 @@ describe('ReadyPanel', () => {
   })
 
   it('shows count/total and per-member state with text', () => {
-    setup({ you: false, ready: ['c1'] })
+    setup({ you: false, ready: ['c1'], type: 'discussion' })
     expect(screen.getByText(/동의 1 \/ 4명/)).toBeInTheDocument()
     const list = screen.getByRole('list', { name: '참가자별 동의 상태' })
     expect(list.querySelectorAll('li')).toHaveLength(4)
     expect(screen.getByText('접속 끊김')).toBeInTheDocument()
     expect(screen.getAllByText('대기 중')).toHaveLength(3)
+  })
+
+  it('역할 숙지에서는 구버전 서버가 명단을 보내도 합계만 표시한다', () => {
+    setup({ you: false, ready: ['c1'] })
+    expect(screen.getByText('현재 1/4')).toBeInTheDocument()
+    expect(document.querySelector('.gm-ready-list')).toBeNull()
+    expect(screen.queryByText('접속 끊김')).toBeNull()
   })
 
   it('ready click posts roundIndex and applies the returned state', async () => {

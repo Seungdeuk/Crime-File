@@ -16,6 +16,24 @@ export const IMAGE_FAIL_TEXT = '이미지를 불러오지 못했습니다.'
 
 type Loaded = { key: string; objectUrl: string | null; failed: boolean; transient?: boolean }
 
+// 같은 개인 이미지의 동시 다운로드만 합친다. 해제와 재시도는 화면마다 독립적이다.
+const downloads = new Map<string, Promise<Blob>>()
+class PermanentImageError extends Error {}
+
+function download(key: string, url: string, token: string): Promise<Blob> {
+  const existing = downloads.get(key)
+  if (existing) return existing
+  const pending = fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
+    .then((res) => {
+      if (res.status >= 500) throw new Error('image')
+      if (!res.ok || !res.headers.get('Content-Type')?.startsWith('image/')) throw new PermanentImageError()
+      return res.blob()
+    })
+    .finally(() => downloads.delete(key))
+  downloads.set(key, pending)
+  return pending
+}
+
 /**
  * 요소가 화면에 보일 때 true 가 된다(한 번 true 가 되면 유지). IntersectionObserver 가 없는 환경에서는
  * 즉시 true. `eager` 이면 관찰 없이 true.
@@ -86,23 +104,15 @@ export function useAuthImage(url: string, token: string, enabled = true): AuthIm
       return release
     }
     // 네트워크 실패와 5xx(서버 재시작·프록시 오류)만 자동으로 다시 받는다. 실패는 캐시하지 않는다.
-    let transient = true
-    fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' })
-      .then(async (res) => {
-        transient = res.status >= 500
-        const type = res.headers.get('Content-Type') ?? ''
-        if (!res.ok || !type.startsWith('image/')) throw new Error('image')
-        transient = true // 여기부터의 실패는 본문을 받다가 끊긴 것
-        return res.blob()
-      })
+    download(`${generation}:${cacheKey}`, url, token)
       .then((blob) => {
         // 그 사이 캐시를 비웠으면(방을 떠남 등) 담지 않는다.
         if (cancelled || generation !== imageCacheGeneration()) return
         held = storeImage(cacheKey, blob)
         setLoaded({ key, objectUrl: held.objectUrl, failed: false })
       })
-      .catch(() => {
-        if (!cancelled) setLoaded({ key, objectUrl: null, failed: true, transient })
+      .catch((err: unknown) => {
+        if (!cancelled) setLoaded({ key, objectUrl: null, failed: true, transient: !(err instanceof PermanentImageError) })
       })
     return release
   }, [url, token, enabled, key, cacheKey, generation])

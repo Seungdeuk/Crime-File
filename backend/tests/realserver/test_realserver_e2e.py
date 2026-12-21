@@ -358,8 +358,7 @@ def test_server_kill_and_restart_recovers_game(tmp_path_factory, scen_root):
         s2 = Server(tmp, scen_root, db=s1.db).start()
         try:
             for p in room.players:  # 같은 토큰으로 새 서버(새 포트)에 계속 접속
-                p.http.close()
-                p.http = httpx.Client(base_url=s2.base, timeout=15)
+                p.http.base_url = s2.base
                 p.server = s2
             after = a.state()
             assert after["phase"]["roundId"] == "r-inv1" and after["room"]["status"] == "RUNNING"
@@ -382,24 +381,26 @@ def test_server_kill_and_restart_recovers_game(tmp_path_factory, scen_root):
 
 
 def test_restart_grace_extends_expired_timer(tmp_path_factory, scen_root):
-    """짧은 타이머 방이 서버 중단 중 만료돼도 재시작 직후 바로 넘어가지 않고 restart_grace_sec(2초)를 받는다."""
+    """서버 중단 중 만료된 라운드는 재시작 시 3초의 유예를 받고 그 뒤에 전환된다."""
     tmp = tmp_path_factory.mktemp("rs-grace")
     s1 = Server(tmp, scen_root, RESTART_GRACE_SEC="3").start()
     room = Room(s1, Recorder(), 4, "syn-location", ws=False)
     try:
         room.start()
         before = room.host.state()
+        assert before["phase"]["roundId"] == "r-read"
         s1.kill()
         time.sleep(6)  # 5초 타이머가 서버 없이 만료
         s2 = Server(tmp, scen_root, db=s1.db, RESTART_GRACE_SEC="3").start()
         try:
-            for p in room.players:
-                p.http = httpx.Client(base_url=s2.base, timeout=15)
+            # 새 HTTP 클라이언트 4개를 초기화하는 동안 유예가 끝날 수 있다.
+            # 실제 조회에 쓰는 기존 방장 클라이언트의 목적지만 바꾼다.
+            room.host.http.base_url = s2.base
             now = room.host.state()
             assert now["phase"]["roundId"] == "r-read"  # 아직 같은 라운드 (유예)
-            assert now["phase"]["endsAt"] > now["serverTime"]
-            room_after = room.host
-            wait_until(lambda: room_after.state()["phase"]["roundId"] == "r-brief", timeout=8, msg="advance after grace")
+            assert now["serverTime"] >= before["phase"]["endsAt"]
+            assert 0 < now["phase"]["endsAt"] - now["serverTime"] <= 3000
+            wait_until(lambda: room.host.state()["phase"]["roundId"] == "r-brief", timeout=8, msg="advance after grace")
         finally:
             s2.stop()
     finally:
@@ -424,8 +425,7 @@ def test_paused_room_survives_long_outage_and_resumes_by_new_cap(tmp_path_factor
         s2 = Server(tmp, scen_root, db=s1.db, **env).start()
         t_restart = time.monotonic()
         try:
-            for p in room.players:
-                p.http = httpx.Client(base_url=s2.base, timeout=15)
+            room.host.http.base_url = s2.base
             st = room.host.state()
             assert st["phase"]["paused"] is True and st["phase"]["pausedRemainingMs"] >= min(rem, 2000)
             time.sleep(1.5)  # 구 정책이었다면 첫 tick(0.2초)에 이미 자동 재개됐을 시간

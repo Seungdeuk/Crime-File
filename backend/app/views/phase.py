@@ -14,7 +14,7 @@ def _stage(room, rv: ResolvedVariant):
 
 
 def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_id: str, connected: set[str]) -> RoundReadyDTO | None:
-    """현재 단계의 advance.mode 가 all_ready 일 때만. 접속 중인 참가자 기준."""
+    """전원 동의는 착석자 기준. 역할 숙지 중에는 본인 상태와 합계만 보인다."""
     cur = _stage(room, rv)
     if cur is None:
         return None
@@ -24,7 +24,8 @@ def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_i
     rows = conn.execute("SELECT id, character_id, round_ready_index FROM players WHERE room_id = ? AND kicked = 0 "
                         "ORDER BY seat_no", (room["id"],)).fetchall()
     me = next((r for r in rows if r["id"] == player_id), None)
-    members = [ReadyMemberDTO(characterId=r["character_id"], ready=r["round_ready_index"] == s.round_index,
+    members = [] if st.kind == "role_read" else [
+        ReadyMemberDTO(characterId=r["character_id"], ready=r["round_ready_index"] == s.round_index,
                               connected=r["id"] in connected) for r in rows if r["character_id"]]
     return RoundReadyDTO(you=bool(me and me["round_ready_index"] == s.round_index), total=len(rows),
                          count=sum(1 for r in rows if r["round_ready_index"] == s.round_index), members=members)

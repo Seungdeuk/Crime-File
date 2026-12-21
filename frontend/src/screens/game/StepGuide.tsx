@@ -1,5 +1,6 @@
 import type { StateDTO } from '../../api/types.ts'
-import { screenKind } from '../../game/names.ts'
+import { nextStep, screenKind } from '../../game/names.ts'
+import { jumpToStep } from './jumpToStep.ts'
 import { Button, Card } from '../../ui/index.tsx'
 import { ReadyPanel } from './ReadyPanel.tsx'
 import { STUCK_QUESTIONS, stepGuide } from './stepGuides.ts'
@@ -27,45 +28,48 @@ export function StepGuide({
   const kind = screenKind(state)
   const consent = phase.advanceMode === 'all_ready' && phase.stage === 'main' && kind !== 'vote'
   const step = phase.roundCount ? `${phase.roundIndex + 1}/${phase.roundCount} 단계` : `${phase.roundIndex + 1}단계`
-  const jump = () => document.getElementById(STEP_BODY_ID)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  const next = nextStep(state)
+  const jump = () => jumpToStep(kind === 'scene' ? '.gm-panel [aria-label="사건 현장"]' : kind === 'briefing' ? '.gm-mc' : '#' + STEP_BODY_ID)
   return (
-    <Card className="gm-step" aria-label="지금 할 일">
-      <h2 className="gm-step__no">
-        {step} · {phase.title}
-      </h2>
+    <Card key={`${phase.roundIndex}:${phase.stage}`} className="gm-step" aria-label="지금 할 일">
+      <div className="gm-step__heading">
+        <h2>
+          <span className="sr-only">{step} · {phase.title}</span>
+          <strong aria-hidden="true">지금 할 일</strong>
+        </h2>
+        {next && <span>다음 · {next}</span>}
+      </div>
       <p className="gm-step__goal">{guide.purpose}</p>
-      <ol className="gm-step__list">
-        {guide.steps.map((s) => (
-          <li key={s}>{s}</li>
-        ))}
-      </ol>
-      {kind === 'discussion' && (
+      <div className="gm-step__links">
         <details className="gm-more">
-          <summary>질문이 막힐 때</summary>
-          <ul>
-            {STUCK_QUESTIONS.map((q) => (
-              <li key={q}>{q}</li>
+          <summary>진행 방법</summary>
+          <ol className="gm-step__list">
+            {guide.steps.map((s) => (
+              <li key={s}>{s}</li>
             ))}
-          </ul>
+          </ol>
         </details>
-      )}
-      {/* 할 일이 아래 본문에 있는 단계: 동의 버튼보다 먼저 본문으로 가는 길을 보여 준다. */}
-      {consent && (kind === 'role_read' || kind === 'investigation') && (
-        <Button block onClick={jump}>
-          {guide.jump} ↓
-        </Button>
-      )}
+        {kind === 'discussion' && (
+          <details className="gm-more">
+            <summary>질문이 막힐 때</summary>
+            <ul>
+              {STUCK_QUESTIONS.map((q) => (
+                <li key={q}>{q}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {/* 할 일이 아래 본문에 있는 단계에서는 동의 전에 본문으로 바로 갈 수 있다. */}
+        {(!consent || kind === 'role_read' || kind === 'investigation') && (
+          <Button small onClick={jump}>{guide.jump}</Button>
+        )}
+      </div>
       {consent ? (
         <ReadyPanel code={code} token={token} state={state} onState={onState} refresh={refresh} />
       ) : (
-        <>
-          <p className="gm-step__how">
-            {kind === 'vote' ? '모두 투표하거나 시간이 끝나면 자동으로 넘어갑니다.' : '시간이 끝나면 자동으로 넘어갑니다.'}
-          </p>
-          <Button tone="primary" block onClick={jump}>
-            {guide.jump}
-          </Button>
-        </>
+        <p className="gm-step__how">
+          {kind === 'vote' ? '모두 투표하거나 시간이 끝나면 자동으로 넘어갑니다.' : '시간이 끝나면 자동으로 넘어갑니다.'}
+        </p>
       )}
     </Card>
   )

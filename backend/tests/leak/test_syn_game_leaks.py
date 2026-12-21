@@ -6,8 +6,11 @@ fetched; WebSocket frames of all players are captured the whole time; server log
 header, frame, image and error is scanned against the structural sentinel oracle in `syn_env.py` (which reads the DB
 for who has investigated / shared what, so "only where and when the contract allows" is checked exactly).
 """
+import concurrent.futures as cf
 import json
 import logging
+from queue import Queue
+from unittest.mock import Mock
 
 import pytest
 
@@ -30,6 +33,32 @@ def mkenv(tmp_path):
     yield _mk
     for e in made:
         e.close()
+
+
+def test_ws_heartbeat_preserves_pending_state(mkenv):
+    """ping은 보드 알림이 아니며, 대기 시간이 지나도 다음 상태를 잃지 않는다."""
+    env = mkenv(4)
+    incoming = Queue()
+    ws = Mock()
+    ws.receive_json.side_effect = lambda: incoming.get(timeout=5)
+    incoming.put({"type": "ping"})
+    try:
+        with pytest.raises(cf.TimeoutError):
+            env._recv(ws, 0.1)
+    finally:
+        incoming.put({"type": "ping"})
+        incoming.put({"type": "state", "payload": {"version": 7}})
+    assert env._recv(ws, 2) == {"type": "state", "payload": {"version": 7}}
+    assert [c.args for c in ws.send_json.call_args_list] == [({"type": "pong"},)] * 2
+
+
+def test_ws_ping_cannot_hide_extra_data(mkenv):
+    env = mkenv(4)
+    ws = Mock()
+    ws.receive_json.return_value = {"type": "ping", "payload": "SENTINEL_UNEXPECTED"}
+    with pytest.raises(AssertionError, match="ping"):
+        env._recv(ws, 2)
+    ws.send_json.assert_not_called()
 
 
 # ───────────────────────────── helpers ─────────────────────────────
@@ -349,7 +378,6 @@ def test_board_data_never_appears_in_other_players_states_frames_or_roles(mkenv,
     board_round(env, "Z")
     # no version bump, no notify
     assert env.room_row()["version"] == v_before
-    import concurrent.futures as cf
     for p, ws, _ in env.socks:
         with pytest.raises(cf.TimeoutError):
             env._recv(ws, 0.5)               # nothing was pushed for board writes

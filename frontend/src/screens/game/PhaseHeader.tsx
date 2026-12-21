@@ -8,6 +8,7 @@ import { phaseLabel } from '../../game/names.ts'
 import { Badge, Banner, Button, Card, Icon } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
 import { StepProgress } from './StepProgress.tsx'
+import './progress.css'
 
 const CONN_TEXT: Record<ConnStatus, string> = {
   connecting: '연결 확인 중…',
@@ -33,7 +34,6 @@ export function StatusBar({
   clockOffset,
   connStatus,
   refresh,
-  onOpenSiteMap,
   onOpenCaseFile,
   onOpenHelp,
 }: {
@@ -41,7 +41,6 @@ export function StatusBar({
   clockOffset: number
   connStatus?: ConnStatus
   refresh: () => void
-  onOpenSiteMap?: () => void
   onOpenCaseFile?: () => void
   onOpenHelp?: () => void
 }) {
@@ -81,11 +80,6 @@ export function StatusBar({
           {onOpenCaseFile && (
             <Button small tone="ghost" onClick={onOpenCaseFile} aria-label="사건 기록 열기">
               <Icon name="file" size={16} /> 사건 기록
-            </Button>
-          )}
-          {onOpenSiteMap && (
-            <Button small tone="ghost" onClick={onOpenSiteMap} aria-label="현장 배치도 열기">
-              <Icon name="map" size={16} /> 현장 배치도
             </Button>
           )}
           {shown != null && (
@@ -164,6 +158,9 @@ export function Notices({ state }: { state: StateDTO }) {
   const paused = state.phase?.paused ?? false
   return (
     <>
+      {state.room.status === 'FINISHED' && state.result?.truth && (
+        <p className="gm-step__goal">투표 결과 아래에서 사건의 진상과 인물별 결말을 확인하세요.</p>
+      )}
       {paused && (
         <Banner tone="warn" role="alert">
           <strong>일시정지 중</strong>

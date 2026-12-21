@@ -1,4 +1,6 @@
+import { playerLabel } from '../../game/names.ts'
 import { useState } from 'react'
+import { StageAction } from './StageAction.tsx'
 import type { StateDTO } from '../../api/types.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { characterLabel } from '../../game/names.ts'
@@ -7,7 +9,7 @@ import './result/result.css'
 
 function candidateInfo(state: StateDTO, id: string): { name: string; sub: string } {
   const p = state.players.find((x) => x.characterId === id)
-  const name = p?.publicName ?? characterLabel(state, id)
+  const name = p ? playerLabel(p) : characterLabel(state, id)
   const sub = [p?.job, p?.age != null ? `${p.age}세` : null].filter(Boolean).join(' · ')
   return { name, sub }
 }
@@ -82,8 +84,7 @@ export function VotePanel({
         </Banner>
       )}
       <p className="vp-note">
-        투표는 비밀이며 확정 후에는 바꿀 수 없습니다. 자기 자신은 고를 수 없습니다. 증거보드의 임시 지목은 참고용이며 투표에 자동 반영되지 않습니다.
-        모두 제출하거나 시간이 끝나면 자동으로 마감됩니다.
+        비밀 투표입니다. 본인은 제외되며 확정 후 바꿀 수 없습니다. 임시 지목과 별개로 선택하세요.
       </p>
       {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개된 뒤 제출할 수 있습니다.</Banner>}
       <div className="vp-list" role="radiogroup" aria-label="투표 대상">
@@ -112,9 +113,11 @@ export function VotePanel({
       </p>
       <ProgressBar value={vote.total ? vote.votedCount / vote.total : 0} label="투표 제출 현황" />
       {act.error && <Banner tone="error">{act.error}</Banner>}
-      <Button tone="primary" block disabled={!sel || act.busy || paused} onClick={() => setConfirming(true)}>
-        {sel ? '투표하기' : '대상을 선택하세요'}
-      </Button>
+      <StageAction status={paused ? '일시정지' : act.busy ? '제출 중' : <>투표 {vote.votedCount}/{vote.total}명</>}>
+        <Button tone="primary" block disabled={!sel || act.busy || paused} onClick={() => setConfirming(true)}>
+          {sel ? '투표하기' : '대상을 선택하세요'}
+        </Button>
+      </StageAction>
       <Sheet open={confirming && !!sel} onClose={() => setConfirming(false)} title="투표 확정">
         <p>{selName ? `${selName}에게 투표합니다.` : '기권합니다.'}</p>
         <p className="vp-note">확정 후에는 변경할 수 없습니다. 비밀 투표입니다.</p>

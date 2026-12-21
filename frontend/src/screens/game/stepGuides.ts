@@ -21,7 +21,7 @@ export function stepGuide(state: StateDTO): StepGuideText {
   const phase = state.phase
   const label = consentLabel(state)
   const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
-  const finish = (fallback: string) => (consent ? `끝나면 '${label}'${objectParticle(label)} 누릅니다.` : fallback)
+  const finish = (fallback: string) => (consent ? `끝나면 '${label}'${objectParticle(label)} 누릅니다. 남은 시간이 끝나도 자동으로 넘어갑니다.` : fallback)
   if (phase?.stage === 'revote') {
     return {
       purpose: '동률이 된 후보 중에서 다시 지목합니다.',
@@ -39,19 +39,19 @@ export function stepGuide(state: StateDTO): StepGuideText {
   switch (screenKind(state)) {
     case 'role_read':
       return {
-        purpose: '내 역할을 혼자 확인합니다.',
-        steps: ['다른 사람에게 화면이 보이지 않게 합니다.', "'역할 열기'를 눌러 핵심·행적·비밀을 읽습니다.", finish("읽었으면 '가리기'를 누릅니다.")],
+        purpose: '내 역할과 비밀을 혼자 읽고 화면을 가리세요.',
+        steps: ['다른 사람에게 화면이 보이지 않게 합니다.', "'역할 열기'를 눌러 다섯 장을 넘겨 연기 지침과 대본 원문까지 확인합니다.", finish("읽었으면 '가리기'를 누릅니다.")],
         jump: '역할 카드 보기',
       }
     case 'briefing':
       return {
-        purpose: '어떤 사건인지 함께 확인합니다.',
+        purpose: '공개된 사건 개요와 규칙을 함께 읽으세요.',
         steps: ['아래 MC 안내를 함께 읽습니다.', "위의 '사건 기록'에서 개요와 규칙을 확인합니다.", finish('다 읽었으면 다음 단계를 기다립니다.')],
         jump: '사건 안내 보기',
       }
     case 'introduction':
       return {
-        purpose: '서로가 누구인지 알아봅니다.',
+        purpose: '자기 인물을 소개하고 사건 당시 행적을 말하세요.',
         steps: ['돌아가며 자신의 인물을 소개합니다.', '다른 인물의 공개 정보를 읽습니다.', finish('비밀은 말하지 않아도 됩니다.')],
         jump: '등장인물 보기',
       }
@@ -64,18 +64,20 @@ export function stepGuide(state: StateDTO): StepGuideText {
     case 'investigation':
       if (state.investigation?.mode === 'hotspot') {
         return {
-          purpose: '증거를 모읍니다.',
+          purpose: (phase?.investigationCount ?? 0) > 1
+            ? '미확인 장소와 사물을 조사해 새 증거를 찾으세요.'
+            : '장소를 고르고 안에 있는 사물을 조사하세요.',
           steps: [
-            '평면도에서 장소를 고릅니다.',
+            '장소 카드에서 조사할 곳을 고릅니다.',
             '장소 안에서 살펴볼 곳을 고릅니다.',
             '모두에게 알릴 증거는 공용 증거함에 공개합니다.',
             finish('남은 조사 기회는 다음 단계로 이월되지 않습니다.'),
           ],
-          jump: '평면도 보기',
+          jump: '장소 카드 보기',
         }
       }
       return {
-        purpose: '증거를 모읍니다.',
+        purpose: (phase?.investigationCount ?? 0) > 1 ? '새 증거를 찾아 이전 진술과 대조하세요.' : '조사 대상을 고르고 얻은 증거를 읽으세요.',
         steps: [
           state.investigation?.mode === 'evidence' ? "열고 싶은 증거의 '봉인 열기'를 누릅니다." : "조사할 곳을 골라 '이 장소 조사하기'를 누릅니다.",
           '얻은 증거를 눌러 읽습니다.',
@@ -86,7 +88,9 @@ export function stepGuide(state: StateDTO): StepGuideText {
       }
     case 'discussion':
       return {
-        purpose: '서로 묻고 답하며 범인을 찾습니다.',
+        purpose: phase?.nextType === 'vote'
+          ? '모은 증거와 진술을 종합해 범인을 추리하세요.'
+          : '증거를 공유하고 서로의 진술을 확인하세요.',
         steps: ['사건 당시 무엇을 했는지 돌아가며 말합니다.', '증거함을 보며 서로에게 질문합니다.', finish('설명이 맞지 않는 부분을 다시 확인합니다.')],
         jump: '토론 자료 보기',
       }

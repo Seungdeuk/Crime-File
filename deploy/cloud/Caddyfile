@@ -1,0 +1,18 @@
+{
+	admin unix//run/crimefile-edge/admin.sock
+	auto_https off
+	default_sni {$CF_IP}
+	log default {
+		exclude http.log.error
+	}
+}
+http://{$CF_IP} {
+	handle /.well-known/acme-challenge/* {
+		root * /var/lib/crimefile-acme
+		file_server
+	}
+	handle {
+		redir https://{$CF_IP}{path} 308
+	}
+}
+import https.caddy

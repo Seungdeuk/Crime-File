@@ -5,11 +5,11 @@ for (let i = 0; i < 14; i++) { await H.key('Tab'); seq.push(await H.fn(() => { c
 out.push(seq)
 // 탭 ARIA
 out.push(await H.fn(() => [...document.querySelectorAll('[role=tab]')].map((t) => t.innerText + ' sel=' + t.getAttribute('aria-selected')) .concat([document.querySelector('[role=tablist]') ? 'tablist ok' : 'no tablist'])))
-// 시트 포커스 트랩/복귀: 배치도 시트
-await H.click({ text: '현장 배치도', tag: 'button' }); await sleep(600)
+// 시트 포커스 트랩/복귀: 도움말 시트
+await H.click({ label: '도움말 열기' }); await sleep(600)
 out.push('sheet: ' + await H.fn(() => { const d = document.querySelector('[role=dialog]'); return d ? [d.getAttribute('aria-modal'), d.getAttribute('aria-label') || d.querySelector('h2,h3')?.innerText, document.activeElement.tagName + ':' + (document.activeElement.getAttribute('aria-label') || document.activeElement.innerText || '').slice(0, 10)] : null }))
-await H.shot(store.SHOT + '/site-map-sheet-390.png')
-out.push(await store.snap(H, 'site-map-sheet', { shotAt: [] })); await H.viewport(390, 844)
+await H.shot(store.SHOT + '/help-sheet-390.png')
+out.push(await store.snap(H, 'help-sheet', { shotAt: [] })); await H.viewport(390, 844)
 await H.key('Escape'); await sleep(500)
 out.push('after Esc: dialog=' + await H.eval(`!!document.querySelector('[role=dialog]')`) + ' focus=' + await H.eval(`document.activeElement.tagName+':'+(document.activeElement.innerText||'').slice(0,10)`))
 return out

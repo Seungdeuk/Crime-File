@@ -1,18 +1,19 @@
 import { useContext, useState, type ReactNode } from 'react'
 import { Button } from './index.tsx'
+import { NameText } from './NameHighlight.tsx'
 import { SecondsCtx, TIME_TOKEN, hasSeconds, useTimeFormat } from './time.ts'
 
-/** 서버가 보낸 문장 하나. 초를 잘라 보이고, 시각은 한 덩어리로 줄바꿈되지 않게 한다. 시각이 없으면 글자 그대로다. */
+/** 시각은 한 덩어리로 유지하고, 그 밖의 본문에 등장하는 공개 인물 이름을 강조한다. */
 export function Tm({ text }: { text: string | null | undefined }): ReactNode {
   const format = useTimeFormat()
   const shown = format(text ?? '')
   const parts = shown.split(TIME_TOKEN)
-  if (parts.length === 1) return shown
+  if (parts.length === 1) return <NameText text={shown} />
   return parts.map((p, i) =>
     i % 2 === 1 ? (
       <span key={i} className="cf-time">{p}</span>
     ) : (
-      p
+      <NameText key={i} text={p} />
     ),
   )
 }

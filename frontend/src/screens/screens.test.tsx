@@ -47,6 +47,22 @@ describe('Home', () => {
     expect(imgs[0].getAttribute('src')).toBe('/api/scenarios/syn-location/poster')
     expect(screen.getByRole('img', { name: '프롤로그 표지' })).toBeInTheDocument()
   })
+  it('뒤로가기로 홈이 복원되면 현재 입장 세션으로 이어하기를 갱신한다', async () => {
+    stubFetch(base)
+    render(<Home />)
+    await screen.findByText('합성 사건')
+    const key = 'crimefile:SYN123'
+    try {
+      localStorage.setItem(key, JSON.stringify({ token: 'test', playerId: 'p', seatNo: 1, at: Date.now() }))
+      fireEvent(window, new Event('pageshow'))
+      expect(screen.getByText('SYN123')).toBeInTheDocument()
+      localStorage.removeItem(key)
+      fireEvent(window, new Event('pageshow'))
+      expect(screen.queryByText('SYN123')).not.toBeInTheDocument()
+    } finally {
+      localStorage.removeItem(key)
+    }
+  })
   it('shows offline error with retry', async () => {
     stubFetch(() => 'network')
     render(<Home />)

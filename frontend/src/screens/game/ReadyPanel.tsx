@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react'
+import { StageAction } from './StageAction.tsx'
 import type { StateDTO } from '../../api/types.ts'
 import { characterLabel, consentLabel, objectParticle } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { hotspotLeft } from './hotspot.ts'
 import { Badge, Banner, Button, Icon, Sheet } from '../../ui/index.tsx'
 
-/** 조사 화면의 "버튼으로 이동"이 스크롤할 앵커. */
+/** 동의 안내 영역의 고정 식별자. */
 export const READY_PANEL_ID = 'ready-panel'
 
 /**
@@ -45,10 +46,12 @@ export function ReadyPanel({
   const missing = rr ? rr.total - rr.count : 0
   const allDone = rr != null && rr.total > 0 && missing === 0
   const label = consentLabel(state)
+  const blocked = paused || act.busy || allDone || !rr
+  const reason = paused ? '일시정지' : allDone ? '전환 중' : !rr ? '동의 정보 확인 중' : null
   const send = () => void act.run('/round/ready', { roundIndex })
   return (
     <section className="gm-ready" id={READY_PANEL_ID} aria-label="다음 단계로 진행">
-      <h3>다음 단계로 진행</h3>
+      <h3><span className="sr-only">다음 단계로 진행</span></h3>
       <p className="gm-step__how">
         전원이 &apos;{label}&apos;{objectParticle(label)} 누르면 넘어갑니다.
         {rr && <strong> 현재 {rr.count}/{rr.total}</strong>}
@@ -60,29 +63,31 @@ export function ReadyPanel({
         </Banner>
       )}
       {rr?.you ? (
-        <>
-          <p aria-live="polite">
-            <strong>
-              &apos;{label}&apos;{objectParticle(label)} 눌렀습니다.
-            </strong>{' '}
-            {missing > 0 && `아직 ${missing}명이 남았습니다.`}
-          </p>
-          <Button block disabled={act.busy || paused} onClick={() => void act.run('/round/unready', { roundIndex })}>
+        <p aria-live="polite">
+          <strong>&apos;{label}&apos;{objectParticle(label)} 눌렀습니다.</strong>{' '}
+          {missing > 0 && `아직 ${missing}명이 남았습니다.`}
+        </p>
+      ) : unused && (
+        <Banner tone="warn">{hotspot ? `${unusedText} — 다음 라운드로 이월되지 않습니다.` : `남은 조사 기회 ${chargesLeft}회는 다음 라운드로 이월되지 않습니다.`}</Banner>
+      )}
+      <StageAction status={<>{rr && <>동의 {rr.count}/{rr.total}명</>}{reason && <span> {reason}</span>}</>}>
+        {rr?.you ? (
+          <Button block disabled={blocked} onClick={() => void act.run('/round/unready', { roundIndex })}>
             {act.busy ? '처리 중...' : '동의 취소'}
           </Button>
-        </>
-      ) : (
-        <>
-          {unused && <Banner tone="warn">{hotspot ? `${unusedText} — 다음 라운드로 이월되지 않습니다.` : `${unusedText}는 다음 라운드로 이월되지 않습니다.`}</Banner>}
-          <Button tone="primary" block disabled={act.busy || paused} onClick={unused ? () => setAsking(roundIndex) : send}>
+        ) : (
+          <Button tone="primary" block disabled={blocked} onClick={unused ? () => setAsking(roundIndex) : send}>
             {act.busy ? '처리 중...' : label}
           </Button>
-        </>
+        )}
+      </StageAction>
+      {phase.type === 'role_read' && (
+        <p className="gm-step__private">서로의 완료 순서는 공개하지 않아요.</p>
       )}
-      {rr && (
+      {rr && phase.type !== 'role_read' && (
         <details className="gm-more">
           <summary aria-live="polite">
-            동의 {rr.count} / {rr.total}명 · 누가 눌렀는지 보기
+            동의 {rr.count} / {rr.total}명 · 참가자별 현황
           </summary>
           <p className="muted">접속이 끊긴 참가자는 자동으로 동의 처리되지 않습니다.</p>
           <ul className="gm-ready-list" aria-label="참가자별 동의 상태">
@@ -117,7 +122,7 @@ export function ReadyPanel({
         <div className="gm-confirm">
           <Button
             tone="primary"
-            disabled={act.busy || paused}
+            disabled={blocked}
             onClick={() => {
               setAsking(null)
               send()

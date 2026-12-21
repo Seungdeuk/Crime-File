@@ -1,0 +1,9 @@
+.cf-facts {
+  margin: var(--cf-s2) 0;
+  padding-inline-start: 1.2em;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+.cf-facts > li + li { margin-top: var(--cf-s2); }
+.cf-facts > li::marker { font-size: .82em; }

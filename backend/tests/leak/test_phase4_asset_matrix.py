@@ -18,7 +18,6 @@ import pytest
 from app.services import refs as REFS
 from tests.leak.rs_support import SECRET, Server, R, P, build_scenarios, wait_until
 
-OUT = Path(__file__).resolve().parents[3] / ".claude" / "sec_matrix_result.json"
 ROUNDS = ["r-read", "r-brief", "r-intro", "r-inv1", "r-talk1", "r-inv2", "r-talk2", "r-vote"]
 EV_IMAGE = {"ev-atrium-photo", "ev-smoking-gun"}  # image 타입 증거(5인판). 나머지는 이미지 라우트 대상이 아니다
 ALL_EV = ["ev-atrium-note", "ev-atrium-chat", "ev-atrium-ledger", "ev-atrium-photo", "ev-atrium-update", "ev-culprit-hint-report",
@@ -233,7 +232,7 @@ def test_asset_access_matrix_all_stages(env):
     anon = {k: v for k, v in uniform.items() if k[0] == "anon"}
     all_anon_sigs = set().union(*anon.values())
     auth404 = uniform.get(("auth404",), set())
-    OUT.write_text(json.dumps({"stages": stages_hit, "probes": stats["n"] if "n" in stats else 0,
+    (env.tmp / "sec_matrix_result.json").write_text(json.dumps({"stages": stages_hit, "probes": stats["n"] if "n" in stats else 0,
                                "ok200": stats["200"], "ok404": stats["404"], "mismatches": [str(m) for m in mism][:50],
                                "n_mismatch": len(mism), "auth404_distinct_signatures": len(auth404),
                                "anon_distinct_signatures": len(all_anon_sigs)},
@@ -303,7 +302,7 @@ def test_aborted_room_assets(tmp_path_factory):
                     # ABORTED 에서 열려도 되는 것은 시작 후 공개 자료뿐 (진상·엔딩·개인·미조사 자산은 불가)
                     assert kind in ("victim", "briefing", "sitemap", "locprev", "round", "locdetail", "evidence", "portrait"), (kind, key)
                     assert kind not in ("truth", "ending", "pu"), (kind, key)
-        (Path(__file__).resolve().parents[3] / ".claude" / "sec_aborted.json").write_text(
+        (tmp / "sec_aborted.json").write_text(
             json.dumps(sorted({f"{k[0]}:{('raw' if 'raw' in str(k[1]) else '')}={v}" for k, v in seen.items() if v == 200}), ensure_ascii=False), encoding="utf-8")
     finally:
         rr.close()

@@ -281,7 +281,7 @@ def test_full_game_and_post_game_record(tmp_path):
         items = {i["ref"]: i for i in record["items"]}
         note, chat, trinket = (items[g.ref(x)] for x in ("ev-atrium-note", "ev-atrium-chat", "ev-roof-trinket"))
         assert note["status"] == "shared" and len(note["foundBy"]) == 2 and note["objectName"] == "안내 책상"
-        assert chat["status"] == "unshared" and chat["foundBy"] == [f"{g.state(b)['players'][1]['publicName']} (참가자1)"]
+        assert chat["status"] == "unshared" and chat["foundBy"] == [f"참가자1({g.state(b)['players'][1]['publicName']})"]
         assert trinket["status"] == "missed" and trinket["foundBy"] == [] and trinket["objectName"] == "환풍구"
         assert record["total"] == 12 and len(state["investigationLog"]) == 2
         assert g.post(a, "investigate", {"hotspotRef": spot(g, "atrium", "desk")}).status_code == 409

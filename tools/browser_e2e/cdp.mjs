@@ -1,5 +1,6 @@
 // 최소 Chrome DevTools Protocol 클라이언트 (Node 내장 WebSocket 만 사용, 추가 패키지 없음).
 import { spawn } from 'node:child_process'
+import { once } from 'node:events'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -43,21 +44,34 @@ export class Cdp {
 }
 
 export async function launchChrome({ port = 9222, profile, headless = true } = {}) {
+  const temporary = !profile
   profile = profile || fs.mkdtempSync(path.join(os.tmpdir(), 'cf-qa-chrome-'))
   const args = [
     headless ? '--headless=new' : '', `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`,
     '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking',
     '--mute-audio', 'about:blank',
   ].filter(Boolean)
-  const proc = spawn(CHROME, args, { stdio: 'ignore' })
+  const proc = spawn(CHROME, args, { stdio: 'ignore', windowsHide: headless })
+  let failed = false
+  proc.once('error', () => { failed = true })
   for (let i = 0; i < 100; i++) {
+    if (failed || proc.exitCode !== null || proc.signalCode !== null) break
     try {
-      const r = await fetch(`http://127.0.0.1:${port}/json/version`)
+      const r = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(1000) })
       if (r.ok) return { proc, profile, port, version: await r.json() }
     } catch {}
     await sleep(100)
   }
+  await stopChild(proc)
+  if (temporary) fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 })
   throw new Error('chrome did not start')
+}
+
+export async function stopChild(proc) {
+  if (!proc?.pid || proc.exitCode !== null || proc.signalCode !== null) return
+  const done = once(proc, 'exit')
+  proc.kill()
+  await done
 }
 
 export class Tab {
@@ -101,7 +115,9 @@ export class Tab {
       case 'Network.loadingFinished': {
         const r = this.reqs.get(p.requestId)
         if (r && this.captureBodies && /json|text/.test(r.mime || '') && !/\.(js|css)(\?|$)/.test(r.url) && !r.url.includes('/@') && !r.url.includes('/src/') && !r.url.includes('/node_modules/')) {
-          this.send('Network.getResponseBody', { requestId: p.requestId }).then((b) => { r.body = b.body }).catch(() => {})
+          this.send('Network.getResponseBody', { requestId: p.requestId }).then((b) => {
+            r.body = b.base64Encoded ? Buffer.from(b.body, 'base64').toString('utf8') : b.body
+          }).catch(() => { r.bodyError = true })
         }
         break
       }
@@ -253,7 +269,7 @@ export class Browser {
   async quit() {
     try { await this.cdp.send('Browser.close') } catch {}
     this.cdp.close()
-    try { this.chrome.proc.kill() } catch {}
+    await stopChild(this.chrome.proc)
     await sleep(800)
     try { fs.rmSync(this.chrome.profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }) } catch (e) { console.error('profile cleanup failed', e.message) }
   }

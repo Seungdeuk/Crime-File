@@ -1,11 +1,15 @@
 /* 관계도. 모든 인물·선은 같은 색·크기다. */
-.rm { position: relative; width: min(100%, 28rem); aspect-ratio: 1; margin: var(--cf-s3) auto; font-family: var(--cf-font-ui); line-height: var(--cf-lh-tight); }
+.rm { position: relative; width: min(100%, 28rem); aspect-ratio: 1; min-height: 22rem; margin: var(--cf-s4) auto; font-family: var(--cf-font-ui); line-height: var(--cf-lh-tight); }
 .rm-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .rm-line { fill: none; stroke: var(--cf-accent); stroke-width: var(--cf-bw-md); vector-effect: non-scaling-stroke; }
-.rm-label { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; max-width: 30%; padding: 0 var(--cf-s1); border: var(--cf-bw) solid var(--cf-line); border-radius: var(--cf-r-xs); background: var(--cf-bg-deep); color: var(--cf-text); font-size: var(--cf-fs-xs); text-align: center; word-break: keep-all; overflow-wrap: anywhere; pointer-events: none; }
+.rm-key { font-size: var(--cf-fs-sm); overflow-wrap: anywhere; }
+.rm-key summary { padding-block: var(--cf-s2); min-height: var(--cf-tap); cursor: pointer; }
+.rm-key ul { padding: 0; list-style: none; }
+.rm-key li { display: flex; align-items: center; justify-content: space-between; gap: var(--cf-s2); padding-block: var(--cf-s1); }
+.rm-label { flex: none; max-width: 40%; display: grid; padding: var(--cf-s1); border: var(--cf-bw) solid var(--cf-line); border-radius: var(--cf-r-xs); text-align: center; }
 .rm-label__own { color: var(--cf-text-soft); }
 .rm-node { position: absolute; z-index: 1; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: var(--cf-s1); width: 26%; min-width: var(--cf-tap); min-height: var(--cf-tap); margin: 0; padding: 0; background: none; border: 0; color: var(--cf-text); font: inherit; font-size: var(--cf-fs-xs); cursor: pointer; }
-.rm-node__name { max-width: 100%; padding: 0 var(--cf-s1); border-radius: var(--cf-r-xs); background: var(--cf-bg-deep); word-break: keep-all; overflow-wrap: anywhere; }
+.rm-node__name { max-width: 100%; line-height: 1.25; padding: 0 var(--cf-s1); border-radius: var(--cf-r-xs); background: var(--cf-bg-deep); word-break: keep-all; overflow-wrap: anywhere; }
 .rm-avatar { display: grid; place-items: center; width: var(--cf-tap); height: var(--cf-tap); overflow: hidden; border: var(--cf-bw-md) solid var(--cf-accent); border-radius: var(--cf-r-pill); background: var(--cf-bg-2); color: var(--cf-text); font-weight: 700; font-size: var(--cf-fs-lg); }
 .rm-avatar__img { width: 100%; height: 100%; object-fit: cover; }
 /* 종이 위(역할 카드) */

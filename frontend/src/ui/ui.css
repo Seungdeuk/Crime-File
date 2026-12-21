@@ -137,6 +137,13 @@
 
 /* 시각: 한 덩어리로 줄바꿈 (Phase 11 계약 §7) */
 .cf-time { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cf-name-mark {
+  color: var(--cf-on-marker);
+  background: var(--cf-marker-hi);
+  border-radius: .14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
 .cf-secs { margin: var(--cf-s2) 0 0; }
 .cf-secs[aria-pressed='true'] { border-color: var(--cf-marker); color: var(--cf-marker); }
 .cf-doc .cf-secs { color: var(--cf-ink); background: transparent; border-color: var(--cf-ink-soft); }

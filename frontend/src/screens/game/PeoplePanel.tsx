@@ -1,3 +1,4 @@
+import { playerLabel } from '../../game/names.ts'
 import type { ImageDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { characterLabel } from '../../game/names.ts'
@@ -15,7 +16,7 @@ function Figure({ image, token, alt, caption }: { image: ImageDTO | null | undef
   )
 }
 
-/** 사건 자료(피해자 초상화, 브리핑 이미지, 라운드 이미지). 현장 배치도는 SiteMapSheet 로 언제든 연다. */
+/** 사건 자료(피해자 초상화, 브리핑 이미지, 라운드 이미지). */
 /** skip: 같은 이미지를 진행 탭이 이미 보여 줄 때 중복 마운트(=중복 요청)를 피한다. 'all' 은 전부, 'currentRound' 는 이번 라운드 이미지만 뺀다. */
 export type SkipImages = 'all' | 'currentRound'
 
@@ -76,17 +77,17 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
               <li key={p.playerId} className={`gm-person${p.playerId === me ? ' gm-person--me' : ''}`}>
                 {p.portrait && (
                   <div className="gm-person__pic">
-                    <GameImage image={p.portrait} token={token} fallbackAlt={`${p.publicName ?? p.nickname} 초상화`} />
+                    <GameImage image={p.portrait} token={token} fallbackAlt={`${playerLabel(p)} 초상화`} />
                   </div>
                 )}
                 <div className="gm-person__body">
                   <p className="gm-person__name">
-                    <strong>{p.publicName ?? p.nickname}</strong>{' '}
+                    <strong>{playerLabel(p)}</strong>{' '}
                     {p.playerId === me && <Badge tone="host">나</Badge>}{' '}
                     {p.isHost && <Badge>방장</Badge>}
                   </p>
                   <p className="muted">
-                    참가자 {p.nickname} · 좌석 {p.seatNo}
+                    좌석 {p.seatNo}
                     {p.job ? ` · ${p.job}${p.age != null ? `, ${p.age}세` : ''}` : ''}
                   </p>
                   <p className="gm-person__conn">

@@ -66,7 +66,14 @@ export function Home() {
   const [joinError, setJoinError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
   const [failures, setFailures] = useState(0)
-  const [resume] = useState(recentRoomCode)
+  const [resume, setResume] = useState(recentRoomCode)
+
+  useEffect(() => {
+    // 뒤로가기로 캐시된 홈이 복원되면 방 입장 전의 상태가 남아 있을 수 있다.
+    const refreshResume = () => setResume(recentRoomCode())
+    window.addEventListener('pageshow', refreshResume)
+    return () => window.removeEventListener('pageshow', refreshResume)
+  }, [])
 
   useEffect(() => {
     let cancelled = false

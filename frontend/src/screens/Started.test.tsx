@@ -40,6 +40,17 @@ describe('Started', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
+  it('MC 본문에서 현재 방의 공개 인물과 피해자만 강조한다', () => {
+    const phase = makePhase({ type: 'briefing', mcText: '한유진은 윤지호와 참가자1을 만났다.' })
+    const state = makeState({ phase, victim: { name: '윤지호' } })
+    state.players[0].publicName = '한유진'
+    const { container, again } = renderStarted(state)
+    const marks = () => Array.from(container.querySelectorAll('.gm-mc__text mark'), (e) => e.textContent)
+    expect(marks()).toEqual(['한유진', '윤지호'])
+    again(makeState({ phase }))
+    expect(marks()).toEqual([])
+  })
+
   it.each([
     ['briefing', 'MC 안내'],
     ['introduction', '등장인물'],
@@ -67,6 +78,34 @@ describe('Started', () => {
     expect(bar).toHaveTextContent('주기적 갱신 중')
     expect(screen.getByLabelText(/남은 시간 \d+:\d\d/)).toBeInTheDocument()
     expect(screen.getByRole('progressbar', { name: '라운드 남은 시간' })).toBeInTheDocument()
+  })
+
+  it('역할 숙지 하단에는 집계와 본인 동작만 표시하고 다른 탭에서는 숨긴다', () => {
+    const phase = makePhase({ type: 'role_read', advanceMode: 'all_ready' })
+    const roundReady = { you: false, count: 2, total: 4, members: [] }
+    const { again } = renderStarted(makeState({ phase, roundReady }))
+    const group = () => screen.queryByRole('group', { name: '단계 진행' })
+    expect(group()).toHaveTextContent('동의 2/4명역할 확인 완료')
+    expect(screen.queryByLabelText('참가자별 동의 상태')).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: '인물' }))
+    expect(group()).toBeNull()
+    fireEvent.click(screen.getByRole('tab', { name: '진행' }))
+    again(makeState({ phase, roundReady: { ...roundReady, you: true, count: 3 } }))
+    expect(group()).toHaveTextContent('동의 3/4명동의 취소')
+    expect(screen.getByRole('button', { name: '동의 취소' })).toBeEnabled()
+  })
+
+  it('중지와 동의 상태 수신 전에는 이유와 함께 막고 자동 진행이면 하단 조작을 없앤다', () => {
+    const phase = makePhase({ type: 'briefing', advanceMode: 'all_ready' })
+    const { again } = renderStarted(makeState({ phase, roundReady: null }))
+    const action = () => screen.getByRole('button', { name: '브리핑 확인' })
+    expect(action()).toBeDisabled()
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('동의 정보 확인 중')
+    again(makeState({ phase: { ...phase, paused: true }, roundReady: { you: false, count: 0, total: 4, members: [] } }))
+    expect(action()).toBeDisabled()
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('일시정지')
+    again(makeState({ phase: makePhase({ type: 'briefing' }) }))
+    expect(screen.queryByRole('group', { name: '단계 진행' })).toBeNull()
   })
 
   it('flags an almost expired timer with text as well as colour', () => {
@@ -141,13 +180,14 @@ describe('Started', () => {
     expect(screen.getByText('증거함 내용')).toBeVisible()
   })
 
-  it('site map sheet opens from the status bar and only when a map exists', () => {
+  it('배치도 데이터가 있어도 상단과 대화상자에 노출하지 않는다', () => {
     const { unmount } = renderStarted(makeState())
     expect(screen.queryByRole('button', { name: '현장 배치도 열기' })).not.toBeInTheDocument()
     unmount()
     renderStarted(makeState({ images: { siteMap: { url: '/api/x/map', alt: '배치도' } } }))
-    fireEvent.click(screen.getByRole('button', { name: '현장 배치도 열기' }))
-    expect(screen.getByRole('dialog', { name: '현장 배치도' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /배치도|평면도/ })).toBeNull()
+    expect(screen.queryByRole('dialog', { name: '현장 배치도' })).toBeNull()
+    expect(screen.queryByAltText('배치도')).toBeNull()
   })
 
   it('host pause button is hidden for non-hosts', () => {
@@ -203,10 +243,11 @@ describe('Started', () => {
     box.remove()
   })
 
-  it('연결이 정상이면 상태 바의 칩 하나만 보이고, 현장 배치도 버튼은 48px 클래스(sm)로 상단 줄에 있다', () => {
+  it('연결이 정상이면 상태 바의 칩 하나만 보이고, 도움말 버튼은 48px 클래스(sm)로 상단 줄에 있다', () => {
     renderStarted(makeState({ phase: makePhase({ type: 'discussion' }), images: { siteMap: { url: '/api/x', alt: null } } as StateDTO['images'] }))
     expect(screen.getAllByText('연결됨')).toHaveLength(1)
-    const btn = screen.getByRole('button', { name: '현장 배치도 열기' })
+    const btn = screen.getByRole('button', { name: '도움말 열기' })
+    expect(screen.queryByRole('button', { name: /배치도|평면도/ })).toBeNull()
     expect(btn.closest('.gm-status__top')).not.toBeNull()
     expect(btn.closest('.gm-status__chips')).toBeNull()
   })

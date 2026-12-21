@@ -77,7 +77,7 @@
   --cf-safe-r: env(safe-area-inset-right, 0px);
   --cf-safe-b: env(safe-area-inset-bottom, 0px);
   --cf-safe-l: env(safe-area-inset-left, 0px);
-  --cf-nav-h: 0px;           /* 폰 하단 탭의 실제 높이(안전 영역 포함). Started 가 갱신한다 */
+  --cf-nav-h: calc(var(--cf-action-h, 0px) + var(--cf-tabs-h, 0px));           /* 하단 탭과 진행 영역의 실제 높이(안전 영역 포함). Started 가 갱신한다 */
 
   /* 동작 */
   --cf-dur: 160ms;

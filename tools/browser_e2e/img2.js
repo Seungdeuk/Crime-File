@@ -1,5 +1,5 @@
 const H = await b.tab('host'); await H.viewport(390, 844); const out = []
-await H.send('Network.setBlockedURLs', { urls: ['*assets/locprev*', '*assets/sitemap*', '*assets/locdetail*', '*assets/evidence*', '*assets/victim*'] })
+await H.send('Network.setBlockedURLs', { urls: ['*assets/locprev*', '*assets/locdetail*', '*assets/evidence*', '*assets/victim*'] })
 await H.reload(); await sleep(3000)
 const txt = await H.text()
 out.push('error lines: ' + JSON.stringify(txt.split(String.fromCharCode(10)).filter((l) => /이미지|불러오|다시 시도/.test(l))))

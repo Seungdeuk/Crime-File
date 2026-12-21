@@ -2,9 +2,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type Keyboar
 import type { StateDTO } from '../api/types.ts'
 import { BoardProvider } from '../components/BoardContext.tsx'
 import EvidenceBoard from '../components/EvidenceBoard.tsx'
-import { boardAvailable, screenKind } from '../game/names.ts'
+import { boardAvailable, playerLabel, screenKind } from '../game/names.ts'
 import type { ConnStatus } from '../hooks/useRoomState.ts'
 import { Button, Card, SkeletonShape, Tabs, type TabDef } from '../ui/index.tsx'
+import { NameHighlights } from '../ui/NameHighlight.tsx'
 import '../game.css'
 import { CaseFileSheet } from './game/CaseFileSheet.tsx'
 import { Discussion } from './game/Discussion.tsx'
@@ -18,7 +19,7 @@ import { Recovery } from './game/Recovery.tsx'
 import { ResultPanel } from './game/ResultPanel.tsx'
 import { RoleCard } from './game/RoleCard.tsx'
 import { RoundIntro } from './game/RoundIntro.tsx'
-import { SiteMapSheet } from './game/SiteMapSheet.tsx'
+import { StageFooter } from './game/StageAction.tsx'
 import { StaleNotice } from './game/StaleNotice.tsx'
 import { ScenePanel } from './game/ScenePanel.tsx'
 import { STEP_BODY_ID, StepGuide } from './game/StepGuide.tsx'
@@ -115,7 +116,6 @@ export function Started({
   const [tab, setTab] = useState<Tab>('play')
   // 한 번 열어 본 탭은 계속 마운트해 두고 hidden 으로만 가린다 (역할 카드 가림 상태·메모·필터 유지).
   const [visited, setVisited] = useState<Set<Tab>>(() => new Set<Tab>(['play']))
-  const [siteMapOpen, setSiteMapOpen] = useState(false)
   const [caseFileOpen, setCaseFileOpen] = useState(false)
   const [staleRound, setStaleRound] = useState(false)
   const closeCaseFile = useCallback(() => setCaseFileOpen(false), [])
@@ -165,7 +165,7 @@ export function Started({
   }, [])
 
   useGameNotices(state, connStatus)
-  useNavHeight(tabsRef, compact)
+  useNavHeight(tabsRef, '--cf-tabs-h')
 
   // 다른 참가자가 새로 공개한 증거: 증거함을 볼 때까지 탭에 점을 단다. 접속할 때 이미 있던 것은 새것이 아니다.
   const sharedRefs = (state.evidence?.shared ?? []).map((c) => c.ref)
@@ -205,7 +205,6 @@ export function Started({
   const roleInPlay = running && kind === 'role_read'
   const peopleInPlay = running && kind === 'introduction'
   const skipImages: SkipImages | undefined = !running ? undefined : kind === 'briefing' ? 'all' : kind === 'scene' || kind === 'investigation' || kind === 'discussion' || kind === 'midgame' || kind === 'final_defense' ? 'currentRound' : undefined
-  const siteMap = state.images?.siteMap ?? null
   const caseFile = state.caseFile ?? null
   const panel = (t: Tab, label: string) => ({ role: 'tabpanel' as const, className: 'gm-panel', 'aria-label': label, hidden: active !== t })
   const elsewhere = (label: string) => (
@@ -217,10 +216,11 @@ export function Started({
 
   return (
     <BoardProvider code={code} token={token} state={state}>
+    <NameHighlights state={state}>
     <div className="page gm-shell">
       <h1 className="gm-title cf-title">{state.room.scenarioTitle}</h1>
       <p className="muted gm-me">
-        {state.you.nickname} · 좌석 {state.you.seatNo}
+        {playerLabel(state.players.find(p => p.playerId === state.you.playerId) ?? state.you)} · 좌석 {state.you.seatNo}
       </p>
       <header ref={setHeadEl} className={`gm-head${compact ? ' gm-head--compact' : ''}${unstick ? ' gm-head--static' : ''}`}>
         <StatusBar
@@ -228,7 +228,6 @@ export function Started({
           clockOffset={clockOffset}
           connStatus={connStatus}
           refresh={refresh}
-          onOpenSiteMap={siteMap ? () => setSiteMapOpen(true) : undefined}
           onOpenCaseFile={caseFile ? () => setCaseFileOpen(true) : undefined}
           onOpenHelp={() => setHelpOpen(true)}
         />
@@ -241,18 +240,20 @@ export function Started({
       {staleRound && running && <StaleNotice onClose={() => setStaleRound(false)} />}
       <RoundIntro state={state} />
 
-      <div {...panel('play', '진행')}>
-        <PlayTab
-          code={code}
-          token={token}
-          state={state}
-          onState={onState}
-          refresh={refresh}
-          goBoard={() => select('board')}
-          active={active === 'play'}
-          onStale={setStaleRound}
-        />
-      </div>
+      <StageFooter visible={active === 'play' && !compact}>
+        <div {...panel('play', '진행')}>
+          <PlayTab
+            code={code}
+            token={token}
+            state={state}
+            onState={onState}
+            refresh={refresh}
+            goBoard={() => select('board')}
+            active={active === 'play'}
+            onStale={setStaleRound}
+          />
+        </div>
+      </StageFooter>
       {visited.has('role') && (
         <div {...panel('role', '내 역할')}>
           {roleInPlay ? elsewhere('내 역할 카드') : <RoleCard code={code} token={token} state={state} active={active === 'role'} />}
@@ -269,7 +270,6 @@ export function Started({
           <EvidenceBoard code={code} token={token} state={state} onState={onState} refresh={refresh} onStale={setStaleRound} />
         </div>
       )}
-      <SiteMapSheet open={siteMapOpen} onClose={() => setSiteMapOpen(false)} siteMap={siteMap} token={token} />
       <HelpSheet open={helpOpen} onClose={closeHelp} rules={caseFile?.rules ?? []} />
       {caseFile && (
         <CaseFileSheet
@@ -282,6 +282,7 @@ export function Started({
         />
       )}
     </div>
+    </NameHighlights>
     </BoardProvider>
   )
 }

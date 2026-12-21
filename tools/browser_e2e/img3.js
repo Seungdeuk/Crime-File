@@ -1,8 +1,8 @@
 const H = await b.tab('host'); await H.viewport(390, 844); const out = []
-await H.send('Network.setBlockedURLs', { urls: ['*assets/locprev*', '*assets/sitemap*', '*assets/locdetail*', '*assets/evidence*'] })
+await H.send('Network.setBlockedURLs', { urls: ['*assets/locprev*', '*assets/scene*', '*assets/locdetail*', '*assets/evidence*'] })
 await H.reload(); await sleep(2500)
-await H.click({ text: '현장 배치도', tag: 'button' }); await sleep(2500)
-out.push('site map sheet: ' + JSON.stringify((await H.text()).split(String.fromCharCode(10)).filter((l) => /이미지|불러오|다시/.test(l))))
+await H.click({ label: '사건 기록 열기' }); await sleep(2500)
+out.push('case file sheet: ' + JSON.stringify((await H.text()).split(String.fromCharCode(10)).filter((l) => /이미지|불러오|다시/.test(l))))
 await H.shot(store.SHOT + '/image-error-sheet-390.png')
 await H.key('Escape'); await sleep(400)
 await H.click({ exact: '증거함', tag: '[role=tab],button' }); await sleep(800)

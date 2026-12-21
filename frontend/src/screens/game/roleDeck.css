@@ -1,0 +1,51 @@
+/* 게임 단계 전환과 구분되는 카드 전용 조작부 */
+.gm-role .gm-role__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--cf-s2);
+  margin-bottom: var(--cf-s2);
+}
+.gm-role .gm-role__top h2 { margin: 0; font-size: var(--cf-fs-lg); }
+.role-page { color: var(--cf-marker); font-weight: 700; font-variant-numeric: tabular-nums; }
+.gm-role .gm-role__bar--open {
+  display: grid;
+  grid-template-columns: 1fr var(--cf-tap) 1fr 1fr;
+  gap: var(--cf-s1);
+  z-index: 3;
+}
+.gm-role .gm-role__bar--open .cf-btn {
+  padding-inline: var(--cf-s1);
+  font-size: var(--cf-fs-sm);
+  word-break: keep-all;
+}
+.gm-role .gm-role__toggle { word-break: keep-all; }
+.gm-role .gm-script {
+  margin-block: var(--cf-s2);
+  touch-action: pan-y pinch-zoom;
+}
+.gm-role .gm-script h4 { margin-block: var(--cf-s4) var(--cf-s2); padding-top: var(--cf-s3); }
+.gm-role .gm-script > :first-child { margin-top: 0; border-top: 0; padding-top: 0; }
+.gm-role .gm-script .gm-key { margin-block: var(--cf-s3); padding-block: var(--cf-s3); }
+.gm-role .gm-script .gm-key h4 { margin-top: 0; padding-top: 0; }
+.gm-role .gm-script p { margin-block: var(--cf-s2); }
+.gm-role .gm-script li + li { margin-top: var(--cf-s2); }
+.gm-role .gm-script .gm-ident { flex-wrap: nowrap; }
+.gm-role .gm-script .gm-ident h3 { font-size: var(--cf-fs-xl); }
+.gm-role .gm-script .gm-ident .cf-doc__meta { display: block; }
+.role-original { margin-top: var(--cf-s4); border-top: var(--cf-bw) solid var(--cf-ink-soft); }
+.role-original summary {
+  line-height: var(--cf-tap);
+  cursor: pointer;
+  color: var(--cf-paper-case);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .role-page-turn { animation: role-turn var(--cf-t-page) var(--cf-ease); --role-from: var(--cf-s2); }
+  .role-page-turn--back { --role-from: calc(-1 * var(--cf-s2)); }
+}
+@keyframes role-turn {
+  from { opacity: .65; transform: translateX(var(--role-from)); }
+  to { opacity: 1; transform: translateX(0); }
+}

@@ -106,7 +106,7 @@ const submitBtn = () => within(dialog()).getByRole('button', { name: /정답 제
 const type = (v: string) => fireEvent.change(input(), { target: { value: v } })
 
 beforeEach(() => {
-  // 오브젝트 목록은 "글로 조사하기" 를 켠 화면이다 (Phase 11 계약 §6).
+  // 이전 버전에서 글로 조사하기를 선택한 기기의 목록 우선 보기.
   localStorage.setItem('crimefile:text-investigate', '1')
   post.mockReset()
   post.mockResolvedValue({})

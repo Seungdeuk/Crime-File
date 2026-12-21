@@ -239,6 +239,8 @@ class SynEnv:
         self.room_id = ""
         self.players: list[SP] = []
         self.socks: list[tuple[SP, Any, Any]] = []
+        self._pending: dict[int, cf.Future] = {}
+        self._pool = cf.ThreadPoolExecutor(32)
         self.frames: list[tuple[SP, str, Snap]] = []
         self.snaps: dict[int, Snap] = {}
 
@@ -250,9 +252,7 @@ class SynEnv:
                 pass
         self.socks.clear()
         self.client.__exit__(None, None, None)
-        pool = self.__dict__.get("_pool")
-        if pool is not None:
-            pool.shutdown(wait=False, cancel_futures=True)
+        self._pool.shutdown(wait=False, cancel_futures=True)
 
     # ── DB oracle ──
     def db(self) -> sqlite3.Connection:
@@ -420,16 +420,25 @@ class SynEnv:
         for p, ws, _ in self.socks:
             self._recv_until(p, ws, None)
 
+    @staticmethod
+    def _receive_data(ws):
+        # 실제 클라이언트처럼 응답한다. ping이 와도 호출자의 대기 시간을 연장하지 않는다.
+        while True:
+            frame = ws.receive_json()
+            if frame.get("type") != "ping":
+                return frame
+            if frame != {"type": "ping"}:
+                raise AssertionError("ping 프레임에 허용되지 않은 필드가 있습니다")
+            ws.send_json({"type": "pong"})
+
     def _recv(self, ws, timeout: float):
         """Receive with a persistent pending future per socket (a timed-out wait never swallows a later frame)."""
-        pend = self.__dict__.setdefault("_pending", {})
-        pool = self.__dict__.setdefault("_pool", cf.ThreadPoolExecutor(32))
-        fut = pend.get(id(ws))
+        fut = self._pending.get(id(ws))
         if fut is None:
-            fut = pool.submit(ws.receive_json)
-            pend[id(ws)] = fut
+            fut = self._pool.submit(self._receive_data, ws)
+            self._pending[id(ws)] = fut
         r = fut.result(timeout=timeout)       # cf.TimeoutError keeps the future pending
-        pend.pop(id(ws), None)
+        self._pending.pop(id(ws), None)
         return r
 
     def _recv_until(self, p, ws, version: int | None, timeout: float = 15.0):
@@ -442,8 +451,6 @@ class SynEnv:
                 f = self._recv(ws, timeout)
             except cf.TimeoutError:
                 return False
-            if f.get("type") == "ping":
-                continue
             self.frames.append((p, json.dumps(f, ensure_ascii=False), self.snap()))
             if f.get("type") == "state":
                 vers[id(ws)] = max(vers.get(id(ws), -1), f["payload"]["version"])
@@ -458,8 +465,6 @@ class SynEnv:
                     f = self._recv(ws, quiet)
                 except cf.TimeoutError:
                     break
-                if f.get("type") == "ping":
-                    continue
                 self.frames.append((p, json.dumps(f, ensure_ascii=False), self.snap()))
                 if f.get("type") == "state":
                     vers = self.__dict__.setdefault("_ver", {})

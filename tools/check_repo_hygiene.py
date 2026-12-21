@@ -24,7 +24,8 @@ FORBIDDEN_SUFFIXES = (".zip", ".7z", ".rar", ".tar", ".tgz", ".gz", ".bz2", ".xz
                       ".db", ".sqlite", ".sqlite3", ".db-wal", ".db-shm", ".pem", ".key",
                       ".sqlite-wal", ".sqlite-shm", ".sqlite3-wal", ".sqlite3-shm", ".db-journal",
                       ".sqlite-journal", ".sqlite3-journal", ".dump", ".backup", ".pfx", ".p12", ".jks",
-                      ".log", ".har")
+                      ".log", ".har", ".dpapi", ".ppk", ".kdbx", ".pgpass", ".pgdump",
+                      ".trace", ".mp4", ".webm")
 MANIFEST_FILE = f"{SCENARIO_ROOT}/PUBLIC_MANIFEST.sha256"
 # 테스트 전용 합성 시나리오(실제 본편 아님). 이 폴더 아래의 scenario.json / variants/<N>.json 만 허용한다 (소문자 기준, 명시적 목록).
 SYNTHETIC_FIXTURE_ROOTS = ("backend/tests/fixtures/scenarios/syn-location",)
@@ -79,7 +80,9 @@ def check_paths(files: list[str], allow: set[str]) -> list[str]:
         if (name.endswith(".env") or ".env." in name) and not name.endswith(".env.example"):
             problems.append(f"환경 파일: {f}")
         if (any(part in parts for part in (".gcloud", "secrets", "migration-backups", "pgdata", "test-results"))
-                or name in ("id_rsa", "id_ed25519")
+                or name in ("id_rsa", "id_ed25519", ".netrc", ".envrc", "pgpass.conf",
+                            ".pg_service.conf", "storagestate.json")
+                or ".tfstate" in name or (name.startswith("auth-state") and name.endswith(".json"))
                 or (name.endswith(".json") and any(marker in name for marker in
                     ("credentials", "service_account", "service-account", "serviceaccount", "gcp-key", "firebase-adminsdk")))):
             problems.append("인증 정보 또는 로컬 전용 경로 감지")

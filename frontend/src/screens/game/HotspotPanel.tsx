@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ApiError } from '../../api/client.ts'
 import { loadTextInvestigate, saveTextInvestigate } from '../../api/session.ts'
 import type { EvidenceCardDTO, HotspotObjectDTO, InvestigationDTO, InvestigationLocationDTO, StateDTO } from '../../api/types.ts'
 import { GameImage, ZoomMap } from '../../components/GameImage.tsx'
 import { ShareSheet } from '../../components/ShareSheet.tsx'
-import { consentLabel } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { Badge, Banner, Button, Card, Icon, Sheet } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
@@ -12,13 +11,45 @@ import { EvidenceClaim } from './EvidenceClaim.tsx'
 import { rectStyle } from './hotspot.ts'
 import { LockBadge, PuzzleList } from './PuzzleList.tsx'
 import { PuzzleSheet } from './PuzzleSheet.tsx'
-import { READY_PANEL_ID } from './ReadyPanel.tsx'
+import { jumpToStep } from './jumpToStep.ts'
 import './investigation.css'
 
 type Pending = { kind: 'location'; locId: string } | { kind: 'object'; locId: string; ref: string }
 
+// 서버에서 이번 라운드에 공개한 정보만 사용한다. 퍼즐은 발견 후 다시 열어도 기회를 쓰지 않는다.
+function placeStatus(place: InvestigationLocationDTO, disabled: boolean) {
+  if (!place.visited) return disabled ? '입장 불가' : '조사 가능'
+  const detail = place.detail
+  if (!detail) return '다녀옴'
+  return detail.objectsLeft > 0 && detail.objects.some((o) => !o.checked && !o.puzzleRef)
+    ? `조사 중 · ${detail.objectsLeft}회 남음` : '조사 완료'
+}
+
+function PlaceCard({ place, token, disabled, selected, choose }: {
+  place: InvestigationLocationDTO
+  token: string
+  disabled: boolean
+  selected: boolean
+  choose: (place: InvestigationLocationDTO) => void
+}) {
+  const statusId = useId()
+  return (
+    <li className="hs-place" data-visited={place.visited} data-selected={selected}>
+      {/* 재시도 버튼과 선택 버튼을 중첩하지 않는다. 선택 영역은 미리보기까지 덮는다. */}
+      {place.image && (
+        <GameImage image={place.image} token={token} fallbackAlt={`${place.name} 미리보기`} zoomable={false} />
+      )}
+      <button type="button" className="hs-place-button" disabled={disabled} aria-label={place.name}
+        aria-describedby={statusId} onClick={() => choose(place)}>
+        <strong>{place.name}</strong>
+        <span id={statusId}>{selected ? '선택됨' : placeStatus(place, disabled)}</span>
+      </button>
+    </li>
+  )
+}
+
 /**
- * 평면도 → 장소 → 오브젝트 → 결과. 부르는 쪽이 라운드마다 key 를 바꿔 새로 마운트하므로
+ * 장소 카드 → 장소 → 오브젝트 → 결과. 부르는 쪽이 라운드마다 key 를 바꿔 새로 마운트하므로
  * 여기의 상태(열린 장소·확인창·결과 시트)는 라운드를 넘어가지 않는다.
  * 조사 전 오브젝트는 모두 같은 모양으로 그린다.
  */
@@ -55,8 +86,7 @@ export function HotspotPanel({
   const headRef = useRef<HTMLHeadingElement>(null)
   const moved = useRef(false)
   const [textMode, setTextMode] = useState(loadTextInvestigate)
-  // 그림을 불러오지 못한 장소는 목록을 자동으로 보인다.
-  const [brokenImage, setBrokenImage] = useState(false)
+  const [showGuide, setShowGuide] = useState(false)
   // 투명 영역을 눌렀는데 살펴볼 수 없을 때의 안내 (어느 장소에서 눌렀는지).
   const [refused, setRefused] = useState<string | null>(null)
 
@@ -81,12 +111,11 @@ export function HotspotPanel({
   const round = inv.roundNo ?? (state.investigationLog ?? []).filter((r) => r.roundIndex < roundIndex).length + 1
   const noPlaces = inv.chargesLeft <= 0
   const noObjects = (detail?.objectsLeft ?? 0) <= 0
-  const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
 
   useEffect(() => {
     if (!moved.current) return
     headRef.current?.focus({ preventScroll: true })
-    headRef.current?.scrollIntoView?.({ block: 'nearest' })
+    jumpToStep('.gm-panel:not([hidden]) .hs-panel')
   }, [openId])
 
   const goTo = (id: string | null) => {
@@ -94,7 +123,6 @@ export function HotspotPanel({
     moved.current = true
     setResultRef(null)
     setRefused(null)
-    setBrokenImage(false)
     setLocId(id)
   }
   const ask = (p: Pending) => {
@@ -114,13 +142,13 @@ export function HotspotPanel({
       setResultRef(o.ref)
     } else ask({ kind: 'object', locId: location.id, ref: o.ref })
   }
-  const showList = textMode || brokenImage || !detail?.image
   const toggleText = () => {
     saveTextInvestigate(!textMode)
     setTextMode(!textMode)
   }
   // 투명 영역은 비활성 표시가 없으므로, 살펴볼 수 없으면 누를 때 알려 준다.
   const hit = (o: HotspotObjectDTO) => {
+    if (act.busy) return
     if (objectDisabled(o)) {
       setRefused(paused ? '게임이 일시정지 중이라 지금은 살펴볼 수 없습니다.' : '이 장소의 남은 조사 횟수가 없습니다.')
       return
@@ -128,8 +156,8 @@ export function HotspotPanel({
     setRefused(null)
     chooseObject(o)
   }
-  const locationDisabled = (l: InvestigationLocationDTO) => !l.visited && (noPlaces || paused)
-  const objectDisabled = (o: HotspotObjectDTO) => !o.checked && !puzzleOf(o) && (noObjects || paused)
+  const locationDisabled = (l: InvestigationLocationDTO) => act.busy || (!l.visited && (noPlaces || paused))
+  const objectDisabled = (o: HotspotObjectDTO) => act.busy || (!o.checked && !puzzleOf(o) && (noObjects || paused))
 
   const pendingLoc = pending ? (inv.locations.find((l) => l.id === pending.locId) ?? null) : null
   const pendingObj = pending?.kind === 'object' ? (pendingLoc?.detail?.objects.find((o) => o.ref === pending.ref) ?? null) : null
@@ -139,7 +167,7 @@ export function HotspotPanel({
 
   const confirm = async () => {
     const p = pending
-    if (!p || act.busy) return
+    if (!p || act.busy || !asking || paused || pendingLeft <= 0) return
     setPending(null)
     onStale?.(false)
     const at = ++nav.current
@@ -165,34 +193,50 @@ export function HotspotPanel({
   }
   const canShare = state.room.status === 'RUNNING' && !paused
 
-  const goReady = () => document.getElementById(READY_PANEL_ID)?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
-
-  const siteMap = inv.siteMap
-  const mapped = inv.locations.filter((l) => l.mapArea)
+  const selectedLocation = asking && pending?.kind === 'location' ? pending.locId : null
+  const objects = detail && (
+    <ul className="hs-list" aria-label="오브젝트 목록">
+      {detail.objects.map((o) => {
+        const puzzle = puzzleOf(o)
+        const selected = (asking && pending?.kind === 'object' && pending.ref === o.ref) || resultRef === o.ref
+        return (
+          <li key={o.ref}>
+            <Button block className="hs-item" data-selected={selected} disabled={objectDisabled(o)} onClick={() => hit(o)}>
+              <span><Tm text={o.label} /></span>
+              {puzzle ? <LockBadge solved={puzzle.solved} /> : o.checked ? (
+                <Badge tone="ok"><Icon name="check" size={14} /> 확인함</Badge>
+              ) : (
+                <span className="inv-sub" aria-hidden="true">{selected ? '선택됨' : '미조사'}</span>
+              )}
+            </Button>
+            {!puzzle && !o.checked && o.checkedBefore && <p className="inv-why">지난 수사에서 확인한 적이 있습니다.</p>}
+          </li>
+        )
+      })}
+    </ul>
+  )
 
   return (
-    <section aria-label="현장 조사">
-      <Card>
-        <div className="inv-head">
+    <section className="hs-panel" aria-label="현장 조사">
+      <header>
+        <div className="hs-head">
           {location && detail ? (
             <>
-              <h2 ref={headRef} tabIndex={-1}>{location.name}</h2>
-              <p className="hs-round">{phase?.title}</p>
-              <p className="hs-left" aria-live="polite">이 장소에서 남은 오브젝트 {Math.max(0, detail.objectsLeft)}개</p>
-              <Button onClick={() => goTo(null)}>
-                <Icon name="map" /> 평면도로
+              <div>
+                <h2 ref={headRef} tabIndex={-1}>{location.name}</h2>
+                <p className="hs-left" aria-live="polite">이 장소에서 남은 오브젝트 {Math.max(0, detail.objectsLeft)}개</p>
+              </div>
+              <Button small onClick={() => goTo(null)}>
+                장소 목록으로
               </Button>
             </>
           ) : (
-            <>
-              <h2 ref={headRef} tabIndex={-1}>현장 조사</h2>
-              <p className="hs-left" aria-live="polite">
+            <div>
+              <h2 ref={headRef} tabIndex={-1} className="hs-left" aria-live="polite">
                 {round}차 수사 · 남은 장소 {Math.max(0, inv.chargesLeft)}곳
-              </p>
-              <p className="inv-sub">
-                장소에 들어가면 장소 조사 1회를 쓰고, 그 안에서 {inv.objectsPerLocation ?? 3}곳까지 살펴볼 수 있습니다. 남은 기회는 다음 라운드로 이월되지 않습니다.
-              </p>
-            </>
+              </h2>
+              <p className="inv-sub">장소당 최대 {inv.objectsPerLocation ?? 3}개 조사</p>
+            </div>
           )}
         </div>
         {paused && <Banner tone="warn">게임이 일시정지 중입니다. 재개된 뒤 조사할 수 있습니다. 이미 확인한 것은 다시 볼 수 있습니다.</Banner>}
@@ -201,18 +245,21 @@ export function HotspotPanel({
         {act.busy && <p className="inv-why" role="status">조사하는 중...</p>}
         {act.error && <Banner tone="error">{act.error}</Banner>}
         {share.error && !resultObj && <Banner tone="error">{share.error}</Banner>}
-      </Card>
+      </header>
 
       {location && detail ? (
-        <Card key={location.id} className="cf-enter">
-          <Button small className="hs-textmode" aria-pressed={textMode} onClick={toggleText}>
-            글로 조사하기
-          </Button>
-          {detail.image && !textMode && (
-            <p className="inv-sub">그림에서 살펴보고 싶은 곳을 누르세요. 키보드나 화면 읽기를 쓰면 &apos;글로 조사하기&apos;를 켜세요.</p>
-          )}
+        <div key={location.id} className="cf-enter">
           {detail.image && (
-            <ZoomMap image={detail.image} token={token} name={`${location.name} 그림`} onFail={setBrokenImage}>
+            <div className="hs-mode">
+              <p className="inv-sub">그림이나 목록에서 살펴볼 곳을 고르세요.</p>
+              <Button small className="hs-textmode" aria-pressed={textMode} onClick={toggleText}>
+                목록 먼저 보기
+              </Button>
+            </div>
+          )}
+          {textMode && objects}
+          {detail.image && (
+            <ZoomMap image={detail.image} token={token} name={`${location.name} 그림`}>
               {/* 아무 표시도 그리지 않는다. 뒤에 그린 것이 위이므로 큰 것부터 놓는다. */}
               {[...detail.objects]
                 .sort((a, b) => b.w * b.h - a.w * a.h)
@@ -222,72 +269,27 @@ export function HotspotPanel({
             </ZoomMap>
           )}
           {refused && <Banner tone="warn">{refused}</Banner>}
-          {showList && (
-            <>
-              <h3 className="hs-list-title">살펴볼 곳 목록</h3>
-              <ul className="hs-list" aria-label="오브젝트 목록">
-                {detail.objects.map((o) => {
-                  const puzzle = puzzleOf(o)
-                  return (
-                    <li key={o.ref}>
-                      <Button block className="hs-item" disabled={objectDisabled(o)} onClick={() => chooseObject(o)}>
-                        <span><Tm text={o.label} /></span>
-                        {puzzle ? (
-                          <LockBadge solved={puzzle.solved} />
-                        ) : (
-                          o.checked && (
-                            <Badge tone="ok">
-                              <Icon name="check" size={14} /> 확인함
-                            </Badge>
-                          )
-                        )}
-                      </Button>
-                      {!puzzle && !o.checked && o.checkedBefore && <p className="inv-why">지난 수사에서 확인한 적이 있습니다.</p>}
-                    </li>
-                  )
-                })}
-              </ul>
-            </>
-          )}
-        </Card>
+          {!textMode && objects}
+        </div>
       ) : (
-        <Card key="map" className="cf-enter">
-          {siteMap && mapped.length > 0 && (
-            <ZoomMap image={siteMap} token={token} name="평면도">
-              {mapped.map((l) => (
-                <button
-                  key={l.id}
-                  type="button"
-                  className="hs-spot"
-                  style={rectStyle(l.mapArea!)}
-                  disabled={locationDisabled(l)}
-                  aria-label={l.visited ? `${l.name}, 다녀옴` : l.name}
-                  onClick={() => chooseLocation(l)}
-                >
-                  <span className="hs-spot-name">{l.name}</span>
-                  {l.visited && <span className="hs-spot-mark">✓ 다녀옴</span>}
-                </button>
-              ))}
-            </ZoomMap>
-          )}
-          <h3 className="hs-list-title">장소 목록</h3>
-          <ul className="hs-list" aria-label="장소 목록">
+        <div key="places" className="cf-enter">
+          <ul className="hs-places" aria-label="장소 목록">
             {inv.locations.map((l) => (
-              <li key={l.id}>
-                {l.image && <GameImage image={l.image} token={token} fallbackAlt={`${l.name} 미리보기`} />}
-                <Button block className="hs-item" disabled={locationDisabled(l)} onClick={() => chooseLocation(l)}>
-                  <span>{l.name}</span>
-                  {l.visited && (
-                    <Badge tone="ok">
-                      <Icon name="check" size={14} /> 다녀옴
-                    </Badge>
-                  )}
-                </Button>
-                {l.description && <p className="inv-why"><Tm text={l.description} /></p>}
-              </li>
+              <PlaceCard key={l.id} place={l} token={token} disabled={locationDisabled(l)}
+                selected={selectedLocation === l.id} choose={chooseLocation} />
             ))}
           </ul>
-        </Card>
+          <details className="hs-guide" open={showGuide} onToggle={(event) => setShowGuide(event.currentTarget.open)}>
+            <summary>장소 설명과 조사 규칙</summary>
+            <p>처음 입장할 때 장소 조사 1회를 씁니다. 남은 기회는 다음 라운드로 이월되지 않습니다.</p>
+            {showGuide && inv.locations.filter((l) => l.description || l.image).map((l) => (
+              <div key={l.id}>
+                <strong>{l.name}</strong>
+                {l.description && <p><Tm text={l.description} /></p>}
+              </div>
+            ))}
+          </details>
+        </div>
       )}
 
       <PuzzleList
@@ -306,7 +308,6 @@ export function HotspotPanel({
           <Button onClick={onOpenBoard}>
             <Icon name="file" /> 증거함 열기
           </Button>
-          {consent && <Button onClick={goReady}>&apos;{consentLabel(state)}&apos; 버튼으로 이동</Button>}
         </div>
       </Card>
 
@@ -314,12 +315,13 @@ export function HotspotPanel({
         {pending && (
           <div className="inv-confirm">
             <p className="inv-confirm-name">{pending.kind === 'object' ? pendingObj?.label : pendingLoc?.name}</p>
+            {pending.kind === 'location' && pendingLoc?.description && <p><Tm text={pendingLoc.description} /></p>}
             <p>
               {pending.kind === 'object'
                 ? '조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 결과를 다시 보는 것은 무료입니다.'
                 : '장소 조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 다시 들어가는 것은 무료입니다.'}
             </p>
-            {pendingObj?.checkedBefore && <p>지난 수사에서 확인한 곳입니다. 이번 라운드에 다시 살펴보면 조사 1회를 씁니다.</p>}
+            {pendingObj?.checkedBefore && <p>지난 수사에서 확인한 곳입니다. 라운드에 따라 조사 결과가 달라질 수 있습니다.</p>}
             <p className="inv-after">
               남은 기회 {pendingLeft}회 → {Math.max(0, pendingLeft - 1)}회
             </p>

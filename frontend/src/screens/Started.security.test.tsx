@@ -184,8 +184,9 @@ describe('투표', () => {
 
   it('본인은 후보에 표시되지 않고, 임시 지목이나 타인 선택은 없다', () => {
     mount(voteState(false))
-    expect(html()).not.toContain('인물2 선택') // c2 = 나
-    expect(html()).toContain('인물3 선택')
+    expect(html()).not.toContain('참가자2(인물2) 선택')
+    expect(screen.queryByRole('radio', { name: /인물2/ })).toBeNull() // c2 = 나
+    expect(html()).toContain('참가자3(인물3) 선택')
     expect(html()).toContain('2 / 5명 제출')
   })
 

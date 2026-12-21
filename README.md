@@ -1,10 +1,69 @@
 # CRIME FILE
 
-4~6명이 각자 스마트폰으로 참여하는 대면 추리 게임이다. 방을 만들고 초대 링크나 QR 코드로 모인 뒤 역할 확인, 조사, 토론, 투표, 결과 공개를 진행한다. 개인 메모와 증거 보드, 이미지·핫스폿 조사, 퍼즐, 재접속을 지원한다.
+[![비 내리는 밤, 책상 위에 놓인 CRIME FILE 사건철](docs/showcase/cover.webp)](https://crime-file-1023211384634.asia-northeast3.run.app/)
 
-## 현재 구조
+**같은 사건을 보지만, 각자 아는 사실은 다릅니다.** 4~6명이 한자리에 모여 각자의 스마트폰으로 역할을 맡고, 현장을 조사하고, 토론을 거쳐 투표하는 추리 게임입니다. 에피소드마다 지원 인원이 다릅니다.
 
-React와 TypeScript로 만든 화면이 FastAPI에 HTTP 요청을 보내고 WebSocket으로 변경을 받는다. 서버가 시간과 상태 전이를 관리한다. API와 소켓은 같은 사용자별 뷰를 사용하고 비공개 이미지 요청은 서버가 권한을 확인한다. 방장에게도 같은 기준을 적용한다.
+[서비스 열기](https://crime-file-1023211384634.asia-northeast3.run.app/) · [로컬 실행](#로컬에서-시작하기) · [검증 기록](docs/RELEASE_CHECKS.md) · [운영 매뉴얼](docs/V1_OPERATIONS.md)
+
+> 링크는 실제 v1.0 운영 서비스입니다. 이 브랜치는 [v1.1 플레이 개선 후보](docs/V11_PLAYTEST.md)이며 운영 반영 전입니다. 개발·자동화 테스트에는 저장소의 합성 자료를 사용하세요.
+
+## 플레이 경험
+
+<p align="center">
+  <img src="docs/showcase/home.png" width="30%" alt="모바일 사건 목록과 참가 화면">
+  <img src="docs/showcase/episode.png" width="30%" alt="연습용 사건 소개">
+  <img src="docs/showcase/create.png" width="30%" alt="인원 선택과 방 만들기">
+</p>
+
+세 화면은 합성 소개 자료로 실행한 Chrome 390px 화면입니다. [모바일 홍보 이미지](docs/showcase/vertical.webp)와 [이미지 설계 기준](docs/VISUAL_ASSETS.md)도 볼 수 있습니다.
+
+1. **방과 역할** — QR 또는 링크로 참가합니다. 각자 자기 역할과 비밀만 읽습니다. 방장도 다른 사람의 역할을 열람할 수 없습니다.
+2. **조사와 토론** — 이미지 카드를 눌러 장소를 선택하고 그림이나 목록으로 사물을 조사합니다. 제한된 기회 안에서 퍼즐을 풉니다. 공개할 증거를 골라 공유합니다. 개인 메모는 다른 참가자와 분리됩니다.
+3. **진술과 투표** — 범인만 거짓말할 수 있습니다. 다른 참가자는 먼저 밝히지 않은 비밀도 직접 질문을 받으면 사실대로 답합니다. 최종 투표를 마치면 서버가 정한 순서에 따라 결과가 공개됩니다.
+
+### v1.1 모바일 화면
+
+<p>
+  <img src="docs/showcase/v11-places.png" width="30%" alt="두 열로 배치된 조사 장소 여섯 곳">
+  <img src="docs/showcase/v11-inside.png" width="30%" alt="그림과 목록으로 조사하는 장소 내부">
+  <img src="docs/showcase/v11-discussion.png" width="30%" alt="하단에 고정된 회의 완료 버튼과 동의 인원">
+</p>
+
+합성 4인 방의 Chrome 화면입니다. 390×844에서 여섯 장소를 나열한 페이지가 4,414px에서 1,814px로 짧아졌습니다. [카드 이동, 익명 숙지와 전후 화면](docs/V11_PLAYTEST.md)에서 측정 조건과 이미지 로딩 비용을 확인할 수 있습니다.
+
+## 시스템 구조
+
+React · TypeScript · Vite / FastAPI · Pydantic v2 / PostgreSQL 17 · psycopg / Docker · Cloud Run
+
+~~~mermaid
+flowchart LR
+    U["스마트폰 4~6대"] -->|HTTPS| A
+    U <-->|WSS| W
+    subgraph R["Cloud Run · 단일 프로세스"]
+      A["React 정적 파일 · FastAPI"]
+      W["WebSocket 연결 관리"]
+      V["참가자별 응답과 이미지 권한"]
+      E["게임 엔진 · 서버 시계"]
+      A --> V
+      W --> V
+      V <--> E
+    end
+    E <-->|트랜잭션| D[("Neon PostgreSQL")]
+    V -->|읽기 전용| B["비공개 시나리오 저장소"]
+    S["Secret Manager"] --> R
+~~~
+
+### 설계에서 해결한 문제
+
+| 문제 | 설계와 확인 방법 |
+|---|---|
+| 같은 방에 공개 상태와 개인 상태가 공존한다 | HTTP와 소켓에서 같은 [참가자별 뷰](backend/app/views)를 사용합니다. [이미지 권한 검사](backend/app/services/asset_access.py)를 파일 읽기보다 먼저 수행합니다. 합성 표식으로 응답·소켓·화면을 검사합니다. |
+| 두 사람이 동시에 조사하거나 투표한다 | PostgreSQL의 [방 행 잠금](backend/app/db/postgres.py)으로 같은 방의 쓰기 순서를 정합니다. 트랜잭션 안에서 현재 단계와 요청을 다시 검사합니다. [경합 테스트](backend/tests/postgres/test_races.py)로 상태를 확인합니다. |
+| 스마트폰이 잠들거나 연결이 바뀐다 | [클라이언트](frontend/src/hooks/useRoomState.ts)는 연결이 끊기면 주기적 조회를 병행하고 재접속을 시도합니다. 서버가 보관한 상태와 시각으로 돌아옵니다. 기기를 바꿀 때는 개인 복구 코드가 필요합니다. |
+| 저장소를 바꾸면서 진행 순서를 지켜야 한다 | SQLite 스냅샷을 보존하고 시험 이전을 롤백한 뒤 13개 게임 테이블의 값과 순번을 대조합니다. [이전·복구 절차](docs/POSTGRESQL.md)는 앱 계정과 이전 계정을 분리합니다. |
+
+### 저장소 안내
 
 | 위치 | 담당 범위 |
 |---|---|
@@ -17,9 +76,8 @@ React와 TypeScript로 만든 화면이 FastAPI에 HTTP 요청을 보내고 WebS
 | `backend/app/scenario`, `backend/scenarios` | 로더·스키마·검증기와 공개 허용 예시 |
 | `backend/tests`, `frontend/src/**/*.test.*`, `tools/browser_e2e` | 합성 자료, 회귀 검사, 브라우저 재현 도구 |
 | `compose.yaml`, `deploy/postgres` | 로컬 Docker 개발 및 PostgreSQL 검사 |
-| `deploy/windows`, `deploy/systemd`, `deploy/cloud` | 기존 Windows·Linux VM 실행 경로. VM용 구성 일부는 로컬 작업본에만 있다 |
+| `deploy/windows`, `deploy/systemd`, `deploy/cloud` | Windows 예비 운영과 독립 Linux VM용 실행 경로 |
 | `tools`, `docs` | 작성 키트, 저장소 검사, 설계·계약·운영 문서 |
-| `archive/prototype` | 로컬에 보존한 초기 Node.js 버전. 현행 서비스 실행과 배포에서 제외 |
 
 [설계](docs/DESIGN.md)와 [시나리오 가이드](docs/SCENARIO_GUIDE.md), [스키마 변경 이력](docs/SCHEMA_CHANGELOG.md), [Git 위생 정책](docs/HYGIENE.md)을 함께 참고한다. 과거 단계 문서의 번호가 현재 DB 작업의 번호와 겹치므로 제목으로 구분한다.
 
@@ -72,6 +130,8 @@ docker compose ps
 
 ## 테스트
 
+v1.1 기준판은 Linux와 Windows 보완 검사를 합쳐 백엔드 1,634개 항목을 확인했습니다. 마지막 UI 변경 후에는 Windows에서 프런트엔드 437건과 동시 진행·조사 한도 등 백엔드 8건을 확인했습니다. [환경별 결과와 한계](docs/V11_PLAYTEST.md)를 참고하세요.
+
 루트에서 아래 명령을 실행한다. PostgreSQL 도구는 매번 별도 Docker 인스턴스를 만들고 종료한다. 운영 DB 주소는 테스트에 쓰지 않는다.
 
 ```powershell
@@ -80,6 +140,7 @@ backend\.venv\Scripts\python.exe tools/check_repo_hygiene.py --history
 cd backend
 .\.venv\Scripts\python.exe -m pytest -ra
 .\.venv\Scripts\python.exe -m app.scenario.schema --check
+.\.venv\Scripts\python.exe -m app.scenario.validate scenarios
 cd ..\frontend
 npm run test
 npm run lint
@@ -90,7 +151,7 @@ backend\.venv\Scripts\python.exe tools/audit_secrets.py --history --dist
 
 일반 pytest에서 PG 전용 검사는 격리 주소가 없으면 건너뛴다. Caddy 설정 검사는 PATH나 `CADDY_BIN`이 필요하다. 기본 린터는 Oxlint다. [실제 브라우저 검사 안내](tools/browser_e2e/README.md)를 별도로 관리한다.
 
-## PostgreSQL 이전과 클라우드 운영 준비
+## PostgreSQL 이전과 클라우드 배포
 
 [이전·복구 절차](docs/POSTGRESQL.md)를 따라 먼저 시험 이전을 실행한다. Compose 개발 구성은 FastAPI와 Caddy를 분리한다. 운영용 이미지는 React 빌드를 FastAPI에서 제공하며 시나리오와 비밀값은 런타임에 주입한다.
 
@@ -102,22 +163,15 @@ docker build --target production -f deploy/postgres/Dockerfile -t crime-file:v1 
 
 배포를 진행할 때는 다음 순서를 따른다.
 
-1. `crime-file-app` 프로젝트와 서울 리전만 대상으로 생성할 자원과 예상 비용을 확인하고 승인을 받는다.
+1. 대상 프로젝트와 리전을 고정하고 생성할 자원과 예상 비용을 확인하고 승인을 받는다.
 2. 빌드 허용 목록으로 단일 서비스용 이미지를 만들고, React 빌드만 FastAPI에서 제공한다. 단일 워커로 `0.0.0.0:$PORT`에서 실행하고 비공개 자료는 별도 읽기 전용 저장소를 사용한다. 현재 Compose 이미지를 그대로 배포하지 않는다.
 3. 직접 연결로 시험 이전·백업·본이전을 진행한다. 운영 계정에는 게임에 필요한 권한만 부여한다. Secret Manager의 풀링 URL과 기존 서버 키만 런타임에 연결한다.
 4. 검증한 이미지의 다이제스트를 기준으로 Cloud Run에 새 리비전을 만들고 HTTPS 원점을 설정한다. 초기 인스턴스 범위는 0~1이다. 장시간 소켓 재접속과 타이머, 휴면 복귀, 초대 링크와 QR, 사용자별 권한을 배포 후 검증한다.
-5. 업데이트할 때도 같은 검사를 하고 트래픽을 전환한다. 장애 시 DB 호환성을 먼저 확인하고 이전 리비전으로 복구한다. 저장소 루트를 통째로 업로드하지 않는다.
+5. 업데이트할 때도 같은 검사를 하고 트래픽을 전환한다. 장애 시 DB 호환성을 먼저 확인하고 검증된 정상 운영 리비전이 있을 때만 트래픽을 복구한다. 저장소 루트를 통째로 업로드하지 않는다.
 
-## 운영 로드맵
+## 운영 한계와 다음 단계
 
-v1.0은 실제 4인 게임 진행, 재접속, 정보 보호, 백업과 장애 시 복구에 집중한다. 첫 주말 실사용 이후 다음 순서로 진행한다.
-
-1. 동시 접속자와 방 수를 늘리며 부하를 측정한다.
-2. API 응답 시간과 PostgreSQL 쿼리를 개선한다.
-3. 서버 중단과 네트워크 장애에 대한 복구 훈련을 진행한다.
-4. GitHub Actions 기반 테스트와 배포를 자동화한다.
-5. 비공개 정보가 남지 않도록 로그·메트릭·장애 알림을 구성한다.
-6. Cloud Run 실제 사용량과 비용을 분석한다.
-7. 플레이 피드백을 바탕으로 사용성을 개선한다.
-
-AI 관련 기능은 현 개발 계획에서 제외한다. 향후 실사용에서 구체적인 필요가 확인될 때 재검토한다.
+- 실시간 접속 목록은 프로세스 메모리에 있습니다. 현재 운영은 단일 인스턴스를 전제로 하며 수평 확장 전에는 인스턴스 간 동기화가 필요합니다.
+- 장시간 연결 만료, 휴면 후 첫 접속과 실제 스마트폰의 네트워크 전환은 [현장 체크리스트](docs/WEEKEND_QA.md)로 확인합니다. 클라우드와 예비 PC의 진행 상황은 자동 동기화되지 않습니다.
+- GitHub Actions는 검사만 수행합니다. 배포에는 별도 검증과 승인이 필요합니다. 공개 저장소에는 본편 패키지와 운영 데이터가 없습니다.
+- 주말 피드백을 바탕으로 관측 지표, 부하 기준선, API와 DB 최적화, 복구 훈련, 승인형 배포 자동화, 비용 분석, 정량적 성과 기록 순으로 진행합니다. [후속 계획](docs/V1_OPERATIONS.md#주말-이후-순서)을 참고하세요.

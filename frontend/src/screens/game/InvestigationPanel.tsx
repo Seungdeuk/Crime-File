@@ -3,13 +3,12 @@ import { ApiError } from '../../api/client.ts'
 import type { EvidenceCardDTO, InvestigationLocationDTO, SealedCardDTO, StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { ShareSheet } from '../../components/ShareSheet.tsx'
-import { consentLabel } from '../../game/names.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
 import { Badge, Banner, Button, Card, Icon, Sheet, SkeletonShape } from '../../ui/index.tsx'
 import { Tm } from '../../ui/TimeText.tsx'
+import { NameText } from '../../ui/NameHighlight.tsx'
 import { FoundEvidence } from './FoundEvidence.tsx'
 import { HotspotPanel } from './HotspotPanel.tsx'
-import { READY_PANEL_ID } from './ReadyPanel.tsx'
 import './investigation.css'
 
 /** `roundIndex` 는 조사 버튼을 누른 시점의 라운드. 그 사이 라운드가 넘어가면 서버가 stale_round 로 거절한다. */
@@ -88,7 +87,6 @@ export function InvestigationPanel({
   const roundIndex = phase?.roundIndex ?? 0
   const mine: EvidenceCardDTO[] = (state.evidence?.mine ?? []).map((c) => (justShared.has(c.ref) ? { ...c, shared: true } : c))
   const places = state.evidence?.places ?? []
-  const siteMap = state.images?.siteMap
   // 증거는 한 곳에만 보여 준다: 아래 장소 목록에 나오지 않는 이번 라운드 증거만 위에 따로 모은다.
   const listed = new Set(
     inv.locations.flatMap((loc) =>
@@ -96,7 +94,6 @@ export function InvestigationPanel({
     ),
   )
   const unlisted = roundTitle ? mine.filter((c) => c.acquiredRound === roundTitle && !listed.has(c.ref)) : []
-  const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
   const shareProps = { onShare: state.room.status === 'RUNNING' && !paused ? setShareTarget : undefined }
   const doShare = async (card: EvidenceCardDTO) => {
     setShareTarget(null)
@@ -118,12 +115,6 @@ export function InvestigationPanel({
     }
     // 본문은 여기서 한 번 만들고, 네트워크 재시도는 같은 requestId·본문을 다시 보낸다 (api/client.ts post).
     if (await act.run('/investigate', { roundIndex: p.roundIndex, ...target }, stale)) setDone(true)
-  }
-
-  const goReady = () => {
-    const el = document.getElementById(READY_PANEL_ID)
-    if (el && typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    else window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })
   }
 
   return (
@@ -156,16 +147,6 @@ export function InvestigationPanel({
         {share.error && <Banner tone="error">{share.error}</Banner>}
       </Card>
 
-      {isLocation && siteMap && (
-        <Card>
-          <h3 className="inv-map-title">
-            <Icon name="map" /> 전체 현장 배치도
-          </h3>
-          <p className="inv-sub">그림을 누르면 크게 보고 확대할 수 있습니다.</p>
-          <GameImage image={siteMap} token={token} fallbackAlt="전체 현장 배치도" />
-        </Card>
-      )}
-
       {unlisted.length > 0 && (
         <Card className="inv-new">
           <h3>이번 라운드에 새로 얻은 증거</h3>
@@ -181,7 +162,7 @@ export function InvestigationPanel({
             <li key={loc.id}>
               <Card className="inv-loc">
                 <div className="inv-loc-head">
-                  <h3>{loc.name}</h3>
+                  <h3><NameText text={loc.name} /></h3>
                   {isLocation && (
                     <Badge tone={loc.visited ? 'ok' : 'default'}>
                       <span className="inv-state">
@@ -233,7 +214,7 @@ export function InvestigationPanel({
                         <li key={c.ref} className="inv-sealed">
                           <div className="inv-sealed-head">
                             <Icon name={c.opened ? 'file' : 'lock'} />
-                            <span className="inv-sealed-title">{c.title}</span>
+                            <span className="inv-sealed-title"><NameText text={c.title} /></span>
                             {c.opened && <Badge tone="ok">열람함</Badge>}
                           </div>
                           {!c.opened && <p className="inv-sealed-teaser"><Tm text={c.teaser} /></p>}
@@ -269,7 +250,6 @@ export function InvestigationPanel({
           <Button onClick={onOpenBoard}>
             <Icon name="file" /> 증거함 열기
           </Button>
-          {consent && <Button onClick={goReady}>&apos;{consentLabel(state)}&apos; 버튼으로 이동</Button>}
         </div>
       </Card>
 
@@ -278,7 +258,7 @@ export function InvestigationPanel({
       <Sheet open={pending !== null} onClose={closeSheet} title={pending?.kind === 'card' ? '이 증거를 열까요?' : '이 장소를 조사할까요?'}>
         {pending && (
           <div className="inv-confirm">
-            <p className="inv-confirm-name">{pending.kind === 'location' ? pending.loc.name : `${pending.card.title} (${pending.place})`}</p>
+            <p className="inv-confirm-name"><NameText text={pending.kind === 'location' ? pending.loc.name : `${pending.card.title} (${pending.place})`} /></p>
             <p>
               {pending.kind === 'location'
                 ? '확정 후 변경할 수 없고 조사 기회 1회가 사용됩니다. 같은 라운드에 같은 장소를 다시 보는 것은 무료입니다.'

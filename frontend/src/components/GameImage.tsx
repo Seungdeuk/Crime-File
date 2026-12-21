@@ -259,7 +259,7 @@ export function ZoomMap({ image, token, name, children, onFail }: { image: Image
   if (failed) {
     return (
       <div className="gi-fail" role="status">
-        <p>{IMAGE_FAIL_TEXT} 아래 목록에서도 고를 수 있습니다.</p>
+        <p>{IMAGE_FAIL_TEXT} 목록에서도 고를 수 있습니다.</p>
         <Button small onClick={retry}>다시 시도</Button>
       </div>
     )
