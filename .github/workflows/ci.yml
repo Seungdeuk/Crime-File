@@ -66,8 +66,9 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
       - run: npm run lint
-      - run: npm run test
+      # 번들 검사를 포함한 전체 테스트가 방금 생성한 dist를 읽도록 한다.
       - run: npm run build
+      - run: npm run test
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
