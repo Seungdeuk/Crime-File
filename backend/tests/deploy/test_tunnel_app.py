@@ -98,6 +98,21 @@ def test_build_and_security_headers(client):
     assert client.get("/api/config").json() == {"publicBaseUrl": ORIGIN}
 
 
+def test_public_webp_without_os_mime_mapping(client, monkeypatch):
+    import mimetypes
+
+    mimetypes.guess_type("test.webp")  # 이 플랫폼의 기본 매핑을 먼저 초기화한다.
+    monkeypatch.delitem(mimetypes.types_map, ".webp", raising=False)
+    for name in ("case-desk", "clinic-door"):
+        path = f"/assets/{name}-01234567.webp"
+        for request in (client.get, client.head):
+            response = request(path)
+            assert response.status_code == 200
+            assert response.headers["content-type"] == "image/webp"
+            assert response.headers["x-content-type-options"] == "nosniff"
+    assert client.get("/assets/private-01234567.webp").status_code == 404
+
+
 def test_no_spa_fallback_or_file_exposure(client):
     for path in ("/docs", "/redoc", "/openapi.json", "/admin", "/api/admin", "/api/unknown", "/index.html",
                  "/.env", "/game.db", "/scenario.json", "/assets/index-D2ZY6_aM.js.map", "/assets/debug.js",
