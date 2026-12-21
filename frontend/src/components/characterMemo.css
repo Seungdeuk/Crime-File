@@ -1,0 +1,12 @@
+.cm-note { margin-top: var(--cf-s2); }
+.cm-note textarea { display: block; margin-top: var(--cf-s2); min-height: 6em; }
+.cm-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cf-s1) var(--cf-s2);
+  color: var(--cf-text-soft);
+  font-size: var(--cf-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+.cm-note p[role="alert"] { color: var(--cf-case-soft); }
