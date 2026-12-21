@@ -37,16 +37,28 @@ describe('프런트 소스 정적 검사', () => {
     for (const p of hits) expect(p).toBe('/src/api/session.ts')
   })
 
-  it('이미지 <img> 는 허용된 컴포넌트에서만 쓰고, src 는 blob URL 이거나 공개 포스터이다 (QR 은 SVG)', () => {
+  it('이미지 <img> 는 허용된 컴포넌트에서만 쓰고, src 는 blob URL, 공개 포스터, 고정된 공개 로고로 한정한다 (QR 은 SVG)', () => {
     const hits = find(/<img\b/)
     const files = new Set(hits.map((h) => h.split(':')[0]))
     expect([...files].sort()).toEqual([
       '/src/components/EpisodePoster.tsx',
       '/src/components/GameImage.tsx',
       '/src/components/ImageViewer.tsx',
+      '/src/components/ProfileImage.tsx',
+      '/src/screens/Home.tsx',
     ])
     for (const [p, t] of sources.filter(([p]) => /components\/(GameImage|ImageViewer)\.tsx$/.test(p))) {
       for (const m of t.matchAll(/<img\b[\s\S]*?\/>/g)) expect(m[0], p).toMatch(/src=\{(objectUrl|src)\}/)
+    }
+    const home = sources.find(([p]) => p === '/src/screens/Home.tsx')?.[1] ?? ''
+    expect(home).toContain("import desk from '../brand/case-desk.webp'")
+    const profile = sources.find(([p]) => p === '/src/components/ProfileImage.tsx')?.[1] ?? ''
+    expect(profile).toContain("const { objectUrl } = useAuthImage(url ?? '', token, !!url)")
+    for (const [body, value] of [[home, 'desk'], [profile, 'objectUrl']]) {
+      const tags = body.match(/<img\b[\s\S]*?\/>/g) ?? []
+      expect(tags).toHaveLength(1)
+      expect(tags[0]).toContain('src={' + value + '}')
+      expect(tags[0]).not.toMatch(/srcset|\.\.\./i)
     }
     // 포스터는 공개 라우트 /api/scenarios/{id}/poster 만 가리킨다
     const poster = sources.find(([p]) => p === '/src/api/scenarios.ts')?.[1] ?? ''

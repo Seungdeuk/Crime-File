@@ -9,8 +9,9 @@ import { EpisodePoster } from '../components/EpisodePoster.tsx'
 import { QrCode } from '../components/QrCode.tsx'
 import { useAutoRetry } from '../hooks/useAutoRetry.ts'
 import { episodePath, navigate, openEpisode, savedListScroll } from '../nav.ts'
-import { Button, Card, Doc, Icon, Input, Marker, Skeleton } from '../ui/index.tsx'
+import { Button, Card, Icon, Input, Sheet, Skeleton } from '../ui/index.tsx'
 import { InlineError } from './ErrorScreen.tsx'
+import desk from '../brand/case-desk.webp'
 import './screens.css'
 
 /** 목록 카드: 포스터·번호·제목·인원·시간·난이도만. 소개와 방 만들기는 고른 뒤의 화면에 있다. */
@@ -28,12 +29,14 @@ function CaseCard({ scenario: s }: { scenario: ScenarioSummaryDTO }) {
           </span>
         )}
       </span>
-      <span className="cf-case__ep" id={`${id}-ep`}>EP.{String(s.episode).padStart(2, '0')}</span>
-      <span className="cf-case__title" id={`${id}-t`}>{s.title}</span>
-      <span className="cf-case__meta" id={`${id}-m`}>
-        <span>{s.supportedPlayers.length ? `${s.supportedPlayers.join('/')}인` : '인원 미정'}</span>
-        <span>{minutesText(s.estimatedMinutes) || '시간 미정'}</span>
-        <span>난이도 {difficultyText(s.difficulty)}</span>
+      <span className="cf-case__copy">
+        <span className="cf-case__ep" id={`${id}-ep`}>EP.{String(s.episode).padStart(2, '0')}</span>
+        <span className="cf-case__title" id={`${id}-t`}>{s.title}</span>
+        <span className="cf-case__meta" id={`${id}-m`}>
+          <span>{s.supportedPlayers.length ? `${s.supportedPlayers.join('/')}인` : '인원 미정'}</span>
+          <span>{minutesText(s.estimatedMinutes) || '시간 미정'}</span>
+          <span>난이도 {difficultyText(s.difficulty)}</span>
+        </span>
       </span>
     </>
   )
@@ -66,6 +69,8 @@ export function Home() {
   const [joinError, setJoinError] = useState<string | null>(null)
   const [reload, setReload] = useState(0)
   const [failures, setFailures] = useState(0)
+  const [how, setHow] = useState(false)
+  const [logoFailed, setLogoFailed] = useState(false)
   const [resume, setResume] = useState(recentRoomCode)
 
   useEffect(() => {
@@ -120,31 +125,52 @@ export function Home() {
 
   return (
     <div className="page cf-home">
-      <Doc stamp="극비" className="cf-hero">
-        <span className="cf-hero__tab" aria-hidden="true">CASE FILE</span>
-        <h1 className="cf-hero__title">CRIME FILE</h1>
-        <p className="cf-hero__tag">당신들 중 범인이 있다</p>
-        <span className="cf-hero__marker"><Marker>1</Marker> 4~6명이 함께 푸는 협동 추리</span>
-      </Doc>
-
+      <header className="cf-desk">
+        <h1>
+          {logoFailed ? 'CRIME FILE' : (
+            <img width="1774" height="887" src={desk} alt="CRIME FILE" fetchPriority="high" onError={() => setLogoFailed(true)} />
+          )}
+        </h1>
+        <div className="cf-desk__bar">
+          <span><Icon name="people" size={18} /> 4~6인 대면 추리</span>
+          <Button small tone="ghost" onClick={() => setHow(true)}>게임 방법</Button>
+        </div>
+      </header>
+      <Sheet open={how} onClose={() => setHow(false)} title="게임 방법">
+        <ol className="cf-bullets">
+          <li>한 사람이 사건을 골라 방을 만들고, 함께할 사람에게 방 코드나 QR을 보여 주세요.</li>
+          <li>각자 휴대폰에서 역할을 읽고 자기소개를 합니다. 비밀은 먼저 말하지 않아도 됩니다. 직접 질문을 받으면 범인만 거짓말할 수 있어요.</li>
+          <li>장소와 사물을 살펴보세요. 조사 기회는 제한됩니다. 얻은 단서를 공유할지는 직접 정합니다.</li>
+          <li>진술과 증거를 비교하고 한 명을 지목하세요. 투표가 끝나면 결과와 해설을 확인할 수 있습니다.</li>
+        </ol>
+      </Sheet>
       {resume && (
-        <Card aria-labelledby="home-resume-h">
-          <h2 id="home-resume-h">이어하기</h2>
-          <p>
-            참가 중이던 방 <strong className="cf-code">{resume}</strong>
-          </p>
-          <Button tone="primary" block onClick={() => navigate(`/r/${resume}`)}>
-            이 방으로 돌아가기
-          </Button>
-        </Card>
+        <Button block tone="primary" className="cf-resume" onClick={() => navigate('/r/' + resume)}>
+          <span>진행 중인 게임 이어하기</span>{' '}<strong>{resume}</strong>
+        </Button>
       )}
-
       {loadError && (
         <InlineError kind={loadError === 'offline' ? 'offline' : 'generic'} onRetry={retry} />
       )}
 
+      <Card className="cf-join-code" aria-labelledby="home-join-h">
+        <h2 id="home-join-h">코드로 참가</h2>
+        <form onSubmit={goJoin} noValidate>
+          <Input
+            label="방 코드 (6자리)" placeholder="방 코드 입력"
+            value={joinCode}
+            maxLength={8}
+            onChange={(e) => setJoinCode(e.target.value)}
+            autoCapitalize="characters"
+            autoComplete="off"
+            error={joinError}
+          />
+          <Button tone="primary" type="submit">참가하기</Button>
+        </form>
+      </Card>
+
       <section className="cf-catalog" aria-labelledby="home-ep-h">
-        <h2 id="home-ep-h">사건 기록</h2>
+        <h2 id="home-ep-h">사건 선택</h2>
         {!scenarios && !loadError && (
           <div className="cf-grid" aria-busy="true">
             {[0, 1, 2, 3].map((i) => (
@@ -162,30 +188,14 @@ export function Home() {
         )}
       </section>
 
-      <Card aria-labelledby="home-join-h">
-        <h2 id="home-join-h">코드로 참가</h2>
-        <form onSubmit={goJoin} noValidate>
-          <Input
-            label="방 코드 (6자리)"
-            value={joinCode}
-            maxLength={8}
-            onChange={(e) => setJoinCode(e.target.value)}
-            autoCapitalize="characters"
-            autoComplete="off"
-            error={joinError}
-          />
-          <Button tone="primary" block type="submit">참가하기</Button>
-        </form>
-      </Card>
-
       {baseUrl && (
-        <Card className="center" aria-labelledby="home-qr-h">
-          <h2 id="home-qr-h">서비스 접속 QR</h2>
+        <details className="center cf-home-qr">
+          <summary>서비스 접속 QR</summary>
           <p className="muted">친구가 이 QR 을 스캔하면 서비스 첫 화면으로 들어옵니다.</p>
           <QrCode value={baseUrl} label="서비스 접속 QR 코드" />
           <p className="cf-url">{baseUrl}</p>
           <CopyButton text={baseUrl} label="주소 복사" />
-        </Card>
+        </details>
       )}
     </div>
   )

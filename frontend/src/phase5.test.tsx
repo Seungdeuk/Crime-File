@@ -82,7 +82,7 @@ describe('뒤로 가기', () => {
     vi.stubGlobal('WebSocket', class { constructor() { throw new Error('blocked') } })
     render(<App />)
     await pass()
-    fireEvent.click(screen.getByRole('button', { name: '이 방으로 돌아가기' }))
+    fireEvent.click(screen.getByRole('button', { name: '진행 중인 게임 이어하기 AAAAAA' }))
     expect(window.location.pathname).toBe('/r/AAAAAA')
   })
 })

@@ -41,6 +41,7 @@ function CreateRoom({ scenario }: { scenario: ScenarioSummaryDTO }) {
     const nick = nickname.trim()
     if (!nick) {
       setNickError('닉네임을 입력해 주세요.')
+      e.currentTarget.querySelector<HTMLInputElement>('input[autocomplete=off]')?.focus()
       return
     }
     setNickError(null)
@@ -71,9 +72,11 @@ function CreateRoom({ scenario }: { scenario: ScenarioSummaryDTO }) {
         </Fieldset>
         <Input label="내 닉네임" value={nickname} maxLength={12} onChange={(e) => setNickname(e.target.value)} autoComplete="off" error={nickError} />
         {error && <Banner tone="error">{error}</Banner>}
-        <Button tone="primary" block type="submit" disabled={busy || players === 0}>
+        <div className="cf-create-dock">
+          <Button tone="primary" block type="submit" onPointerDown={(event) => event.preventDefault()} disabled={busy || players === 0}>
           {busy ? '만드는 중...' : '방 만들기'}
-        </Button>
+          </Button>
+        </div>
       </form>
     </Card>
   )
@@ -106,32 +109,48 @@ export function EpisodeDetail({ id }: { id: string }) {
   if (!s) return <ErrorScreen kind="episode_not_found" onHome={backToList} homeLabel="에피소드 목록으로" />
 
   const soon = isComingSoon(s)
+  // 공개 개요의 별도 단락만 옮긴다. 역할 배정 후의 인물 정보는 조회하지 않는다.
+  const cast = s.publicSynopsis.match(/(?:^|\n\s*\n)(?:#{1,3}\s*)?\[?등장인물(?: 소개)?\]?\s*[:：]?[ \t]*\r?\n([\s\S]*?)(?=\n\s*\n|$)/)
+  const synopsis = cast ? s.publicSynopsis.replace(cast[0], '').trim() : s.publicSynopsis
   const propsList = textList(s.props)
   const rulesList = textList(s.rules)
   const players = roomSizes(s).length ? roomSizes(s) : s.supportedPlayers
   return (
-    <div className="page">
+    <div className="page cf-episode">
       <Button small tone="ghost" onClick={backToList}>← 사건 기록 목록</Button>
-      <EpisodePoster scenario={s} size="lg" />
-      <h1 className="center cf-title">{s.title}</h1>
-      {s.genres.length > 0 && (
-        <div className="cf-genres" aria-label="장르">
-          {s.genres.map((g) => <Badge key={g}>{g}</Badge>)}
+      <header className="cf-episode__head">
+        <EpisodePoster scenario={s} size="lg" />
+        <div>
+          <span className="cf-case__ep">EP.{String(s.episode).padStart(2, '0')}</span>
+          <h1 className="cf-title">{s.title}</h1>
+          {s.genres.length > 0 && (
+            <div className="cf-genres" aria-label="장르">
+              {s.genres.map((g) => <Badge key={g}>{g}</Badge>)}
+            </div>
+          )}
         </div>
-      )}
+      </header>
       <SecondsGroup source={[s.publicSynopsis, rulesList, propsList]}>
-        <Doc>
+        {synopsis && <Doc>
           <h2>시놉시스</h2>
-          <p><Tm text={s.publicSynopsis} /></p>
-        </Doc>
+          <p><Tm text={synopsis} /></p>
+        </Doc>}
         <Card>
-          <h2>정보</h2>
+          <h2>플레이 조건</h2>
           <ul className="cf-checklist">
             <li>난이도 {difficultyText(s.difficulty)}</li>
             {minutesText(s.estimatedMinutes) && <li>예상 시간 {minutesText(s.estimatedMinutes)}</li>}
             {players.length > 0 && <li>인원 {players.join('/')}명</li>}
           </ul>
         </Card>
+        {!soon && (
+          <Card aria-label="등장인물">
+            <h2>등장인물</h2>
+            {cast && <p style={{ whiteSpace: 'pre-line' }}><Tm text={cast[1]} /></p>}
+            <p>참가자 {players.join('/')}명이 각각 용의자 한 명을 맡습니다. 그중 한 명이 범인입니다.</p>
+            <p className="muted">인물별 소개와 공개 관계는 역할 배정 후 인물 탭에서 확인하세요.</p>
+          </Card>
+        )}
         {propsList.length > 0 && (
           <Card aria-label="준비물">
             <h2>준비물</h2>

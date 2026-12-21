@@ -39,7 +39,9 @@ afterEach(() => {
 })
 
 describe('사건 기록 목록', () => {
-  beforeEach(() => get.mockImplementation(async (path: string) => (path === '/config' ? { publicBaseUrl: '' } : LIST)))
+  beforeEach(() => {
+    get.mockImplementation(async (path: string) => (path === '/config' ? { publicBaseUrl: '' } : LIST))
+  })
 
   it('카드에는 번호·제목·인원·시간·난이도만 있고, 카드 하나가 링크 하나다', async () => {
     render(<App />)
@@ -79,6 +81,19 @@ describe('사건 기록 목록', () => {
     } finally {
       Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 })
     }
+  })
+
+  it('사건 소개는 공개 시놉시스에 따로 쓴 인물 단락만 옮기고 배정 정보를 요청하지 않는다', async () => {
+    window.history.replaceState(null, '', '/episodes/syn-a')
+    get.mockImplementation(async (path: string) => {
+      if (path === '/scenarios') return [{ ...LIST[0], publicSynopsis: '사건 개요\n\n[등장인물]\n합성 인물의 공개 소개\n\n마지막 단락' }]
+      throw new Error('허용되지 않은 경로')
+    })
+    render(<App />)
+    const people = await screen.findByRole('region', { name: '등장인물' })
+    expect(people).toHaveTextContent('합성 인물의 공개 소개')
+    expect(screen.getByText(/사건 개요/)).toHaveTextContent('마지막 단락')
+    expect(get.mock.calls.every(args => args[0] === '/scenarios')).toBe(true)
   })
 
   it('옛 ?episode= 링크는 그 사건의 소개 화면이다', async () => {
