@@ -4,7 +4,7 @@ import { Button, Doc, Icon, Sheet } from '../ui/index.tsx'
 import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
 import { NameText } from '../ui/NameHighlight.tsx'
 import ImageViewer from './ImageViewer.tsx'
-import { cardImages, splitRecordLine, timedRows } from './evidenceUtils.ts'
+import { cardImages, evidenceExcerpt, evidenceTitle, splitRecordLine, timedRows } from './evidenceUtils.ts'
 import { FactList } from './FactList.tsx'
 import './board.css'
 
@@ -13,24 +13,38 @@ import './board.css'
  * 형식 이름·내부 ID 는 화면에 쓰지 않는다. 표현 힌트(presentation)는 틀만 바꾸고 원문 글자는 그대로다.
  */
 export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: string }) {
+  const [brief, setBrief] = useState(false)
   const [zoom, setZoom] = useState(false)
   const close = useCallback(() => setZoom(false), [])
   const k = card.content
+  const title = evidenceTitle(card)
+  const excerpt = evidenceExcerpt(card)
   const hasText = !!(k.heading || k.paragraphs?.length || k.lines?.length || k.messages?.length || k.transcript || k.caption)
   return (
     <SecondsGroup source={k}>
+      {excerpt && (
+        <Button small block aria-pressed={brief} onClick={() => setBrief(v => !v)}>
+          {brief ? '전체 원문 보기' : '요약 보기'}
+        </Button>
+      )}
       <Doc>
         <p className="eb-doc-meta">
           발견 장소: <NameText text={card.locationName} /> · 획득 라운드: {card.acquiredRound}
         </p>
-        <EvidenceBody card={card} token={token} />
+        {title !== card.title && <p className="eb-doc-meta">자료 표기 · <Tm text={card.title} /></p>}
+        {brief && excerpt ? (
+          <>
+            <h4>요약 · 첫 항목 발췌</h4>
+            <p><Tm text={excerpt} /></p>
+          </>
+        ) : <EvidenceBody card={card} token={token} />}
       </Doc>
       {hasText && (
         <Button small block onClick={() => setZoom(true)}>
           <Icon name="zoomin" size={18} /> 글 크게 보기
         </Button>
       )}
-      <Sheet open={zoom} onClose={close} title={card.title}>
+      <Sheet open={zoom} onClose={close} title={title}>
         {/* 그림은 자체 확대 뷰어가 있으므로 글만 키운다 (같은 그림을 다시 받지 않는다). */}
         <Doc className="eb-zoom">
           <EvidenceBody card={card} token={token} textOnly />

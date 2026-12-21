@@ -52,13 +52,13 @@
 .eb-empty { color: var(--cf-text-soft); text-align: center; padding: var(--cf-s4) 0; margin: 0; }
 .eb-item { border: 1px solid var(--cf-line); border-radius: var(--cf-r-md); background: var(--cf-bg-deep); padding: var(--cf-s2) var(--cf-s3); }
 .eb-item--new { border-color: var(--cf-marker); }
-.eb-item-head { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--cf-s2); }
-.eb-item-toggle { flex: 1 1 11rem; min-width: 0; display: flex; align-items: center; gap: var(--cf-s3); text-align: left; background: none; border: 0; padding: var(--cf-s2) 0; min-height: var(--cf-tap); color: inherit; font: inherit; cursor: pointer; }
+.eb-item-head { display: flex; align-items: stretch; gap: var(--cf-s2); }
+.eb-item-toggle { flex: 1 1 11rem; min-width: 0; display: flex; align-items: center; gap: var(--cf-s2); text-align: left; background: none; border: 0; padding: var(--cf-s2) 0; min-height: var(--cf-tap); color: inherit; font: inherit; cursor: pointer; }
 .eb-item-text { min-width: 0; display: flex; flex-direction: column; gap: var(--cf-s1); }
 .eb-item-title { font-weight: 700; color: var(--cf-text); }
 .eb-item-meta { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
 .eb-item-badges { display: flex; flex-wrap: wrap; gap: var(--cf-s1); }
-.eb-star { margin-left: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cf-s1); min-width: var(--cf-tap); min-height: var(--cf-tap); padding: 0 var(--cf-s2); background: none; border: 1px solid transparent; border-radius: var(--cf-r-md); color: var(--cf-text-soft); font: inherit; font-size: var(--cf-fs-xs); cursor: pointer; }
+.eb-star { flex: none; margin-left: auto; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cf-s1); min-width: var(--cf-tap); min-height: var(--cf-tap); padding: 0 var(--cf-s2); background: none; border: 1px solid transparent; border-radius: var(--cf-r-md); color: var(--cf-text-soft); font: inherit; font-size: var(--cf-fs-xs); cursor: pointer; }
 .eb-star[aria-pressed='true'] { color: var(--cf-marker); border-color: var(--cf-marker); }
 .eb-star:disabled { cursor: not-allowed; opacity: .5; }
 .eb-star svg { fill: none; }
@@ -92,8 +92,8 @@
 .eb-pick:disabled { opacity: .5; cursor: not-allowed; }
 .eb-sheet-text { margin: var(--cf-s3) 0; }
 
-.eb-selects { display: flex; flex-wrap: wrap; gap: var(--cf-s2); }
-.eb-selects select { flex: 1 1 9rem; width: auto; min-width: 0; max-width: 100%; }
+.eb-selects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cf-s2); }
+.eb-selects select { min-height: var(--cf-tap); font-size: 1rem; width: auto; min-width: 0; max-width: 100%; }
 .eb-memo { margin: var(--cf-s3) 0; }
 .eb-memo label { display: block; }
 .eb-memo-label { display: block; font-weight: 700; margin-bottom: var(--cf-s1); }
@@ -128,3 +128,19 @@
 .cf-doc .img-wait { color: var(--cf-ink-soft); }
 .eb-log { margin: 0; padding-left: var(--cf-s5); }
 .eb-log li { margin: var(--cf-s1) 0; }
+
+/* 개인 수사 기록 · 자료에 언급된 시간과 원문 연결 */
+.eb-heading, .eb-when { display: flex; gap: var(--cf-s2); flex-wrap: wrap; align-items: center; justify-content: space-between; }
+.eb-heading { margin-bottom: var(--cf-s2); }
+.eb-heading h2, .eb-timeline p { margin: 0; }
+.eb .cf-tabs .cf-tab { padding-inline: var(--cf-s2); flex: 1 0 auto; }
+.eb-item-title, .eb-item-meta, .eb-timeline { overflow-wrap: anywhere; }
+.eb-timeline { margin: var(--cf-s3) 0 0; padding: 0 0 0 var(--cf-s3); border-left: 1px solid var(--cf-line); list-style: none; }
+.eb-timeline li { display: grid; gap: var(--cf-s2); position: relative; margin-bottom: var(--cf-s3); padding: var(--cf-s3); background: var(--cf-bg-deep); border-radius: var(--cf-r-md); }
+.eb-timeline li::before { content: ''; position: absolute; left: calc(-1 * var(--cf-s3) - 5px); top: var(--cf-s5); width: 9px; height: 9px; border-radius: 50%; background: var(--cf-marker); }
+.eb-when { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
+.eb-when strong { color: var(--cf-marker); font-variant-numeric: tabular-nums; font-size: var(--cf-fs-lg); }
+.eb-timeline .cf-btn { min-width: 0; white-space: normal; text-align: left; }
+@media (min-width: 700px) {
+  .eb-selects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
