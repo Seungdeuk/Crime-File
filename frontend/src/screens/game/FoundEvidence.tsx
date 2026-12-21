@@ -1,3 +1,4 @@
+import { evidenceTitle } from '../../components/evidenceUtils.ts'
 import { useId, useRef, useState } from 'react'
 import type { EvidenceCardDTO } from '../../api/types.ts'
 import { EvidenceDetail } from '../../components/EvidenceDetail.tsx'
@@ -64,7 +65,7 @@ function FoundItem({
       <button ref={toggleRef} type="button" className="inv-found-toggle" aria-expanded={open} aria-controls={panel} onClick={() => setOpen((o) => !o)}>
         <Marker>{index + 1}</Marker>
         <span className="inv-found-text">
-          <span className="inv-found-title"><Tm text={card.title} /></span>
+          <span className="inv-found-title"><Tm text={evidenceTitle(card)} /></span>
           <span className="inv-found-meta">획득 라운드 {card.acquiredRound}</span>
         </span>
         {isNew && <Badge tone="host">이번 라운드 새 증거</Badge>}
@@ -78,7 +79,7 @@ function FoundItem({
           </Button>
         )}
         {open && (
-          <Button small block tone="ghost" onClick={fold} aria-label={`${card.title} 접기`}>접기</Button>
+          <Button small block tone="ghost" onClick={fold} aria-label={`${evidenceTitle(card)} 접기`}>접기</Button>
         )}
       </div>
     </li>

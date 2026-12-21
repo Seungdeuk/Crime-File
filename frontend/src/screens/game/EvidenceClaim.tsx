@@ -1,3 +1,4 @@
+import { evidenceTitle } from '../../components/evidenceUtils.ts'
 import type { EvidenceCardDTO } from '../../api/types.ts'
 import { EvidenceDetail } from '../../components/EvidenceDetail.tsx'
 import { BoardMemo } from '../../components/MemoField.tsx'
@@ -19,8 +20,8 @@ export function EvidenceClaim({
   sharing: boolean
 }) {
   return (
-    <section className="hs-evidence" aria-label={card.title}>
-      <h4>{card.title}</h4>
+    <section className="hs-evidence" aria-label={evidenceTitle(card)}>
+      <h4>{evidenceTitle(card)}</h4>
       <EvidenceDetail card={card} token={token} />
       {shared ? (
         <Badge tone="ok">공개됨</Badge>
