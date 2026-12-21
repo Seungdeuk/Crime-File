@@ -11,37 +11,30 @@ export function fetchConfig(): Promise<ConfigDTO> {
 }
 
 export function minutesText(m: ScenarioSummaryDTO['estimatedMinutes']): string {
-  if (typeof m === 'number' || typeof m === 'string') return `${m}분`
-  if (m && typeof m === 'object') {
-    if (m.min !== undefined && m.max !== undefined) return `${m.min}~${m.max}분`
-    if (m.min !== undefined) return `${m.min}분`
+  if (typeof m === 'string') {
+    const value = m.trim()
+    return value && !value.endsWith('분') ? value + '분' : value
   }
-  return ''
+  if (typeof m === 'number') return m > 0 ? m + '분' : ''
+  if (m?.min && m.max) return m.min + '~' + m.max + '분'
+  return m?.min ? m.min + '분' : ''
 }
 
-/** 서버 난이도 값(beginner 등, 또는 숫자)을 한글로. 모르는 값은 원문을 노출하지 않고 '미정' 으로 둔다. */
-export function difficultyText(d: ScenarioSummaryDTO['difficulty'] | null | undefined): string {
-  const key = typeof d === 'string' ? d.trim().toLowerCase() : d
-  switch (key) {
-    case 'beginner':
-    case 'easy':
-    case 1:
-    case '1':
-      return '초급'
-    case 'intermediate':
-    case 'normal':
-    case 'medium':
-    case 2:
-    case '2':
-      return '중급'
-    case 'advanced':
-    case 'hard':
-    case 3:
-    case '3':
-      return '고급'
-    default:
-      return '미정'
-  }
+/** 기존 세 등급과 숫자 별칭의 뜻을 보존한다. 별 개수는 표시용이다. */
+const levels = ['입문', '초급', '중급', '고급', '전문가'] as const
+const grades = new Map<string, number>([
+  ['intro', 1],
+  ['beginner', 2], ['easy', 2], ['1', 2],
+  ['intermediate', 3], ['normal', 3], ['medium', 3], ['2', 3],
+  ['advanced', 4], ['hard', 4], ['3', 4],
+  ['expert', 5],
+])
+
+export function difficultyGrade(d: ScenarioSummaryDTO['difficulty']) {
+  const key = String(d ?? '').trim().toLowerCase()
+  if (!key) return null
+  const stars = grades.get(key) ?? 0
+  return { stars, label: levels[stars - 1] ?? '미정' }
 }
 
 /** props/rules 처럼 서버가 unknown 으로 주는 값에서 문자열 목록만 꺼낸다 (공개용 필드). */

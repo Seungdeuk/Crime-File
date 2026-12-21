@@ -22,7 +22,7 @@ def setup(tmp_path, monkeypatch):
     (dist / "assets").mkdir(parents=True)
     (dist / "licenses").mkdir()
     for name in ("index.html", "favicon.svg", "assets/index-D2ZY6_aM.js", "assets/index-QQ2M12qf.css",
-                 "assets/test-01234567.woff2", "assets/case-desk-01234567.webp", "licenses/D2Coding-OFL.txt"):
+                 "assets/test-01234567.woff2", "assets/case-desk-01234567.webp", "assets/clinic-door-01234567.webp", "licenses/D2Coding-OFL.txt"):
         (dist / name).write_text("BUILD", encoding="utf-8")
     for name in (".env", "game.db", "scenario.json", "assets/index-D2ZY6_aM.js.map", "assets/debug.js",
                  "assets/backup.zip", "assets/private.jpg", "assets/private-01234567.webp", "licenses/secret.txt"):
@@ -81,7 +81,7 @@ def test_missing_build_does_not_serve_another_folder(setup, monkeypatch):
 def test_build_and_security_headers(client):
     for path in ("/", "/episodes/syn-location", "/episodes/syn-location/", "/r/ABC123", "/r/abc123/",
                  "/favicon.svg", "/assets/index-D2ZY6_aM.js", "/assets/index-QQ2M12qf.css",
-                 "/assets/test-01234567.woff2", "/assets/case-desk-01234567.webp", "/licenses/D2Coding-OFL.txt"):
+                 "/assets/test-01234567.woff2", "/assets/case-desk-01234567.webp", "/assets/clinic-door-01234567.webp", "/licenses/D2Coding-OFL.txt"):
         r = client.get(path)
         assert r.status_code == 200 and r.text == "BUILD"
         assert client.head(path).content == b""

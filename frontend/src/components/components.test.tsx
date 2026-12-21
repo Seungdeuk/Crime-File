@@ -1,3 +1,4 @@
+import { Difficulty } from './CatalogInfo.tsx'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ConfirmButton } from './ConfirmButton.tsx'
@@ -33,7 +34,8 @@ describe('EpisodePoster', () => {
     const { container } = render(<EpisodePoster scenario={{ id: 'a', title: '제목', episode: 3, hasPoster: true }} />)
     fireEvent.error(container.querySelector('img')!)
     expect(container.querySelector('img')).toBeNull()
-    expect(screen.getByText('EP.3')).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: '제목 표지' })).toHaveTextContent('제목')
+    expect(container).not.toHaveTextContent(/EP\.\s*\d/i)
   })
 })
 
@@ -59,4 +61,15 @@ describe('ConnBanner: 정상 연결에서는 숨기고 문제일 때만 배너 +
     unmount()
     expect(document.documentElement.style.getPropertyValue('--cf-conn-h')).toBe('')
   })
+})
+
+it.each([
+  ['intro', '★☆☆☆☆', '입문'],
+  ['beginner', '★★☆☆☆', '초급'],
+  ['intermediate', '★★★☆☆', '중급'],
+  ['advanced', '★★★★☆', '고급'],
+  ['expert', '★★★★★', '전문가'],
+])('난이도 %s의 별과 한글을 함께 표시한다', (value, stars, label) => {
+  render(<Difficulty value={value} />)
+  expect(screen.getByRole('img', { name: '난이도 ' + label })).toHaveTextContent(stars + label)
 })

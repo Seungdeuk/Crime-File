@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { ApiError, errorMessage, get, isTransient, post } from '../api/client.ts'
-import { difficultyText, fetchScenarios, isComingSoon, minutesText, textList } from '../api/scenarios.ts'
+import { fetchScenarios, isComingSoon, textList } from '../api/scenarios.ts'
 import { saveSession } from '../api/session.ts'
 import type { CreateRoomResponse, ScenarioSummaryDTO } from '../api/types.ts'
+import { CatalogInfo } from '../components/CatalogInfo.tsx'
 import { EpisodePoster } from '../components/EpisodePoster.tsx'
 import { useAutoRetry } from '../hooks/useAutoRetry.ts'
 import { backToList, navigate } from '../nav.ts'
-import { Badge, Banner, Button, Card, Chip, Doc, Fieldset, Input, Skeleton } from '../ui/index.tsx'
+import { Banner, Button, Card, Chip, Doc, Fieldset, Input, Skeleton } from '../ui/index.tsx'
 import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
 import { ErrorScreen } from './ErrorScreen.tsx'
 import './screens.css'
@@ -106,7 +107,7 @@ export function EpisodeDetail({ id }: { id: string }) {
   if (err) return <ErrorScreen kind={err} onRetry={() => { setErr(null); setReload((n) => n + 1) }} onHome={backToList} />
   if (!found) return <div className="page" aria-busy="true"><Skeleton height="14rem" /><Skeleton /><Skeleton /></div>
   const s = found.s
-  if (!s) return <ErrorScreen kind="episode_not_found" onHome={backToList} homeLabel="에피소드 목록으로" />
+  if (!s) return <ErrorScreen kind="episode_not_found" onHome={backToList} homeLabel="사건 목록으로" />
 
   const soon = isComingSoon(s)
   // 공개 개요의 별도 단락만 옮긴다. 역할 배정 후의 인물 정보는 조회하지 않는다.
@@ -119,30 +120,14 @@ export function EpisodeDetail({ id }: { id: string }) {
     <div className="page cf-episode">
       <Button small tone="ghost" onClick={backToList}>← 사건 기록 목록</Button>
       <header className="cf-episode__head">
-        <EpisodePoster scenario={s} size="lg" />
-        <div>
-          <span className="cf-case__ep">EP.{String(s.episode).padStart(2, '0')}</span>
-          <h1 className="cf-title">{s.title}</h1>
-          {s.genres.length > 0 && (
-            <div className="cf-genres" aria-label="장르">
-              {s.genres.map((g) => <Badge key={g}>{g}</Badge>)}
-            </div>
-          )}
-        </div>
+        <EpisodePoster scenario={s} size="lg" bare />
+        <CatalogInfo scenario={s} />
       </header>
       <SecondsGroup source={[s.publicSynopsis, rulesList, propsList]}>
         {synopsis && <Doc>
           <h2>시놉시스</h2>
           <p><Tm text={synopsis} /></p>
         </Doc>}
-        <Card>
-          <h2>플레이 조건</h2>
-          <ul className="cf-checklist">
-            <li>난이도 {difficultyText(s.difficulty)}</li>
-            {minutesText(s.estimatedMinutes) && <li>예상 시간 {minutesText(s.estimatedMinutes)}</li>}
-            {players.length > 0 && <li>인원 {players.join('/')}명</li>}
-          </ul>
-        </Card>
         {!soon && (
           <Card aria-label="등장인물">
             <h2>등장인물</h2>
