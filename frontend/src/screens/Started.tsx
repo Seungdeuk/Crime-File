@@ -27,6 +27,7 @@ import { HelpSheet } from './game/Tutorial.tsx'
 import { TruthPanel } from './game/TruthPanel.tsx'
 import { VotePanel } from './game/VotePanel.tsx'
 import { useGameNotices } from './game/useGameNotices.ts'
+import { jumpToStep } from './game/jumpToStep.ts'
 import { useNavHeight } from './game/useNavHeight.ts'
 
 type Tab = 'play' | 'board' | 'role' | 'people'
@@ -87,7 +88,7 @@ function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStal
       case 'final_defense':
         return <FinalDefense state={state} token={token} onOpenBoard={goBoard} />
       case 'vote':
-        return <VotePanel code={code} token={token} state={state} onState={onState} refresh={refresh} />
+        return <VotePanel onOpenBoard={goBoard} code={code} token={token} state={state} onState={onState} refresh={refresh} />
       default:
         return null
     }
@@ -122,6 +123,7 @@ export function Started({
   const [helpOpen, setHelpOpen] = useState(false)
   const closeHelp = useCallback(() => setHelpOpen(false), [])
   const [compact, setCompact] = useState(false)
+  const reviewNote = useRef(false)
   const scrolls = useRef<Partial<Record<Tab, number>>>({})
   const tabsRef = useRef<HTMLDivElement>(null)
   const [headEl, setHeadEl] = useState<HTMLElement | null>(null)
@@ -142,6 +144,11 @@ export function Started({
 
   // 탭 전환 후 그 탭에서 보던 스크롤 위치로 돌아간다.
   useLayoutEffect(() => {
+    if (active === 'board' && reviewNote.current) {
+      reviewNote.current = false
+      jumpToStep('#personal-note-heading')
+      return
+    }
     if (typeof window.scrollTo === 'function') {
       try {
         window.scrollTo(0, scrolls.current[active] ?? 0)
@@ -248,7 +255,10 @@ export function Started({
             state={state}
             onState={onState}
             refresh={refresh}
-            goBoard={() => select('board')}
+            goBoard={() => {
+              reviewNote.current = kind === 'vote'
+              select('board')
+            }}
             active={active === 'play'}
             onStale={setStaleRound}
           />

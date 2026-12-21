@@ -59,6 +59,33 @@ describe('VotePanel', () => {
     expect(post.mock.calls[0][1]).toEqual({ target: 'c2' })
   })
 
+  it('후보별로 동일한 사진 자리를 두고 개인 메모 확인으로 자동 지목하지 않는다', () => {
+    const onOpenBoard = vi.fn()
+    const { container } = render(
+      <VotePanel code="ABCD" token="t" state={mkState()} onState={() => {}} refresh={() => {}} onOpenBoard={onOpenBoard} />,
+    )
+    expect(container.querySelectorAll('.vp-photo')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: '내 메모 다시 보기' }))
+    expect(onOpenBoard).toHaveBeenCalledOnce()
+    expect(screen.queryByRole('radio', { checked: true })).toBeNull()
+    expect(post).not.toHaveBeenCalled()
+    fireEvent.click(container.querySelectorAll('.vp-photo')[1])
+    expect(screen.getByLabelText('닉3(이름3) 선택')).toBeChecked()
+    expect(screen.getByText('선택됨')).toBeVisible()
+  })
+
+  it('확정창이 열린 채로 재투표가 시작되면 이번 선택을 다시 확인해야 한다', () => {
+    const { rerender } = setup()
+    fireEvent.click(screen.getByLabelText('닉2(이름2) 선택'))
+    fireEvent.click(screen.getByRole('button', { name: '투표하기' }))
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    const next = mkState({ vote: { voteRound: 2, candidates: ['c2', 'c3'], youVoted: false, votedCount: 0, total: 3 } })
+    rerender(<VotePanel code="ABCD" token="t" state={next} onState={() => {}} refresh={() => {}} />)
+    fireEvent.click(screen.getByLabelText('닉3(이름3) 선택'))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(post).not.toHaveBeenCalled()
+  })
+
   it('기권은 target null', async () => {
     post.mockResolvedValue({ state: mkState() })
     setup()
@@ -84,6 +111,19 @@ describe('VotePanel', () => {
     expect(screen.getByLabelText('닉2(이름2) 선택')).toBeInTheDocument()
     expect(screen.queryByLabelText('닉3(이름3) 선택')).toBeNull()
     expect(screen.getByText(/동률/, { selector: '.cf-banner' })).toBeInTheDocument()
+  })
+
+  it('재투표 시 본인과 후보가 아닌 사람의 사진은 요청하지 않는다', async () => {
+    const imageRequest = vi.fn().mockResolvedValue(new Response(null, { status: 404 }))
+    vi.stubGlobal('fetch', imageRequest)
+    const state = mkState({ vote: { voteRound: 2, candidates: ['c1', 'c2'], youVoted: false, votedCount: 0, total: 3 } })
+    state.players.forEach((player, i) => { player.portrait = { url: '/api/assets/synthetic-' + i } })
+    setup(state)
+    await waitFor(() => expect(imageRequest).toHaveBeenCalledOnce())
+    expect(imageRequest).toHaveBeenCalledWith('/api/assets/synthetic-1', {
+      headers: { Authorization: 'Bearer t' }, cache: 'no-store',
+    })
+    expect(screen.getByLabelText('닉2(이름2) 선택')).toBeEnabled()
   })
 
   it('이전 라운드 선택은 재투표에서 초기화된다', () => {
@@ -168,6 +208,38 @@ describe('TruthPanel 순차 표시', () => {
     const { container } = t()
     fireEvent.click(screen.getByRole('button', { name: '한 번에 모두 보기' }))
     expect(container.textContent).toContain('남엔딩텍스트')
+  })
+
+  it('한 장만 열고 이전 버튼으로 돌아가며 해설 페이지 위치를 알려 준다', () => {
+    const { container } = t()
+    expect(screen.getByText('해설 1 / 4')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '다음: 전체 타임라인' }))
+    expect(screen.getByText('해설 2 / 4')).toBeInTheDocument()
+    expect(container.querySelectorAll('.rs-section')).toHaveLength(1)
+    expect(screen.queryByText('동기텍스트')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '이전' }))
+    expect(screen.getByText('동기텍스트')).toBeVisible()
+    expect(screen.queryByText('타임라인텍스트')).toBeNull()
+  })
+
+  it('분명한 한 손가락 좌우 스와이프만 처리하고 세로 스크롤과 전체 보기를 보호한다', () => {
+    t()
+    const swipe = (dx: number, dy: number) => {
+      const target = screen.getByRole('article', { name: '사건의 진상' })
+      fireEvent.touchStart(target, { touches: [{ clientX: 180, clientY: 225 }] })
+      fireEvent.touchEnd(target, { touches: [], changedTouches: [{ clientX: 180 + dx, clientY: 225 + dy }] })
+    }
+    swipe(-60, 140)
+    expect(screen.getByText('해설 1 / 4')).toBeInTheDocument()
+    swipe(-105, 4)
+    expect(screen.getByText('해설 2 / 4')).toBeInTheDocument()
+    swipe(105, 0)
+    expect(screen.getByText('해설 1 / 4')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '한 번에 모두 보기' }))
+    swipe(-120, 0)
+    expect(screen.getByText('전체 해설')).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: '한 장씩 보기' }))
+    expect(screen.getByText('해설 1 / 4')).toBeInTheDocument()
   })
 
   it('이미지 없는 시나리오도 정상', () => {

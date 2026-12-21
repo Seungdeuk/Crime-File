@@ -1,5 +1,5 @@
 import { jumpToStep } from './jumpToStep.ts'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState, type TouchEvent } from 'react'
 import { StageAction } from './StageAction.tsx'
 import type { StateDTO, TruthDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
@@ -31,31 +31,71 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
   if (truth.keyEvidence.length > 0) labels.push('증거별 해설')
   labels.push('캐릭터별 엔딩')
   const total = labels.length
-  const [shown, setShown] = useState(() => (prefersReducedMotion() ? total : 1))
-  const visible = Math.min(shown, total)
-  const has = (label: string) => labels.indexOf(label) !== -1 && labels.indexOf(label) < visible
+  // null은 전체 보기다. 한 장씩 읽을 때에는 현재 해설만 마운트한다.
+  const [page, setPage] = useState<number | null>(() => prefersReducedMotion() ? null : 0)
+  const index = page === null ? null : Math.min(page, total - 1)
+  const has = (label: string) => index === null ? labels.includes(label) : labels[index] === label
   const endings = [...truth.endings].sort((a, b) => Number(b.characterId === myId) - Number(a.characterId === myId))
   const endingList = useRef<HTMLDivElement>(null)
   const [endingIndex, setEndingIndex] = useState(0)
-  const previous = useRef(visible)
+  const previous = useRef(index)
   useLayoutEffect(() => {
-    if (visible > previous.current) jumpToStep(`.rs-truth > .rs-section:nth-of-type(${previous.current + 1})`)
-    previous.current = visible
-  }, [visible])
-  const next = visible < total ? labels[visible] : null
+    if (previous.current !== index) jumpToStep('.rs-truth')
+    previous.current = index
+  }, [index])
+  const next = index !== null ? labels[index + 1] : null
+  const move = (step: number) => {
+    if (index === null || !labels[index + step]) return
+    setEndingIndex(0)
+    setPage(index + step)
+  }
+
+  // 엔딩 카드 가로 스크롤과 확대 뷰어, 증거 필터, 텍스트 선택을 가로채지 않는다.
+  const swipe = useRef<{ x: number; y: number } | null>(null)
+  const begin = (e: TouchEvent<HTMLElement>) => {
+    const t = e.touches[0]
+    swipe.current = index !== null && e.touches.length === 1 &&
+      !(e.target as Element).closest('button, a, summary, input, select, textarea, .rs-pages, [role="dialog"]')
+      ? { x: t.clientX, y: t.clientY }
+      : null
+  }
+  const finish = (e: TouchEvent<HTMLElement>) => {
+    const start = swipe.current
+    swipe.current = null
+    if (!start || e.touches.length || e.changedTouches.length !== 1 || window.getSelection()?.toString()) return
+    const dx = e.changedTouches[0].clientX - start.x
+    const dy = e.changedTouches[0].clientY - start.y
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > 2 * Math.abs(dy)) move(dx < 0 ? 1 : -1)
+  }
 
   return (
-    <Doc stamp="사건 종결" className="rs-truth" aria-label="사건의 진상">
+    <Doc
+      stamp="사건 종결"
+      className="rs-truth"
+      aria-label="사건의 진상"
+      onTouchStart={begin}
+      onTouchEnd={finish}
+      onTouchCancel={() => { swipe.current = null }}
+    >
       <h2 className="cf-title">사건의 진상</h2>
+      <div className="rs-reader">
+        <span aria-live="polite">{index === null ? '전체 해설' : `해설 ${index + 1} / ${total}`}</span>
+        <Button small onClick={() => {
+          if (index === null) setEndingIndex(0)
+          setPage(index === null ? 0 : null)
+        }}>
+          {index === null ? '한 장씩 보기' : '한 번에 모두 보기'}
+        </Button>
+      </div>
       {has('동기와 사건 전말') && (
         <RevealSection title="범행 동기와 사건 전말" animate>
           <SecondsGroup source={[truth.motive, truth.story]}>
             {truth.truthImage && <GameImage image={truth.truthImage} token={token} fallbackAlt="사건의 진상" />}
             <h4>동기</h4>
-            <p><Tm text={truth.motive} /></p>
+            <p className="rs-story"><Tm text={truth.motive} /></p>
             <h4>전말</h4>
             {truth.story.map((p, i) => (
-              <p key={i}><Tm text={p} /></p>
+              <p className="rs-story" key={i}><Tm text={p} /></p>
             ))}
           </SecondsGroup>
         </RevealSection>
@@ -150,12 +190,10 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
         </RevealSection>
       )}
 
-      {next && (
-        <StageAction>
-          <Button tone="primary" onClick={() => setShown(visible + 1)}>
-            다음: {next}
-          </Button>
-          <Button onClick={() => setShown(total)}>한 번에 모두 보기</Button>
+      {index !== null && (
+        <StageAction status={<span aria-label="해설 페이지">{index + 1} / {total}</span>}>
+          {index > 0 && <Button className="rs-prev" onClick={() => move(-1)}>이전</Button>}
+          {next && <Button tone="primary" className="rs-next" onClick={() => move(1)}>다음: {next}</Button>}
         </StageAction>
       )}
     </Doc>
