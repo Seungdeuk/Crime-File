@@ -163,3 +163,41 @@ describe('FullScreenViewer 는 Sheet 안에서 열려도 층이 분리된다 (ME
     expect(closeSheet).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('이미지 뷰어의 방문 기록 정리', () => {
+  it('뒤로 가기 직후 해제가 늦어져도 닫힌 항목을 다시 쌓지 않는다', async () => {
+    const close = vi.fn()
+    window.history.replaceState(null, '')
+    const { unmount } = render(<FullScreenViewer image={IMG} token="t" src="blob:ready" onClose={close} />)
+    try {
+      await waitFor(() => expect(window.history.state).toEqual({ cfDepth: 1 }))
+      window.history.back()
+      await waitFor(() => expect(close).toHaveBeenCalledTimes(1))
+      expect(window.history.state).toBeNull()
+    } finally {
+      unmount()
+    }
+  })
+
+  it('열자마자 해제하고 창이 사라져도 남은 작업이 history를 읽거나 타이머를 남기지 않는다', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'queueMicrotask'] })
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window')!
+    const push = vi.spyOn(window.history, 'pushState')
+    const go = vi.spyOn(window.history, 'go')
+    try {
+      const { unmount } = render(<FullScreenViewer image={IMG} token="t" src="blob:ready" onClose={() => {}} />)
+      unmount()
+      expect(Reflect.deleteProperty(globalThis, 'window')).toBe(true)
+      vi.runAllTicks()
+      vi.runAllTimers()
+      expect(vi.getTimerCount()).toBe(0)
+      expect(push).not.toHaveBeenCalled()
+      expect(go).not.toHaveBeenCalled()
+    } finally {
+      Object.defineProperty(globalThis, 'window', descriptor)
+      vi.useRealTimers()
+      push.mockRestore()
+      go.mockRestore()
+    }
+  })
+})

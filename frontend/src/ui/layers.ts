@@ -13,38 +13,49 @@ interface Layer {
 const stack: Layer[] = []
 
 const DEPTH = 'cfDepth'
-const depth = (): number => Number((window.history.state as Record<string, unknown> | null)?.[DEPTH]) || 0
+const depth = (history: History): number => Number((history.state as Record<string, unknown> | null)?.[DEPTH]) || 0
 let traveling = false // 우리가 부른 history.go 의 popstate 를 기다리는 중
 let scheduled = false
 
-function sync() {
+function sync(owner: Window) {
   scheduled = false
-  if (traveling) return
-  const cur = depth()
+  // 창이 닫히거나 교체된 뒤에는 이전 층의 작업을 새 방문 기록에 적용하지 않는다.
+  if (typeof window === 'undefined' || window !== owner || traveling) return
+  const { history } = owner
+  const cur = depth(history)
   if (stack.length > cur) {
-    for (let d = cur + 1; d <= stack.length; d++) window.history.pushState({ [DEPTH]: d }, '')
+    for (let d = cur + 1; d <= stack.length; d++) history.pushState({ [DEPTH]: d }, '')
   } else if (stack.length < cur) {
     traveling = true
-    window.history.go(stack.length - cur)
+    history.go(stack.length - cur)
   }
 }
 function scheduleSync() {
-  if (scheduled) return
+  if (scheduled || typeof window === 'undefined') return
   scheduled = true
-  window.setTimeout(sync, 0)
+  const owner = window
+  // 같은 렌더의 해제와 재등록을 모으되 다음 이벤트 루프까지 타이머를 남기지 않는다.
+  queueMicrotask(() => sync(owner))
 }
 
 if (typeof window !== 'undefined') {
   // 새로 고침으로 층 항목 위에서 시작한 경우: 열린 층이 없으므로 표시를 지운다.
-  if (depth() > 0) window.history.replaceState(null, '')
-  window.addEventListener('popstate', () => {
+  const owner = window
+  if (depth(owner.history) > 0) owner.history.replaceState(null, '')
+  owner.addEventListener('popstate', () => {
+    if (typeof window === 'undefined' || window !== owner) return
     if (traveling) {
       traveling = false
       scheduleSync()
       return
     }
-    const extra = stack.length - depth()
-    if (extra > 0) stack.slice(-extra).reverse().forEach((l) => l.close())
+    const extra = stack.length - depth(owner.history)
+    if (extra > 0) {
+      // 닫기 요청 직후에는 React가 아직 층을 제거하지 않았을 수 있다.
+      // 해제 효과가 동기화할 때까지 기다려 방금 빠진 항목을 다시 쌓지 않는다.
+      stack.slice(-extra).reverse().forEach((l) => l.close())
+      return
+    }
     scheduleSync()
   })
 }
@@ -65,6 +76,7 @@ export function useLayer(active: boolean, onClose: () => void): () => boolean {
     return () => {
       const i = stack.lastIndexOf(layer)
       if (i >= 0) stack.splice(i, 1)
+      me.current = null
       scheduleSync()
     }
   }, [active])
