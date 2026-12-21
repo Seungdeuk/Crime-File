@@ -15,7 +15,7 @@ from .settings import Settings
 
 _LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 _ROOM = re.compile(r"r/[A-Za-z0-9]{4,12}/?")
-# 공개 로고 하나만 허용한다. 시나리오 이미지는 기존 권한 경로를 거친다.
+# 공개 배너와 표지만 허용한다. 비공개 이미지는 기존 권한 경로를 거친다.
 _ASSET = re.compile(
     r"assets/(?:[A-Za-z0-9_][A-Za-z0-9_.-]*-[A-Za-z0-9_-]{8}\.(?:js|css|woff2?)"
     r"|(?:case-desk|clinic-door)-[A-Za-z0-9_-]{8}\.webp)"
@@ -145,7 +145,9 @@ def create_app(*, cloud_run: bool = False) -> FastAPI:
             raise HTTPException(404)
         if not _regular(dist, path):
             raise HTTPException(404)
-        return FileResponse(dist / path)
+        # 최소 Linux 이미지에는 WebP의 MIME 매핑이 없을 수 있다.
+        media_type = "image/webp" if path.endswith(".webp") else None
+        return FileResponse(dist / path, media_type=media_type)
 
     for route in ("/", "/r/{code}", "/r/{code}/", "/episodes/{id}", "/episodes/{id}/",
                   "/favicon.svg", "/assets/{file}", "/licenses/{file}"):
