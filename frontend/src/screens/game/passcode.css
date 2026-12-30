@@ -1,0 +1,56 @@
+.pz-device {
+  max-width: 24rem;
+  margin-inline: auto;
+  padding: var(--cf-s3);
+  border: 1px solid var(--cf-line);
+  border-radius: var(--cf-r-md);
+  background: var(--cf-bg-2);
+}
+
+.pz-device .cf-field {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  margin: 0;
+}
+.pz-device .cf-field__hint { grid-area: 1 / 2; text-align: right; margin: 0; }
+.pz-device .cf-input {
+  grid-column: 1 / -1;
+  min-width: 0;
+  color: var(--cf-marker);
+  font: 700 1.5rem/1.2 monospace;
+  letter-spacing: .32em;
+  padding-block: var(--cf-s2);
+  text-align: center;
+  box-shadow: inset 0 2px 4px var(--cf-bg-deep);
+}
+.pz-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--cf-s2);
+  margin-block: var(--cf-s3);
+}
+.pz-keypad button {
+  padding: var(--cf-s1);
+  min-height: var(--cf-tap);
+  touch-action: manipulation;
+  cursor: pointer;
+  border-radius: var(--cf-r-sm);
+  border: 1px solid var(--cf-line);
+  background: var(--cf-bg-raise);
+  color: var(--cf-text);
+  font: 600 1.25rem/1.2 var(--cf-font-ui);
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 2px var(--cf-bg-deep);
+}
+.pz-keypad button:nth-last-child(3), .pz-keypad button:last-child {
+  font-size: var(--cf-fs-sm);
+  color: var(--cf-text-soft);
+  word-break: keep-all;
+}
+.pz-keypad button:disabled { opacity: .5; cursor: default; }
+.pz-keypad button:active:enabled {
+  color: var(--cf-marker);
+  border-color: currentColor;
+  transform: translateY(2px);
+  box-shadow: none;
+}

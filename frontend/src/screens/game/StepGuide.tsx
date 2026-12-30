@@ -15,12 +15,14 @@ export function StepGuide({
   state,
   onState,
   refresh,
+  openUnreadRole,
 }: {
   code: string
   token: string
   state: StateDTO
   onState: (s: StateDTO) => void
   refresh: () => void
+  openUnreadRole?: () => void
 }) {
   const phase = state.phase
   if (!phase) return null
@@ -29,7 +31,12 @@ export function StepGuide({
   const consent = phase.advanceMode === 'all_ready' && phase.stage === 'main' && kind !== 'vote'
   const step = phase.roundCount ? `${phase.roundIndex + 1}/${phase.roundCount} 단계` : `${phase.roundIndex + 1}단계`
   const next = nextStep(state)
-  const jump = () => jumpToStep(kind === 'scene' ? '.gm-panel [aria-label="사건 현장"]' : kind === 'briefing' ? '.gm-mc' : '#' + STEP_BODY_ID)
+  const hotspot = kind === 'investigation' && state.investigation?.mode === 'hotspot'
+  const jump = () => {
+    if (kind === 'role_read' && openUnreadRole) return openUnreadRole()
+    if (hotspot) return jumpToStep('.gm-panel:not([hidden]) .hs-panel')
+    jumpToStep(kind === 'scene' ? '.gm-panel [aria-label="사건 현장"]' : kind === 'briefing' ? '.gm-mc' : '#' + STEP_BODY_ID)
+  }
   return (
     <Card key={`${phase.roundIndex}:${phase.stage}`} className="gm-step" aria-label="지금 할 일">
       <div className="gm-step__heading">
@@ -60,12 +67,12 @@ export function StepGuide({
           </details>
         )}
         {/* 할 일이 아래 본문에 있는 단계에서는 동의 전에 본문으로 바로 갈 수 있다. */}
-        {(!consent || kind === 'role_read' || kind === 'investigation') && (
+        {(!consent || kind === 'introduction' || kind === 'role_read' || kind === 'investigation') && (
           <Button small onClick={jump}>{guide.jump}</Button>
         )}
       </div>
       {consent ? (
-        <ReadyPanel code={code} token={token} state={state} onState={onState} refresh={refresh} />
+        <ReadyPanel code={code} token={token} state={state} onState={onState} refresh={refresh} openUnreadRole={openUnreadRole} />
       ) : (
         <p className="gm-step__how">
           {kind === 'vote' ? '모두 투표하거나 시간이 끝나면 자동으로 넘어갑니다.' : '시간이 끝나면 자동으로 넘어갑니다.'}

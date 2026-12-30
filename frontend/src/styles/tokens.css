@@ -102,3 +102,30 @@
 @media (prefers-contrast: more) {
   :root { --cf-line: #7f8da1; --cf-text-soft: #d3d6db; --cf-ink-soft: #3f3a2f; }
 }
+
+/* 증거 열람용 휴대전화 */
+.pd-shell {
+  --pd-blue: #0067d9;
+  --pd-quiet: #60616b;
+  --pd-fog: #f2f2f7;
+  --pd-green: #0ab741;
+  --pd-red: #e02d3b;
+  --pd-shadow: #0003;
+  --pd-glow-left: #8af5f7;
+  --pd-glow-right: #62e0fd;
+  --pd-sky-start: #347ab7;
+  --pd-sky-deep: #112c72;
+  --pd-sky-light: #308ceb;
+  --pd-sky-end: #194c9d;
+  --pd-glass-edge: #ffffff55;
+  --pd-glass: #ffffff24;
+  --pd-glass-light: #ffffff12;
+  --pd-text-shadow: #000a;
+  --pd-message-start: #68f57b;
+  --pd-divider: #d8d8df;
+  --pd-row-edge: #e4e4ea;
+  --pd-avatar-light: #96a5b9;
+  --pd-avatar-dark: #57677e;
+  --pd-incoming: #e8e8ed;
+  --pd-paper-rule: #efbd39;
+}

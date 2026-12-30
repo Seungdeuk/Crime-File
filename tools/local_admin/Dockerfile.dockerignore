@@ -1,0 +1,6 @@
+**
+!tools/local_admin/*.py
+!tools/local_admin/quality.json
+!tools/local_admin/login.html
+!tools/local_metrics/*.py
+!frontend/dist-admin/**

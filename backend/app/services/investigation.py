@@ -153,6 +153,10 @@ def investigate(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp
                 changed = True
                 _event(conn, room_id, "investigated", {"playerId": pid, "roundId": rnd.id}, now)
         if changed:
+            # 실제 조사 기회를 쓴 경우에만 같은 트랜잭션에서 본인의 스킵 동의를 철회한다.
+            if conn.execute("UPDATE players SET round_ready_index = -1 WHERE id = ? AND round_ready_index = ?",
+                            (pid, idx)).rowcount:
+                _event(conn, room_id, "round_unready", {"playerId": pid, "roundIndex": idx}, now)
             _bump(conn, room_id, now)
             tx.notify(room_id)
         idempotency.record(conn, pid, request_id, fp, 200, now)

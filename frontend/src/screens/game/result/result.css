@@ -122,3 +122,24 @@
 .rs-truth:not(:has(.rs-pages)), .rs-truth > .cf-title, .rs-truth > .rs-reader { touch-action: pan-y pinch-zoom; }
 .rs-truth .rs-story { font-family: var(--cf-font-doc); line-height: var(--cf-lh-doc); }
 .rs-culprit { font-family: var(--cf-font-impact); font-weight: 400; font-size: var(--cf-fs-2xl); }
+
+/* 긴 해설의 중간에서도 이동할 수 있도록 문서 대신 고정 진행 영역에 둔다. */
+.rs-contents {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: var(--cf-tap);
+  min-width: var(--cf-tap);
+  font-variant-numeric: tabular-nums;
+}
+.rs-contents:focus-within { outline: var(--cf-bw-md) solid currentColor; }
+.rs-contents select {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  font-size: max(1rem, 16px);
+}
+.rs-truth .rs-story { overflow-wrap: anywhere; word-break: keep-all; text-wrap: pretty; }

@@ -518,6 +518,81 @@
           "default": null,
           "description": "이미지 속 글자·내용을 옮겨 적은 판독 텍스트 (선택). 이미지를 못 보거나 읽기 어려울 때 함께 표시된다.",
           "title": "Transcript"
+        },
+        "interaction": {
+          "anyOf": [
+            {
+              "enum": [
+                "phone",
+                "compare",
+                "restore",
+                "timeline",
+                "audio"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "획득 후 표시할 탐색 방식. 획득 및 공개 조건에는 영향을 주지 않는다.",
+          "title": "Interaction"
+        },
+        "assemblyHint": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "복원 완료 시 표시할 해당 증거의 보조 문구",
+          "title": "Assemblyhint"
+        },
+        "listenOnly": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "녹음 설명과 원본 이미지 대신 시각만 전달",
+          "title": "Listenonly"
+        },
+        "audio": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "audio 방식 전용. private/ 아래의 MP3 파일 (최대 5 MiB).",
+          "title": "Audio"
+        },
+        "audioCaption": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "audio 방식 전용 자막. transcript에 연속해서 존재하는 원문.",
+          "title": "Audiocaption"
         }
       },
       "required": [

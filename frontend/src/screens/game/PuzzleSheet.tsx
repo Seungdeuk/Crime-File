@@ -12,8 +12,10 @@ import { useToast } from '../../ui/toast.ts'
 import { EvidenceClaim } from './EvidenceClaim.tsx'
 import './investigation.css'
 import './puzzle.css'
+import './passcode.css'
 
 const ANSWER_MAX = 64
+const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '전체 삭제', '0', '한 칸 삭제']
 
 /** 상태에 담겨 온 제한 시간은 그 상태를 처음 본 때부터 센다 (다시 열어도 처음부터 세지 않는다). */
 const seenLimits = new WeakMap<PuzzleDTO, number>()
@@ -164,6 +166,11 @@ function PuzzleBody({
   const path = `/puzzles/${encodeURIComponent(puzzle.ref)}`
   const digits = puzzle.input?.type === 'digits'
   const length = puzzle.input?.length ?? null
+  const max = digits && length ? Math.min(ANSWER_MAX, length) : ANSWER_MAX
+  const edit = (value: string) => {
+    setAnswer(digits ? value.normalize('NFKC').replace(/\D/g, '').slice(0, max) : value)
+    setWrong((w) => w.shown ? { ...w, shown: false } : w)
+  }
   const open = !puzzle.solved && puzzle.viewable
   const canSolve = open && puzzle.canSolve && !paused
   const hints = puzzle.hints ?? []
@@ -249,24 +256,37 @@ function PuzzleBody({
       {canSolve && (
         <>
           {/* 클래스 이름을 번갈아 바꿔 오답마다 흔들림을 다시 시작한다 (입력칸은 다시 만들지 않는다). */}
-          <form className={`pz-form${wrong.count > 0 ? ` pz-shake-${wrong.count % 2}` : ''}`} onSubmit={submit} noValidate>
+          <form className={`pz-form${digits ? ' pz-device' : ''}${wrong.count > 0 ? ` pz-shake-${wrong.count % 2}` : ''}`} onSubmit={submit} noValidate>
             <Input
               label="정답"
               hint={length ? (digits ? `숫자 ${length}자리` : `${length}글자`) : undefined}
               type="text"
               inputMode={digits ? 'numeric' : 'text'}
-              maxLength={ANSWER_MAX}
+              maxLength={max}
+              readOnly={act.busy}
               value={answer}
-              onChange={(e) => {
-                setAnswer(e.target.value)
-                setWrong((w) => (w.shown ? { ...w, shown: false } : w))
-              }}
+              onChange={(e) => edit(e.target.value)}
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
               spellCheck={false}
               enterKeyHint="done"
             />
+            {digits && (
+              <div className="pz-keypad" role="group" aria-label="잠금 해제 숫자판">
+                <span role="status" className="sr-only">{answer.length}자리 입력</span>
+                {KEYS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    disabled={act.busy || (key.length === 1 ? answer.length >= max : !answer)}
+                    onClick={() => edit(key === '전체 삭제' ? '' : key === '한 칸 삭제' ? answer.slice(0, -1) : answer + key)}
+                  >
+                    {key}
+                  </button>
+                ))}
+              </div>
+            )}
             <Button type="submit" tone="primary" block disabled={act.busy || wait > 0 || !answer.trim()}>
               {act.busy ? '확인하는 중...' : '정답 제출'}
             </Button>

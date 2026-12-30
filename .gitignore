@@ -128,3 +128,11 @@ storageState*.json
 /docs/screenshots/
 /.codex/
 /.agents/
+
+/frontend/dist-admin/
+*.dpapi
+*.private.json
+/tools/local_eval/gold.json
+/tools/semantic/synthetic/labels.json
+
+!tools/local_admin/ops.sql

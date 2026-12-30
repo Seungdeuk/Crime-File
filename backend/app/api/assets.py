@@ -7,7 +7,7 @@ from pathlib import PurePosixPath
 
 from fastapi import APIRouter, Response
 
-from ..scenario.assets import IMAGE_TYPES, check_asset_ref
+from ..scenario.assets import IMAGE_TYPES, check_asset_ref, read_audio
 from ..services.asset_access import KINDS, asset_ref, can_view_asset, locate_asset
 from ..services.errors import ApiError
 from ..services.refs import resolve_evidence, resolve_hotspot, resolve_portrait, resolve_private_update, resolve_puzzle
@@ -44,12 +44,13 @@ def get_asset(code: str, rest: str, who: Authed, ctx: Ctx) -> Response:
     base = package_dir(ctx, room["scenario_id"]) if room else None
     if found is None or base is None:
         raise _not_found()
-    media = _IMAGE_TYPES.get(PurePosixPath(found.rel).suffix.lower())
+    media = "audio/mpeg" if kind == "audio" else _IMAGE_TYPES.get(PurePosixPath(found.rel).suffix.lower())
     if media is None or check_asset_ref(base, found.rel, found.folder, found.label) is not None:
         raise _not_found()
     try:
-        data = (base / "assets" / found.rel).read_bytes()
-    except OSError:
+        path = base / "assets" / found.rel
+        data = read_audio(path) if kind == "audio" else path.read_bytes()
+    except (OSError, ValueError):
         raise _not_found() from None
     return Response(content=data, media_type=media, headers={
         "X-Content-Type-Options": "nosniff", "Cache-Control": "private, no-store"})

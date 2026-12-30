@@ -335,3 +335,39 @@ def test_generator_is_deterministic_and_valid(tmp_path):
         assert (fresh / rel).read_bytes() == (HOT / rel).read_bytes(), rel
     with pytest.raises(SystemExit):
         synhot.build(fresh)  # 이미 있는 폴더는 지우지 않는다
+
+
+@pytest.fixture
+def consent_game(tmp_path):
+    root = tmp_path / "cases"
+    package = synhot.build(root / "syn-hotspot")
+    path = package / "scenario.json"
+    scenario = json.loads(path.read_text("utf8"))
+    next(r for r in scenario["rounds"] if r["id"] == "r-inv1")["advance"] = {"mode": "all_ready"}
+    path.write_text(json.dumps(scenario, ensure_ascii=False), encoding="utf8")
+    app, clock = make_env(tmp_path, root, "consent")
+    with TestClient(app) as client:
+        g = new_game(client, app, clock, "syn-hotspot", package, 4)
+        g.goto("r-inv1")
+        yield g
+
+
+def test_skip_consent_withdraws_only_for_new_investigation(consent_game):
+    game = consent_game
+    p, q = game.players[:2]
+    idx = game.state(p)["phase"]["roundIndex"]
+    def agree(player):
+        assert_ok(game.post(player, "round/ready", {"roundIndex": idx}))
+    agree(q)
+    agree(p)
+    assert_ok(enter(game, p, "atrium"))
+    assert not game.state(p)["roundReady"]["you"]
+    assert game.state(q)["roundReady"]["you"]
+    agree(p)
+    assert_ok(enter(game, p, "atrium"))
+    assert game.state(p)["roundReady"]["you"]
+    assert_ok(check(game, p, "atrium", "desk"))
+    assert not game.state(p)["roundReady"]["you"]
+    agree(p)
+    assert_ok(check(game, p, "atrium", "desk"))
+    assert game.state(p)["roundReady"]["you"]

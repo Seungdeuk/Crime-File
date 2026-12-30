@@ -340,6 +340,25 @@ class ImageContent(Strict):
     asset: str = Field(description="이미지 경로. `assets/` 기준, 반드시 `private/`으로 시작. 인증된 API로만 제공된다.")
     caption: Text = Field(description="이미지 설명")
     transcript: Text | None = Field(None, description="이미지 속 글자·내용을 옮겨 적은 판독 텍스트 (선택). 이미지를 못 보거나 읽기 어려울 때 함께 표시된다.")
+    interaction: Literal["phone", "compare", "restore", "timeline", "audio"] | None = Field(
+        None, description="획득 후 표시할 탐색 방식. 획득 및 공개 조건에는 영향을 주지 않는다.")
+    assemblyHint: Text | None = Field(None, description="복원 완료 시 표시할 해당 증거의 보조 문구")
+    listenOnly: bool | None = Field(None, description="녹음 설명과 원본 이미지 대신 시각만 전달")
+    audio: Text | None = Field(None, description="audio 방식 전용. private/ 아래의 MP3 파일 (최대 5 MiB).")
+    audioCaption: Text | None = Field(None, description="audio 방식 전용 자막. transcript에 연속해서 존재하는 원문.")
+
+    @model_validator(mode="after")
+    def validate_audio(self):
+        if self.assemblyHint and self.interaction != "restore":
+            raise ValueError("복원 증거만 보조 문구를 지원합니다.")
+        if self.listenOnly and self.interaction != "audio":
+            raise ValueError("음성 증거만 청취 전용으로 설정할 수 있습니다.")
+        if self.interaction == "audio":
+            if not self.audio or not self.audioCaption or not self.audioCaption.strip() or self.audioCaption not in (self.transcript or ""):
+                raise ValueError("음성 증거에는 파일과 판독 원문에 포함된 자막이 필요합니다.")
+        elif self.audio is not None or self.audioCaption is not None:
+            raise ValueError("음성 파일과 자막은 audio 방식에서만 사용합니다.")
+        return self
 
 
 class ChatMessage(Strict):

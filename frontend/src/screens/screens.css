@@ -100,3 +100,33 @@ a.cf-case:active { transform: scale(.99); }
 .cf-episode form:has(.cf-input:focus) .cf-create-dock { position: static; padding: 0; background: none; border: 0; }
 .cf-episode .cf-input { scroll-margin-block: 7rem; }
 @media (forced-colors: active) { .cf-case { border-color: CanvasText; } }
+
+/* 사건 선택 화면 */
+.cf-party { display:flex; gap:var(--cf-s2); align-items:center; flex-wrap:wrap; margin:var(--cf-s3) 0; }
+.cf-party button { border:1px solid var(--cf-line); border-radius:2rem; background:var(--cf-bg-raise); color:var(--cf-text); font:inherit; font-weight:700; min-height:44px; padding:0 var(--cf-s4); cursor:pointer; }
+.cf-party button[aria-pressed=true] { background:var(--cf-marker); color:var(--cf-bg-deep); border-color:var(--cf-marker); }
+.cf-party span { color:var(--cf-text-soft); margin-left:auto; font-size:var(--cf-fs-sm); }
+.cf-home .cf-case { overflow:hidden; height:100%; }
+.cf-home .cf-case__poster { align-self:stretch; }
+.cf-home .cf-case__poster .cf-poster { height:100%; border-radius:0; }
+.cf-home .cf-case__poster img { object-fit:cover; }
+.cf-home .cf-case__title { text-wrap:balance; }
+.cf-home .cf-case__meta { margin-top:var(--cf-s1); }
+.cf-home .cf-case__tags { letter-spacing:.025em; }
+.cf-home .cf-home-qr { border-top:1px solid var(--cf-line); }
+@media (min-width: 52rem) {
+  .page.cf-home { max-width:68rem; display:grid; grid-template-columns: 1.25fr 1fr; gap:var(--cf-s4); align-items:center; padding-top:var(--cf-s5); }
+  .cf-home > * { grid-column:1/-1; min-width:0; }
+  .cf-home .cf-desk { grid-column:1; margin:0; position:relative; overflow:hidden; border-radius:var(--cf-r-md); }
+  .cf-home .cf-join-code { grid-area:1/2; margin:0; padding:var(--cf-s5); }
+  .cf-home .cf-join-code h2 { margin-bottom:var(--cf-s4); }
+  .cf-desk__bar { position:absolute; inset:auto var(--cf-s3) 0; }
+  .cf-home .cf-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:var(--cf-s4); }
+  .cf-home .cf-catalog { margin:0; }
+  .cf-home .cf-case__poster { width:36%; }
+  .cf-home .cf-case .cf-case__copy { padding:var(--cf-s4) var(--cf-s4) var(--cf-s4) var(--cf-s1); }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .cf-home a.cf-case img { transition:transform .24s ease; }
+  .cf-home a.cf-case:hover img { transform:scale(1.04); }
+}

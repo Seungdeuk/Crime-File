@@ -1,3 +1,4 @@
+import { SecondsGroup, Tm } from './ui/TimeText.tsx'
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App.tsx'
@@ -139,7 +140,19 @@ const hits = async () => {
 }
 
 describe('투명 핫스팟', () => {
+  it('첫 입장에서는 물건부터 보여 주고 사진 우선으로 바꾼 선택도 기억한다', async () => {
+    const first = await openPlace([obj('1')])
+    const { picture } = await hits()
+    const list = screen.getByRole('list', { name: '오브젝트 목록' })
+    expect(list.compareDocumentPosition(picture) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: '사진으로 고르기' }))
+    first.view.unmount()
+    await openPlace([obj('1')])
+    expect(screen.getByRole('button', { name: '이름으로 고르기' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
   it('그림에는 표시·이름이 없고 목록은 그림 아래에 있다. 확인한 것·퍼즐도 같은 모양이며 작은 것이 위다', async () => {
+    localStorage.setItem('crimefile:text-investigate', '0')
     await openPlace([obj('small', { w: 0.1, h: 0.1, checked: true, result: { evidenceRefs: [] } }), obj('big')])
     const { picture, hit } = await hits()
     expect(hit).toHaveLength(2)
@@ -196,13 +209,14 @@ describe('투명 핫스팟', () => {
     expect(post).not.toHaveBeenCalled()
   })
 
-  it('목록 먼저 보기를 켜면 그림 위에 목록이 나오고 기기에 기억된다', async () => {
+  it('이름으로 고르기를 켜면 그림 위에 목록이 나오고 기기에 기억된다', async () => {
+    localStorage.setItem('crimefile:text-investigate', '0')
     const first = await openPlace([obj('1')])
-    fireEvent.click(screen.getByRole('button', { name: '목록 먼저 보기' }))
+    fireEvent.click(screen.getByRole('button', { name: '이름으로 고르기' }))
     expect(screen.getByRole('list', { name: '오브젝트 목록' })).toHaveTextContent('합성 물건 1')
     first.view.unmount()
     await openPlace([obj('1')])
-    expect(screen.getByRole('button', { name: '목록 먼저 보기' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '사진으로 고르기' })).toHaveAttribute('aria-pressed', 'true')
     const { picture } = await hits()
     const list = screen.getByRole('list', { name: '오브젝트 목록' })
     expect(list).toBeInTheDocument()
@@ -210,11 +224,12 @@ describe('투명 핫스팟', () => {
   })
 
   it('그림을 불러오지 못하면 목록을 자동으로 보인다', async () => {
+    localStorage.setItem('crimefile:text-investigate', '0')
     mockImageFetch(() => true)
     await openPlace([obj('1')])
     expect(await screen.findByRole('list', { name: '오브젝트 목록' })).toBeInTheDocument()
     expect(await screen.findByText('이미지를 불러오지 못했습니다. 목록에서도 고를 수 있습니다.')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '목록 먼저 보기' })).toHaveAttribute('aria-pressed', 'false')
+    expect(screen.getByRole('button', { name: '이름으로 고르기' })).toHaveAttribute('aria-pressed', 'false')
   })
 })
 
@@ -304,7 +319,7 @@ describe('시각 표기', () => {
     expect(trimSeconds('남은 1:30, 30초 후')).toBe('남은 1:30, 30초 후')
   })
 
-  it('초가 있던 글 묶음에는 "초 단위 보기"가 있고 원문을 다시 보인다', () => {
+  it('단서 화면은 분 단위를 유지하고, 초가 있던 글 묶음에는 "초 단위 보기"가 있고 원문을 다시 보인다', () => {
     const card = {
       ref: 'e', title: '합성 기록', type: 'record' as const, locationId: 'l', locationName: '가 방', acquiredRound: '수사 1', shared: false,
       content: { paragraphs: ['21:05:33 문이 열림'] },
@@ -313,8 +328,14 @@ describe('시각 표기', () => {
     expect(container.textContent).toContain('21:05 문이 열림')
     expect(container.textContent).not.toContain('21:05:33')
     expect(container.querySelector('.cf-time')!.textContent).toBe('21:05')
+    expect(screen.queryByRole('button', { name: '초 단위 보기' })).toBeNull()
+    const text = card.content.paragraphs[0]
+    const group = render(<SecondsGroup source={text}><Tm text={text} /></SecondsGroup>)
+    expect(group.container.textContent).toContain('21:05 문이 열림')
     fireEvent.click(screen.getByRole('button', { name: '초 단위 보기' }))
-    expect(container.textContent).toContain('21:05:33 문이 열림')
+    expect(group.container.textContent).toContain('21:05:33 문이 열림')
+    expect(container.textContent).not.toContain('21:05:33')
+    group.unmount()
     unmount()
     render(<EvidenceDetail card={{ ...card, content: { paragraphs: ['21:05 문이 열림'] } }} token="t" />)
     expect(screen.queryByRole('button', { name: '초 단위 보기' })).toBeNull()

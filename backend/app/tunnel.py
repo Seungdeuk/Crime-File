@@ -60,7 +60,7 @@ class _TunnelGuard:
         self.host = urlsplit(origin).netloc
         self.policy = {
             "Content-Security-Policy": (
-                f"default-src 'self'; img-src 'self' blob:; connect-src 'self' wss://{self.host}; "
+                f"default-src 'self'; img-src 'self' blob:; media-src blob:; connect-src 'self' wss://{self.host}; "
                 "frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'self'"
             ),
             "Strict-Transport-Security": "max-age=31536000",

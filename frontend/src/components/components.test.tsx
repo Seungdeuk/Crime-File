@@ -1,4 +1,4 @@
-import { Difficulty } from './CatalogInfo.tsx'
+import { CatalogInfo, Difficulty } from './CatalogInfo.tsx'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { ConfirmButton } from './ConfirmButton.tsx'
@@ -69,7 +69,21 @@ it.each([
   ['intermediate', '★★★☆☆', '중급'],
   ['advanced', '★★★★☆', '고급'],
   ['expert', '★★★★★', '전문가'],
-])('난이도 %s의 별과 한글을 함께 표시한다', (value, stars, label) => {
+])('난이도 %s의 별과 접근성 이름을 표시한다', (value, stars, label) => {
   render(<Difficulty value={value} />)
-  expect(screen.getByRole('img', { name: '난이도 ' + label })).toHaveTextContent(stars + label)
+  expect(screen.getByRole('img', { name: '난이도 ' + label }).textContent).toBe(value === 'advanced' ? stars : stars + label)
+})
+
+it.each([
+  ['거짓된 결혼식', '★★☆☆☆'],
+  ['완벽한 얼굴', '★★★☆☆'],
+  ['방송국 살인사건', '★★★★☆'],
+  ['마지막 만찬: 침묵의 상속자들', '★★★★★'],
+])('%s 목록과 상세의 편집 난이도를 별로 표시한다', (title, stars) => {
+  const scenario = { title, id: 'test', episode: 1, publicSynopsis: '', genres: [], difficulty: 'advanced',
+    estimatedMinutes: null, supportedPlayers: [5], props: [], rules: [] }
+  const { rerender } = render(<CatalogInfo scenario={scenario} labelId="card" />)
+  expect(screen.getByRole('img').textContent).toBe(stars)
+  rerender(<CatalogInfo scenario={scenario} />)
+  expect(screen.getByRole('img').textContent).toBe(stars)
 })

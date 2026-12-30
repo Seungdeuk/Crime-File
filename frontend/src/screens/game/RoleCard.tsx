@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
+import { useEffect, useImperativeHandle, type Ref, useLayoutEffect, useRef, useState, type KeyboardEvent, type TouchEvent } from 'react'
 import { errorMessage, get, isTransient } from '../../api/client.ts'
 import type { RoleCardDTO, StateDTO } from '../../api/types.ts'
 import { useAutoRetry } from '../../hooks/useAutoRetry.ts'
@@ -21,6 +21,8 @@ interface Props {
   token: string
   state: StateDTO
   active?: boolean
+  revealRef?: Ref<() => void>
+  onRead?: () => void
 }
 
 /**
@@ -34,7 +36,7 @@ export function RoleCard(props: Props) {
   return <PrivateDeck key={`${props.code}:${props.state.you.playerId}:${session.revision}`} {...props} />
 }
 
-function PrivateDeck({ code, token, state, active = true }: Props) {
+function PrivateDeck({ code, token, state, active = true, revealRef, onRead }: Props) {
   const [role, setRole] = useState<RoleCardDTO | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [retryable, setRetryable] = useState(false)
@@ -151,7 +153,14 @@ function PrivateDeck({ code, token, state, active = true }: Props) {
     move(0)
     setNewUpdates(0)
     setOpen(true)
+    onRead?.()
   }
+  // 로딩 중의 클릭은 본문으로만 이동한다. 응답이 늦게 와도 비공개 정보를 자동으로 열지 않는다.
+  useImperativeHandle(revealRef, () => () => {
+    if (!active || document.hidden) return
+    if (!role || open) toTop()
+    else toggle()
+  })
 
   return (
     <Card className="gm-role">
@@ -202,7 +211,7 @@ function PrivateDeck({ code, token, state, active = true }: Props) {
               <Button small onClick={() => move(page + 1)} disabled={page === SECTIONS.length - 1}>다음 카드</Button>
             </>}
             {!open && resume > 0 && !newUpdates && (
-              <Button onClick={() => { move(resume); setOpen(true) }}>이어 읽기</Button>
+              <Button onClick={() => { move(resume); setOpen(true); onRead?.() }}>이어 읽기</Button>
             )}
             <Button tone="primary" className="gm-role__toggle" onClick={toggle}>
               <Icon name={open ? 'lock' : 'eye'} size={18} /> {open ? '가리기' : '역할 열기'}

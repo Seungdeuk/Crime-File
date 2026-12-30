@@ -1,0 +1,1 @@
+{"extends":"../tsconfig.app.json","compilerOptions":{"tsBuildInfoFile":"../node_modules/.tmp/local-admin.tsbuildinfo"},"include":["main.tsx","vite.config.ts"]}

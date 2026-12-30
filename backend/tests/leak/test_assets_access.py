@@ -209,7 +209,10 @@ def test_every_json_route_is_bound_to_a_strict_dto(app):
     from .harness import CARD_KEYS, SEALED_KEYS, CONTENT_KEYS
     assert set(game_dto.EvidenceCardDTO.model_fields) == CARD_KEYS
     assert set(game_dto.SealedCardDTO.model_fields) == SEALED_KEYS
-    assert set(game_dto.EvidenceContentDTO.model_fields) == CONTENT_KEYS
+    # 기존 비상호작용 합성 자료의 응답 허용 목록은 그대로 제한한다.
+    interactive = {"interaction", "audioUrl", "audioCaption", "assemblyHint"}
+    assert set(game_dto.EvidenceContentDTO.model_fields) == CONTENT_KEYS | interactive
+    assert all(game_dto.EvidenceContentDTO.model_fields[key].default is None for key in interactive)
     # no view builder module declares response models of its own outside DTO (no raw dict leakage via helper modules)
     for mod in (evidence_v, phase_v, result_v, assets_v):
         for name, cls in inspect.getmembers(mod, inspect.isclass):

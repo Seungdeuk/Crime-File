@@ -41,6 +41,7 @@ export function timedRows(lines: string[]): string[][] | null {
 export function searchText(c: EvidenceCardDTO): string {
   const k = c.content
   const parts: string[] = [c.title, c.locationName]
+  if (k.interaction === 'restore') return parts.join(' ').toLowerCase()
   parts.push(...(k.paragraphs ?? []), ...(k.lines ?? []))
   if (k.messages?.length) parts.push(...(k.participants ?? []))
   if (k.heading) parts.push(k.heading)
