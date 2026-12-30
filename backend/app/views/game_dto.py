@@ -31,6 +31,10 @@ class EvidenceContentDTO(DTO):
     image: ImageDTO | None = None
     caption: str | None = None
     transcript: str | None = None
+    interaction: Literal["phone", "compare", "restore", "timeline", "audio"] | None = None
+    audioUrl: str | None = None
+    audioCaption: str | None = None
+    assemblyHint: str | None = None
     participants: list[str] | None = None
     messages: list[ChatMessageDTO] | None = None
     heading: str | None = None

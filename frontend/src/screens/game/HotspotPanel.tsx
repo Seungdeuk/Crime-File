@@ -113,12 +113,19 @@ export function HotspotPanel({
   const openId = location?.id ?? null
   const round = inv.roundNo ?? (state.investigationLog ?? []).filter((r) => r.roundIndex < roundIndex).length + 1
   const noPlaces = inv.chargesLeft <= 0
+  const timed = phase?.advanceMode === 'timer'
+  const nextHint = timed ? '시간이 끝나면 자동으로 넘어갑니다.' : '전원이 스킵에 동의하거나 시간이 끝나면 다음 단계로 넘어갑니다.'
   const noObjects = (detail?.objectsLeft ?? 0) <= 0
 
   useEffect(() => {
     if (!moved.current) return
-    headRef.current?.focus({ preventScroll: true })
-    jumpToStep('.gm-panel:not([hidden]) .hs-panel')
+    // 확인창이 닫히며 복원하는 스크롤보다 뒤에서 새 조사 영역으로 이동한다.
+    const frame = requestAnimationFrame(() => {
+      if (!headRef.current?.getClientRects().length) return
+      headRef.current.focus({ preventScroll: true })
+      jumpToStep('.gm-panel:not([hidden]) .hs-panel')
+    })
+    return () => cancelAnimationFrame(frame)
   }, [openId])
 
   const goTo = (id: string | null) => {
@@ -226,15 +233,20 @@ export function HotspotPanel({
   return (
     <section className="hs-panel" aria-label="현장 조사">
       <header>
+        <ol className="hs-route" aria-label="조사 순서">
+          <li aria-current={!location ? 'step' : undefined}>1 · 장소 선택</li>
+          <li aria-current={location ? 'step' : undefined}>2 · 물건 조사</li>
+        </ol>
         <div className="hs-head">
           {location && detail ? (
             <>
               <div>
                 <h2 ref={headRef} tabIndex={-1}>{location.name}</h2>
-                <p className="hs-left" aria-live="polite">이 장소에서 남은 오브젝트 {Math.max(0, detail.objectsLeft)}개</p>
+                <p className="hs-left" aria-live="polite">더 조사할 수 있는 물건 {Math.max(0, detail.objectsLeft)}개</p>
+                <p className="inv-sub">새로 갈 수 있는 장소 {Math.max(0, inv.chargesLeft)}곳</p>
               </div>
               <Button small onClick={() => goTo(null)}>
-                장소 목록으로
+                ← 다른 장소 보기
               </Button>
             </>
           ) : (
@@ -242,7 +254,7 @@ export function HotspotPanel({
               <h2 ref={headRef} tabIndex={-1} className="hs-left" aria-live="polite">
                 {round}차 수사 · 남은 장소 {Math.max(0, inv.chargesLeft)}곳
               </h2>
-              <p className="inv-sub">장소당 최대 {inv.objectsPerLocation ?? 3}개 조사</p>
+              <p className="inv-sub">한 장소에서 물건을 최대 {inv.objectsPerLocation ?? 3}개까지 조사할 수 있어요.</p>
             </div>
           )}
         </div>
@@ -258,9 +270,9 @@ export function HotspotPanel({
         <div key={location.id} className="cf-enter">
           {detail.image && (
             <div className="hs-mode">
-              <p className="inv-sub">그림이나 목록에서 살펴볼 곳을 고르세요.</p>
+              <p className="inv-sub">{textMode ? '물건 이름을 눌러 조사하세요.' : '사진 속 물건이나 아래 목록을 누르세요.'}</p>
               <Button small className="hs-textmode" aria-pressed={textMode} onClick={toggleText}>
-                목록 먼저 보기
+                {textMode ? '사진으로 고르기' : '이름으로 고르기'}
               </Button>
             </div>
           )}
@@ -310,7 +322,7 @@ export function HotspotPanel({
 
       <Card>
         <h3>조사를 마쳤다면</h3>
-        <p className="inv-sub">얻은 증거는 증거함에서 다시 읽고 메모할 수 있습니다.</p>
+        <p className="inv-sub">{nextHint} 증거함에서 단서를 비교하고 메모해 보세요.</p>
         <div className="inv-actions">
           <Button onClick={onOpenBoard}>
             <Icon name="file" /> 증거함 열기
@@ -318,7 +330,7 @@ export function HotspotPanel({
         </div>
       </Card>
 
-      <Sheet open={asking} onClose={closePending} title={pending?.kind === 'object' ? '이곳을 살펴볼까요?' : '이 장소에 들어갈까요?'}>
+      <Sheet open={asking} onClose={closePending} title={pending?.kind === 'object' ? '이 물건을 조사할까요?' : '이 장소에 들어갈까요?'}>
         {pending && (
           <div className="inv-confirm">
             <p className="inv-confirm-name">{pending.kind === 'object' ? pendingObj?.label : pendingLoc?.name}</p>
@@ -326,7 +338,7 @@ export function HotspotPanel({
             <p>
               {pending.kind === 'object'
                 ? '조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 결과를 다시 보는 것은 무료입니다.'
-                : '장소 조사 1회를 씁니다. 되돌릴 수 없고, 같은 라운드에 다시 들어가는 것은 무료입니다.'}
+                : '장소 조사 1회를 씁니다. 들어간 뒤 물건을 조사해야 단서를 얻습니다. 같은 라운드에 다시 들어갈 때는 차감되지 않습니다.'}
             </p>
             {pendingObj?.checkedBefore && <p>지난 수사에서 확인한 곳입니다. 라운드에 따라 조사 결과가 달라질 수 있습니다.</p>}
             <p className="inv-after">
@@ -334,7 +346,7 @@ export function HotspotPanel({
             </p>
             <div className="inv-actions">
               <Button tone="primary" disabled={act.busy || paused || pendingLeft <= 0} onClick={() => void confirm()}>
-                조사 확정
+                {pending.kind === 'location' ? '장소 입장' : '조사 확정'}
               </Button>
               <Button onClick={closePending}>취소</Button>
             </div>
@@ -344,20 +356,26 @@ export function HotspotPanel({
 
       <Sheet open={resultObj !== null} onClose={closeResult} title={resultObj ? `조사 결과: ${resultObj.label}` : '조사 결과'}>
         {resultObj?.result && (
-          <HotspotResult
-            review={review}
-            object={resultObj}
-            token={token}
-            cards={[...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])]}
-            justShared={justShared}
-            onShare={canShare ? setShareTarget : undefined}
-            sharing={share.busy}
-            error={share.error}
-            onOpenBoard={() => {
-              closeResult()
-              onOpenBoard()
-            }}
-          />
+          <>
+            <div className="hs-next">
+              <strong>남은 물건 조사 {Math.max(0, detail?.objectsLeft ?? 0)}회 · 새 장소 {Math.max(0, inv.chargesLeft)}곳</strong>
+              <span>{nextHint}</span>
+            </div>
+            <HotspotResult
+              review={review}
+              object={resultObj}
+              token={token}
+              cards={[...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])]}
+              justShared={justShared}
+              onShare={canShare ? setShareTarget : undefined}
+              sharing={share.busy}
+              error={share.error}
+              onOpenBoard={() => {
+                closeResult()
+                onOpenBoard()
+              }}
+            />
+          </>
         )}
       </Sheet>
 
@@ -404,7 +422,7 @@ function HotspotResult({
   onOpenBoard: () => void
 }) {
   const { note, zoomImage, evidenceRefs } = object.result!
-  const empty = !note && !zoomImage && evidenceRefs.length === 0
+  const empty = !note && evidenceRefs.length === 0
   return (
     <div className="hs-result">
       {review ? <Badge>다시 보기 · 추가 차감 없음</Badge> : (
@@ -413,9 +431,9 @@ function HotspotResult({
         </p>
       )}
       <SecondsGroup source={[note, cards.filter((c) => evidenceRefs.includes(c.ref)).map((c) => c.content)]}>
-      {empty && <p>특별한 단서를 찾지 못했습니다.</p>}
       {note && <p className="hs-note"><Tm text={note} /></p>}
       {zoomImage && <GameImage image={zoomImage} token={token} fallbackAlt={`${object.label} 확대 그림`} eager />}
+      {empty && <p className="hs-note">이번 조사에서는 별다른 단서를 찾지 못했습니다.</p>}
       {evidenceRefs.map((ref) => {
         const card = cards.find((c) => c.ref === ref)
         if (!card) {

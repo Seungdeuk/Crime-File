@@ -19,6 +19,7 @@ from .models import ResolvedVariant, Scenario, Variant
 IMAGE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
 ASSET_WARN_BYTES = 5 * 1024 * 1024
 ASSET_MAX_BYTES = 25 * 1024 * 1024
+AUDIO_MAX_BYTES = 5 * 1024 * 1024
 # 작성 목표 (넘어도 오류·경고가 아니다. 글자를 읽어야 하는 문서 이미지는 예외 가능)
 IMAGE_TARGET_BYTES = 400 * 1024
 IMAGE_TARGET_EDGE = 2048
@@ -29,6 +30,38 @@ _SIGNATURES = {
     "image/jpeg": lambda head: head.startswith(b"\xff\xd8\xff"),
     "image/webp": lambda head: head[:4] == b"RIFF" and head[8:12] == b"WEBP",
 }
+
+
+def _mp3_frames(data: bytes) -> bool:
+    """ID3v2 머리 뒤 MPEG Layer III 프레임 길이를 끝까지 확인한다. 음질 판정은 하지 않는다."""
+    pos = count = 0
+    if data.startswith(b"ID3"):
+        if len(data) < 10 or data[3] not in (2, 3, 4) or any(b > 127 for b in data[6:10]):
+            return False
+        pos = 10 + sum(b << (7 * i) for i, b in enumerate(reversed(data[6:10])))
+        if data[3] == 4 and data[5] & 0x10:
+            pos += 10
+    while pos + 4 <= len(data):
+        a, b, c, _ = data[pos:pos+4]
+        ver, rate, freq = (b >> 3) & 3, c >> 4, (c >> 2) & 3
+        if a != 255 or b & 0xE6 != 0xE2 or ver == 1 or rate in (0, 15) or freq == 3:
+            return False
+        hz = (44100, 48000, 32000)[freq] // {3: 1, 2: 2, 0: 4}[ver]
+        kbps = ((0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320) if ver == 3
+                else (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160))[rate]
+        pos += (144000 if ver == 3 else 72000) * kbps // hz + ((c >> 1) & 1)
+        count += 1
+    return count >= 2 and pos == len(data)
+
+
+def read_audio(path: Path) -> bytes:
+    if path.suffix.lower() != ".mp3" or path.stat().st_size > AUDIO_MAX_BYTES:
+        raise ValueError("MP3 extension or size")
+    with path.open("rb") as f:
+        data = f.read(AUDIO_MAX_BYTES + 1)
+    if len(data) > AUDIO_MAX_BYTES or not _mp3_frames(data):
+        raise ValueError("MP3 data")
+    return data
 
 
 def _png_complete(f, size: int) -> bool:
@@ -268,6 +301,19 @@ def check_assets(base_dir: Path, scenario: Scenario, resolved: dict[int, Resolve
         for e in rv.evidence:
             if e.type == "image":
                 check(e.content.asset, "private", f"{prefix}:evidence({e.id}).content.asset")
+                if e.content.audio:
+                    rel = e.content.audio
+                    label = f"{prefix}:evidence({e.id}).content.audio"
+                    problem = check_asset_ref(base_dir, rel, "private", label, must_exist=must_exist)
+                    if problem:
+                        issues.append(problem)
+                    elif PurePosixPath(rel).suffix.lower() != ".mp3":
+                        issues.append(error("ASSET_TYPE_UNSUPPORTED", label, "음성 증거에는 MP3만 사용할 수 있습니다."))
+                    elif must_exist:
+                        try:
+                            read_audio(base_dir / "assets" / rel)
+                        except (OSError, ValueError):
+                            issues.append(error("AUDIO_INVALID", label, "음성 파일을 읽을 수 없거나 올바른 5 MiB 이하 MP3가 아닙니다."))
         for c in rv.characters:
             for u in c.role.privateUpdates:
                 if u.image:

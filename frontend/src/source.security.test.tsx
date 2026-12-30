@@ -41,13 +41,14 @@ describe('프런트 소스 정적 검사', () => {
     const hits = find(/<img\b/)
     const files = new Set(hits.map((h) => h.split(':')[0]))
     expect([...files].sort()).toEqual([
+      '/src/components/CompareDesk.tsx',
       '/src/components/EpisodePoster.tsx',
       '/src/components/GameImage.tsx',
       '/src/components/ImageViewer.tsx',
       '/src/components/ProfileImage.tsx',
       '/src/screens/Home.tsx',
     ])
-    for (const [p, t] of sources.filter(([p]) => /components\/(GameImage|ImageViewer)\.tsx$/.test(p))) {
+    for (const [p, t] of sources.filter(([p]) => /components\/(CompareDesk|GameImage|ImageViewer)\.tsx$/.test(p))) {
       for (const m of t.matchAll(/<img\b[\s\S]*?\/>/g)) expect(m[0], p).toMatch(/src=\{(objectUrl|src)\}/)
     }
     const home = sources.find(([p]) => p === '/src/screens/Home.tsx')?.[1] ?? ''

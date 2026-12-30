@@ -243,6 +243,10 @@ export interface ChatMessageDTO {
 export type EvidencePresentation = 'document' | 'receipt' | 'photo' | 'object' | 'letter'
 
 export interface EvidenceContentDTO {
+  interaction?: 'phone' | 'timeline' | 'compare' | 'restore' | 'audio' | null
+  audioUrl?: string | null
+  audioCaption?: string | null
+  assemblyHint?: string | null
   presentation?: EvidencePresentation | null
   paragraphs?: string[] | null
   image?: ImageDTO | null

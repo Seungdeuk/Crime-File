@@ -1,6 +1,8 @@
+import { RestorationProvider } from './RestorationProvider.tsx'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { StateDTO } from '../api/types.ts'
 import { useBoard } from '../hooks/useBoard.ts'
+import { VisibleCards } from './visibleCards.ts'
 import { BoardCtx } from './boardCtx.ts'
 
 /**
@@ -15,5 +17,6 @@ export function BoardProvider({ code, token, state, children }: { code: string; 
   const board = useBoard(code, token, active && wanted, writable)
   const want = useCallback(() => setWanted(true), [])
   const value = useMemo(() => ({ board, want, writable }), [board, want, writable])
-  return <BoardCtx.Provider value={value}>{children}</BoardCtx.Provider>
+  const cards = useMemo(() => [...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])], [state.evidence])
+  return <BoardCtx.Provider value={value}><VisibleCards.Provider value={cards}><RestorationProvider key={token}>{children}</RestorationProvider></VisibleCards.Provider></BoardCtx.Provider>
 }

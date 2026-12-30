@@ -21,6 +21,7 @@ function evidenceEvents(cards: EvidenceCardDTO[], person = '') {
   const entries: Event[] = []
   for (const card of cards) {
     const k = card.content
+    if (k.interaction === 'restore') continue
     const add = (text: string, source: string, stamp?: string | null) => {
       if (person && !mentionsPerson([card.title, k.heading, text].join('\n'), person)) return
       const match = clock.exec(stamp || text)

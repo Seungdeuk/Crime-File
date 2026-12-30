@@ -80,11 +80,16 @@ describe('Started', () => {
     expect(screen.getByRole('progressbar', { name: '라운드 남은 시간' })).toBeInTheDocument()
   })
 
-  it('역할 숙지 하단에는 집계와 본인 동작만 표시하고 다른 탭에서는 숨긴다', () => {
+  it('역할 숙지 하단에는 집계와 본인 동작만 표시하고 다른 탭에서는 숨긴다', async () => {
     const phase = makePhase({ type: 'role_read', advanceMode: 'all_ready' })
     const roundReady = { you: false, count: 2, total: 4, members: [] }
     const { again } = renderStarted(makeState({ phase, roundReady }))
     const group = () => screen.queryByRole('group', { name: '단계 진행' })
+    expect(group()).toHaveTextContent('동의 2/4명내 역할 먼저 열기')
+    expect(screen.queryByRole('button', { name: '역할 확인 완료' })).toBeNull()
+    await screen.findByRole('button', { name: '역할 열기' })
+    fireEvent.click(screen.getByRole('button', { name: '내 역할 먼저 열기' }))
+    expect(screen.getByRole('tab', { name: '핵심' })).toBeInTheDocument()
     expect(group()).toHaveTextContent('동의 2/4명역할 확인 완료')
     expect(screen.queryByLabelText('참가자별 동의 상태')).toBeNull()
     fireEvent.click(screen.getByRole('tab', { name: '인물' }))
@@ -98,7 +103,7 @@ describe('Started', () => {
   it('중지와 동의 상태 수신 전에는 이유와 함께 막고 자동 진행이면 하단 조작을 없앤다', () => {
     const phase = makePhase({ type: 'briefing', advanceMode: 'all_ready' })
     const { again } = renderStarted(makeState({ phase, roundReady: null }))
-    const action = () => screen.getByRole('button', { name: '브리핑 확인' })
+    const action = () => screen.getByRole('button', { name: '브리핑 건너뛰기' })
     expect(action()).toBeDisabled()
     expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('동의 정보 확인 중')
     again(makeState({ phase: { ...phase, paused: true }, roundReady: { you: false, count: 0, total: 4, members: [] } }))
@@ -205,6 +210,22 @@ describe('Started', () => {
     // 안내 카드의 이동 버튼("역할 카드 보기")과 별개로, 역할 열기 버튼은 하나뿐이다
     expect(screen.getAllByRole('button', { name: '역할 열기', hidden: true })).toHaveLength(1)
     expect(vi.mocked(get).mock.calls.filter((c) => String(c[0]).endsWith('/me/role'))).toHaveLength(1)
+  })
+
+  it('자기소개에서는 내 공개 정보만 먼저 보이고 전체 인물은 접혀 있다', () => {
+    const state = makeState({ phase: makePhase({ type: 'introduction' }) })
+    const self = state.players.find(p => p.playerId === state.you.playerId)!
+    self.publicName = '유진'
+    self.publicBio = '공개 소개 문구'
+    renderStarted(state)
+    const script = screen.getByRole('region', { name: '내 소개 대사' })
+    expect(script).toHaveTextContent('저는 유진입니다.')
+    expect(script).toHaveTextContent('공개 소개 문구')
+    expect(script).not.toHaveTextContent('비밀 하나')
+    const details = screen.getByText('등장인물과 관계 보기').closest('details')
+    expect(details).not.toHaveAttribute('open')
+    fireEvent.click(screen.getByText('등장인물과 관계 보기'))
+    expect(details).toHaveAttribute('open')
   })
 
   it('인물 소개 라운드에서는 등장인물을 진행 탭에서만 보여 주고, 다른 라운드에서는 인물 탭에서 본다', () => {

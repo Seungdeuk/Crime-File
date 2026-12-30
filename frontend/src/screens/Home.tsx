@@ -63,6 +63,10 @@ export function Home() {
   const [failures, setFailures] = useState(0)
   const [how, setHow] = useState(false)
   const [logoFailed, setLogoFailed] = useState(false)
+  const [party, setParty] = useState(0)
+  const sizes = [4, 5, 6].filter(n => scenarios?.some(s => !isComingSoon(s) && s.supportedPlayers.includes(n)))
+  const active = sizes.includes(party) ? party : 0
+  const cases = scenarios?.filter(s => !active || (!isComingSoon(s) && s.supportedPlayers.includes(active)))
   const [resume, setResume] = useState(recentRoomCode)
 
   useEffect(() => {
@@ -124,7 +128,7 @@ export function Home() {
           )}
         </h1>
         <div className="cf-desk__bar">
-          <span><Icon name="people" size={18} /> 4~6인 대면 추리</span>
+          <span><Icon name="people" size={18} /> 대면 추리 게임</span>
           <Button small tone="ghost" onClick={() => setHow(true)}>게임 방법</Button>
         </div>
       </header>
@@ -170,20 +174,28 @@ export function Home() {
             ))}
           </div>
         )}
-        {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 사건가 없습니다.</p>}
+        {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 사건이 없습니다.</p>}
         {scenarios && scenarios.length > 0 && (
-          <ul className="cf-grid" aria-label="사건 기록 목록">
-            {scenarios.map((s) => (
+          <>
+            {sizes.length > 1 && <div className="cf-party" role="group" aria-label="참가 인원">
+              {[0, ...sizes].map(n => <button key={n} type="button" aria-pressed={active === n} onClick={() => setParty(n)}>
+                {n ? n + '인' : '전체'}
+              </button>)}
+              <span role="status">{cases?.filter(s => !isComingSoon(s)).length}개 사건</span>
+            </div>}
+            <ul className="cf-grid" aria-label="사건 기록 목록">
+              {cases?.map((s) => (
               <li key={s.id}><CaseCard scenario={s} /></li>
             ))}
-          </ul>
+            </ul>
+          </>
         )}
       </section>
 
       {baseUrl && (
         <details className="center cf-home-qr">
           <summary>서비스 접속 QR</summary>
-          <p className="muted">친구가 이 QR 을 스캔하면 서비스 첫 화면으로 들어옵니다.</p>
+          <p className="muted">친구가 이 QR을 스캔하면 서비스 첫 화면으로 들어옵니다.</p>
           <QrCode value={baseUrl} label="서비스 접속 QR 코드" />
           <p className="cf-url">{baseUrl}</p>
           <CopyButton text={baseUrl} label="주소 복사" />

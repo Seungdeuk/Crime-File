@@ -112,9 +112,10 @@ const TEXT_INVESTIGATE_KEY = 'crimefile:text-investigate'
 
 export function loadTextInvestigate(): boolean {
   try {
-    return localStorage.getItem(TEXT_INVESTIGATE_KEY) === '1'
+    // 처음에는 물건 목록부터 보여 주고, 사진을 먼저 보도록 선택한 경우만 순서를 바꾼다.
+    return localStorage.getItem(TEXT_INVESTIGATE_KEY) !== '0'
   } catch {
-    return false
+    return true
   }
 }
 

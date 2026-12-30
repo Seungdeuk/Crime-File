@@ -1,0 +1,32 @@
+.ie-device {
+  background: var(--cf-bg-deep); color: var(--cf-text); padding: var(--cf-s3);
+  border-radius: var(--cf-r-lg); margin: var(--cf-s3) 0; overflow-wrap: anywhere;
+  display: grid; grid-template-columns: minmax(0,1fr); gap: var(--cf-s2);
+  font-variant-numeric: tabular-nums; line-height: 1.55;
+}
+.ie-device :is(p, strong, small, output) { color: inherit; margin: 0; white-space: pre-line; }
+.ie-device small { color: var(--cf-text-soft); }
+.ie-device :is(input, button) {
+  min-height: var(--cf-tap); max-width: 100%; min-width: 0; font: inherit; color: inherit;
+  background: var(--cf-bg-raise); border: 1px solid var(--cf-line);
+  border-radius: var(--cf-r-md); padding: var(--cf-s2); cursor: pointer;
+}
+.ie-device button:disabled { opacity: .55; }
+.ie-device input { width: 100%; font-size: 1rem; accent-color: var(--cf-accent); }
+.ie-phone { border: 3px solid var(--cf-bg-2); }
+.ie-phone::before { content: ''; width: 16%; height: 5px; margin: 0 auto var(--cf-s1); border-radius: var(--cf-r-pill); background: var(--cf-bg-2); }
+.ie-phone button { text-align: left; }
+.ie-phone span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ie-phone .ie-message { padding: var(--cf-s3); background: var(--cf-bg-2); border-radius: var(--cf-r-lg) var(--cf-r-lg) var(--cf-r-lg) 0; }
+.ie-transport { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--cf-s1); }
+.ie-transport button { min-width: 3.5rem; text-align: center; }
+.ie-stamps { display: flex; flex-wrap: wrap; gap: var(--cf-s1); }
+.ie-stamps button { font-size: .875rem; }
+.ie-stamps button[aria-pressed=true] { background: var(--cf-paper); color: var(--cf-ink); }
+.ie-original summary {padding-block:var(--cf-s3);min-height:var(--cf-tap);cursor:pointer;font-weight:700}
+.ie-log {margin:0;padding-inline-start:1.05em}
+.ie-log li {padding-block:var(--cf-s1);color:var(--cf-text-soft);font-size:.95rem}
+.ie-log li::marker {color:var(--cf-marker)}
+.ie-log li button {display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--cf-s2);width:100%;color:var(--cf-text);text-align:left;align-items:baseline}
+.ie-log time {font-weight:700;color:var(--cf-marker)}
+.ie-log button[aria-pressed=true]{border-color:var(--cf-marker);background:var(--cf-bg-2)}

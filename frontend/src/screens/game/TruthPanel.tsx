@@ -21,6 +21,9 @@ import { prefersReducedMotion } from './result/useReducedMotion.ts'
 export function TruthPanel({ token, state, truth }: { token: string; state: StateDTO; truth: TruthDTO }) {
   const myId = state.you.characterId
   const labels: string[] = ['동기와 사건 전말']
+  // 긴 전말은 원고의 문단 경계에서만 나눈다. 전체 읽기에서는 원문 순서를 그대로 유지한다.
+  const storyPages = Math.max(1, truth.story.length)
+  for (let i = 1; i < storyPages; i++) labels.push(`사건 전말 ${i + 1} / ${storyPages}`)
   if (truth.timeline.length > 0) labels.push('전체 타임라인')
   const secrets = truth.characterSecrets ?? []
   const record = truth.evidenceRecord ?? null
@@ -44,10 +47,14 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
     previous.current = index
   }, [index])
   const next = index !== null ? labels[index + 1] : null
-  const move = (step: number) => {
-    if (index === null || !labels[index + step]) return
+  const go = (target: number) => {
+    if (!labels[target]) return
+    if (target === index) return jumpToStep('.rs-truth')
     setEndingIndex(0)
-    setPage(index + step)
+    setPage(target)
+  }
+  const move = (step: number) => {
+    if (index !== null) go(index + step)
   }
 
   // 엔딩 카드 가로 스크롤과 확대 뷰어, 증거 필터, 텍스트 선택을 가로채지 않는다.
@@ -87,14 +94,18 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
           {index === null ? '한 장씩 보기' : '한 번에 모두 보기'}
         </Button>
       </div>
-      {has('동기와 사건 전말') && (
-        <RevealSection title="범행 동기와 사건 전말" animate>
+      {(index === null || index < storyPages) && (
+        <RevealSection key={index ?? 'all'} title={index ? labels[index] : '범행 동기와 사건 전말'} animate>
           <SecondsGroup source={[truth.motive, truth.story]}>
-            {truth.truthImage && <GameImage image={truth.truthImage} token={token} fallbackAlt="사건의 진상" />}
-            <h4>동기</h4>
-            <p className="rs-story"><Tm text={truth.motive} /></p>
-            <h4>전말</h4>
-            {truth.story.map((p, i) => (
+            {(index === null || index === 0) && (
+              <>
+                {truth.truthImage && <GameImage image={truth.truthImage} token={token} fallbackAlt="사건의 진상" />}
+                <h4>동기</h4>
+                <p className="rs-story"><Tm text={truth.motive} /></p>
+                {truth.story.length > 0 && <h4>전말{index === 0 && storyPages > 1 && ` 1 / ${storyPages}`}</h4>}
+              </>
+            )}
+            {(index === null ? truth.story : truth.story.slice(index, index + 1)).map((p, i) => (
               <p className="rs-story" key={i}><Tm text={p} /></p>
             ))}
           </SecondsGroup>
@@ -190,12 +201,22 @@ export function TruthPanel({ token, state, truth }: { token: string; state: Stat
         </RevealSection>
       )}
 
-      {index !== null && (
-        <StageAction status={<span aria-label="해설 페이지">{index + 1} / {total}</span>}>
-          {index > 0 && <Button className="rs-prev" onClick={() => move(-1)}>이전</Button>}
+      <StageAction status={
+        <label className="rs-contents">
+          <span>목차 ▾</span>
+          {index !== null && <span aria-label="해설 페이지">{index + 1} / {total}</span>}
+          <select aria-label="해설 목차" value="" onChange={e => {
+            if (e.target.value !== '') go(Number(e.target.value))
+          }}>
+            <option disabled value="">해설 한 장으로 이동</option>
+            {labels.map((title, i) => <option key={title} value={i}>{i + 1}. {title}</option>)}
+          </select>
+        </label>
+      }>
+          {index !== null && index > 0 && <Button className="rs-prev" onClick={() => move(-1)}>이전</Button>}
           {next && <Button tone="primary" className="rs-next" onClick={() => move(1)}>다음: {next}</Button>}
-        </StageAction>
-      )}
+          {!next && <Button className="rs-next" onClick={() => jumpToStep('.rs-truth')}>해설 맨 위로</Button>}
+      </StageAction>
     </Doc>
   )
 }

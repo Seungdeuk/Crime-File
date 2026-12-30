@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { ResultDTO, StateDTO } from '../../api/types.ts'
 import { characterLabel } from '../../game/names.ts'
-import { Badge, Banner, Doc, ProgressBar } from '../../ui/index.tsx'
+import { Badge, Banner, Button, Doc, ProgressBar } from '../../ui/index.tsx'
+import { jumpToStep } from './jumpToStep.ts'
 import { RevealSection } from './result/Section.tsx'
 
 const WINNER_TEXT: Record<'suspects' | 'culprit', string> = {
@@ -22,6 +23,9 @@ export function ResultPanel({ state, result }: { state: StateDTO; result: Result
   return (
     <Doc stamp={result.final ? '사건 종결' : undefined} aria-live="polite" aria-label="투표 결과">
       <h2>투표 결과</h2>
+      {result.final && result.truth && (
+        <Button block onClick={() => jumpToStep('.rs-truth')}>사건 해설 바로가기</Button>
+      )}
       {step < 1 && <p>개표를 시작합니다...</p>}
 
       {step >= 1 && result.counts && (

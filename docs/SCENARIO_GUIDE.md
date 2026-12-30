@@ -954,6 +954,11 @@ Variant 에서 라운드의 일부 값을 덮어쓴다. 허용 필드는 아래�
 | `asset` | 필수 | 문자열 |  | 이미지 경로. `assets/` 기준, 반드시 `private/`으로 시작. 인증된 API로만 제공된다. |
 | `caption` | 필수 | 문자열 |  | 이미지 설명 |
 | `transcript` | 선택 | 문자열 (또는 null) | 없음 | 이미지 속 글자·내용을 옮겨 적은 판독 텍스트 (선택). 이미지를 못 보거나 읽기 어려울 때 함께 표시된다. |
+| `interaction` | 선택 | `phone` \| `compare` \| `restore` \| `timeline` \| `audio` (또는 null) | 없음 | 획득 후 표시할 탐색 방식. 획득 및 공개 조건에는 영향을 주지 않는다. |
+| `assemblyHint` | 선택 | 문자열 (또는 null) | 없음 | 복원 완료 시 표시할 해당 증거의 보조 문구 |
+| `listenOnly` | 선택 | true/false (또는 null) | 없음 | 녹음 설명과 원본 이미지 대신 시각만 전달 |
+| `audio` | 선택 | 문자열 (또는 null) | 없음 | audio 방식 전용. private/ 아래의 MP3 파일 (최대 5 MiB). |
+| `audioCaption` | 선택 | 문자열 (또는 null) | 없음 | audio 방식 전용 자막. transcript에 연속해서 존재하는 원문. |
 
 #### ChatEvidence — `evidence[]` — `type: chat`
 

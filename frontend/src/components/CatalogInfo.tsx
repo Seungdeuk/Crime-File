@@ -2,13 +2,13 @@ import { difficultyGrade, minutesText, textList } from '../api/scenarios.ts'
 import type { ScenarioSummaryDTO } from '../api/types.ts'
 import { catalogFeature } from '../api/catalog.ts'
 
-export function Difficulty({ value }: { value: ScenarioSummaryDTO['difficulty'] }) {
+export function Difficulty({ value, starsOnly }: { starsOnly?: boolean; value: ScenarioSummaryDTO['difficulty'] }) {
   const grade = difficultyGrade(value)
   if (!grade) return null
   return (
     <span className="cf-grade" role="img" aria-label={'난이도 ' + grade.label}>
       {grade.stars > 0 && <span aria-hidden="true">{'★'.repeat(grade.stars)}{'☆'.repeat(5 - grade.stars)}</span>}
-      {grade.label}
+      {!starsOnly && grade.label !== '고급' && grade.label}
     </span>
   )
 }
@@ -30,7 +30,7 @@ export function CatalogInfo({ scenario: s, labelId }: { scenario: ScenarioSummar
       <div className="cf-case__meta" id={labelId ? labelId + '-info' : undefined}>
         {feature?.tagline && <span className="cf-case__line">{feature.tagline}</span>}
         {facts && <span>{facts}</span>}
-        <Difficulty value={s.difficulty} />
+        <Difficulty value={feature?.rating ?? s.difficulty} starsOnly={!!feature?.rating} />
       </div>
     </div>
   )

@@ -51,9 +51,9 @@ export function stepGuide(state: StateDTO): StepGuideText {
       }
     case 'introduction':
       return {
-        purpose: '자기 인물을 소개하고 사건 당시 행적을 말하세요.',
+        purpose: '내 차례에 소개 대사를 읽고, 당시 행적을 말하세요.',
         steps: ['돌아가며 자신의 인물을 소개합니다.', '다른 인물의 공개 정보를 읽습니다.', finish('비밀은 말하지 않아도 됩니다.')],
-        jump: '등장인물 보기',
+        jump: '내 소개 대사 보기',
       }
     case 'scene':
       return {
@@ -65,15 +65,15 @@ export function stepGuide(state: StateDTO): StepGuideText {
       if (state.investigation?.mode === 'hotspot') {
         return {
           purpose: (phase?.investigationCount ?? 0) > 1
-            ? '미확인 장소와 사물을 조사해 새 증거를 찾으세요.'
-            : '장소를 고르고 안에 있는 사물을 조사하세요.',
+            ? '다녀온 장소도 다시 살펴보세요. 같은 물건에서 새 단서가 나올 수 있어요.'
+            : '장소에 들어간 뒤 물건을 하나씩 조사하세요.',
           steps: [
             '장소 카드에서 조사할 곳을 고릅니다.',
-            '장소 안에서 살펴볼 곳을 고릅니다.',
+            '사진이나 목록에서 물건을 고르고 ‘조사 확정’을 누릅니다.',
             '모두에게 알릴 증거는 공용 증거함에 공개합니다.',
             finish('남은 조사 기회는 다음 단계로 이월되지 않습니다.'),
           ],
-          jump: '장소 카드 보기',
+          jump: '조사 화면으로',
         }
       }
       return {
@@ -90,7 +90,7 @@ export function stepGuide(state: StateDTO): StepGuideText {
       return {
         purpose: phase?.nextType === 'vote'
           ? '모은 증거와 진술을 종합해 범인을 추리하세요.'
-          : '증거를 공유하고 서로의 진술을 확인하세요.',
+          : '공유할 단서를 고르고, 서로의 진술과 맞는지 확인하세요.',
         steps: ['사건 당시 무엇을 했는지 돌아가며 말합니다.', '증거함을 보며 서로에게 질문합니다.', finish('설명이 맞지 않는 부분을 다시 확인합니다.')],
         jump: '토론 자료 보기',
       }
@@ -108,7 +108,7 @@ export function stepGuide(state: StateDTO): StepGuideText {
       }
     case 'vote':
       return {
-        purpose: '범인이라고 생각하는 사람을 지목합니다.',
+        purpose: '한 명 또는 기권을 선택하고 투표를 확정하세요.',
         steps: ['후보 한 명 또는 기권을 고릅니다.', "'투표하기'를 누르고 확정합니다.", '확정한 투표는 바꿀 수 없습니다.'],
         jump: '투표 대상 보기',
       }

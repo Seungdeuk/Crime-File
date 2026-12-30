@@ -74,6 +74,43 @@ describe('ImageViewer', () => {
     expect(scaleOf()).toBeGreaterThan(1)
   })
 
+  it('한 번 누르면 원래 화면으로 돌아가고 두 번 누르거나 끌 때는 닫히지 않는다', () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const close = vi.fn()
+    const { unmount } = render(<FullScreenViewer image={IMG} token="t" src="blob:ready" onClose={close} />)
+    try {
+      const img = screen.getByRole('img')
+      fireEvent.click(img)
+      fireEvent.click(img)
+      fireEvent.doubleClick(img)
+      vi.advanceTimersByTime(400)
+      expect(scaleOf()).toBeGreaterThan(1)
+      fireEvent.pointerDown(img, { pointerId: 1, clientX: 30, clientY: 30 })
+      fireEvent.pointerMove(img, { pointerId: 1, clientX: 120, clientY: 30 })
+      fireEvent.pointerUp(img, { pointerId: 1, clientX: 120, clientY: 30 })
+      fireEvent.click(img)
+      vi.advanceTimersByTime(400)
+      expect(close).not.toHaveBeenCalled()
+      fireEvent.pointerDown(img, { pointerId: 2, clientX: 20, clientY: 20 })
+      fireEvent.pointerUp(img, { pointerId: 2, clientX: 20, clientY: 20 })
+      fireEvent.click(img)
+      vi.advanceTimersByTime(400)
+      expect(close).toHaveBeenCalledTimes(1)
+    } finally {
+      unmount()
+      vi.useRealTimers()
+    }
+  })
+
+  it('확대 버튼은 뷰어를 유지하며 하단 안내 영역은 누르면 닫힌다', () => {
+    const close = vi.fn()
+    render(<FullScreenViewer image={IMG} token="t" src="blob:ready" onClose={close} />)
+    fireEvent.click(screen.getByRole('button', { name: '확대' }))
+    expect(close).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText(/한 번 탭하면/))
+    expect(close).toHaveBeenCalledOnce()
+  })
+
   it('arrow keys do not throw at scale 1 and Escape calls onClose', async () => {
     mockImageFetch()
     const close = vi.fn()

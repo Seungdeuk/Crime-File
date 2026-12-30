@@ -60,13 +60,14 @@ export function CaseImages({
   )
 }
 
-export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; token: string; skipImages?: SkipImages }) {
+export function PeoplePanel({ state, token, skipImages, introduction }: { state: StateDTO; token: string; skipImages?: SkipImages; introduction?: boolean }) {
   const me = state.you.playerId
+  const self = state.players.find(p => p.playerId === me)
   const [opened, setOpened] = useState<string | null>(null)
   const card = boardAvailable(state) && opened
     ? [...(state.evidence?.mine ?? []), ...(state.evidence?.shared ?? [])].find(item => item.ref === opened)
     : undefined
-  return (
+  const profiles = (
     <>
       <Card aria-label="등장인물">
         <h2>등장인물</h2>
@@ -142,6 +143,30 @@ export function PeoplePanel({ state, token, skipImages }: { state: StateDTO; tok
         <PeopleMap state={state} token={token} />
       </details>
       <CaseImages token={token} state={state} skip={skipImages} />
+    </>
+  )
+  return (
+    <>
+      {introduction && self ? (
+        <>
+          <Card className="gm-first-line" aria-label="내 소개 대사">
+            <h2>내 소개 대사</h2>
+            <p className="gm-first-line__quote">“안녕하세요. 저는 {self.publicName || self.nickname}입니다.”</p>
+            {(self.publicBio || self.victimTie) && (
+              <SecondsGroup source={[self.publicBio, self.victimTie]}>
+                <h3>소개에 쓸 공개 정보</h3>
+                {self.publicBio && <p><Tm text={self.publicBio} /></p>}
+                {self.victimTie && <p>피해자와의 관계 · <Tm text={self.victimTie} /></p>}
+              </SecondsGroup>
+            )}
+            <p className="muted">이어서 사건 당시 어디서 무엇을 했는지 내 말로 설명하세요. 개인 비밀은 먼저 말하지 않아도 됩니다.</p>
+          </Card>
+          <details className="gm-more gm-intro-people" key={state.phase?.roundIndex}>
+            <summary>등장인물과 관계 보기</summary>
+            {profiles}
+          </details>
+        </>
+      ) : profiles}
       <Sheet open={!!card} title={card ? evidenceTitle(card) : '관련 단서'} onClose={() => setOpened(null)}>
         {card && <EvidenceDetail card={card} token={token} />}
       </Sheet>

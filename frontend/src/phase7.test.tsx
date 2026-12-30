@@ -34,6 +34,11 @@ beforeEach(() => {
         const { status, code } = memoStatus
         return { ok: false, status, headers: { get: (): string | null => null }, json: async () => ({ error: { code, message: '실패' } }) }
       }
+      if (url.endsWith('/me/role')) return ok({
+        character: { id: 'c1', name: '합성', age: 30, job: '교사', persona: '', publicBio: '' },
+        relationToVictim: '', relations: [], whereabouts: '', knownFacts: [], secrets: [],
+        goal: '', actingNotes: '', privateUpdates: [],
+      })
       if (url.includes('/me/')) return ok(board)
       return ok({})
     }),
@@ -124,18 +129,32 @@ describe('단계 안내 카드', () => {
 
   it.each([
     ['role_read', '역할 확인 완료'],
-    ['briefing', '브리핑 확인'],
+    ['briefing', '브리핑 건너뛰기'],
     ['introduction', '자기소개 마침'],
-    ['investigation', '조사 마침'],
+    ['investigation', '조사 스킵 동의'],
     ['discussion', '토론 마침 동의'],
-  ])('%s: 단계 번호·할 일·넘어가는 방법과 단계에 맞는 버튼', (type, label) => {
+  ])('%s: 단계 번호·할 일·넘어가는 방법과 단계에 맞는 버튼', async (type, label) => {
     mount(makeState({ phase: makePhase({ type, title: '합성 라운드', roundIndex: 2, roundCount: 8, advanceMode: 'all_ready' }), roundReady: ready() }))
     expect(within(guide()).getByRole('heading', { name: '3/8 단계 · 합성 라운드' })).toBeInTheDocument()
     const steps = guide().querySelectorAll('.gm-step__list li')
     expect(steps.length).toBeGreaterThanOrEqual(2)
     expect(steps.length).toBeLessThanOrEqual(4)
-    expect(guide()).toHaveTextContent(new RegExp(`전원이 '${label}'(을|를) 누르면 넘어갑니다`))
-    expect(guide()).toHaveTextContent('현재 1/4')
+    if (type === 'investigation') {
+      const dock = screen.getByRole('group', { name: '단계 진행' })
+      expect(dock).toHaveTextContent('전원 동의 시 종료')
+      expect(dock).toHaveTextContent('동의 1/4명')
+      expect(screen.getAllByText(/동의 1\/4명/)).toHaveLength(1)
+      expect(screen.queryByText(/참가자별 현황/)).toBeNull()
+    } else {
+      expect(guide()).toHaveTextContent(new RegExp(`전원이 '${label}'(을|를) 누르면 넘어갑니다`))
+      expect(guide()).toHaveTextContent('현재 1/4')
+    }
+    if (type === 'role_read') {
+      await screen.findByRole('button', { name: '역할 열기' })
+      fireEvent.click(within(guide()).getByRole('button', { name: '역할 카드 보기' }))
+      expect(screen.getByRole('tab', { name: '핵심' })).toBeInTheDocument()
+      expect(posts('/round/ready')).toHaveLength(0)
+    }
     expect(within(screen.getByRole('group', { name: '단계 진행' })).getByRole('button', { name: label })).toBeInTheDocument()
     // 안내 카드가 MC 안내보다 먼저 보인다
     const mc = screen.getByRole('region', { name: '진행자 안내' })
@@ -207,32 +226,41 @@ describe('단계 안내 카드', () => {
   })
 })
 
-describe('조사 마침 확인창', () => {
+describe('조사 스킵 동의 확인창', () => {
   it('조사 기회가 남아 있으면 확인창을 거쳐야 제출한다', async () => {
     mount(investigating(2))
-    fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
     expect(posts('/round/ready')).toHaveLength(0)
     const dialog = screen.getByRole('dialog', { name: '조사를 마칠까요?' })
     expect(dialog).toHaveTextContent('남은 조사 2회가 사라집니다')
     fireEvent.click(within(dialog).getByRole('button', { name: '계속 조사하기' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(posts('/round/ready')).toHaveLength(0)
-    fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))
-    fireEvent.click(screen.getByRole('button', { name: '그래도 조사 마침' }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
+    fireEvent.click(screen.getByRole('button', { name: '그래도 조사 스킵 동의' }))
     await waitFor(() => expect(posts('/round/ready')).toHaveLength(1))
     expect(posts('/round/ready')[0].body).toMatchObject({ roundIndex: 3 })
   })
 
+  it('마지막 동의는 조사 기회를 다 써도 즉시 종료 확인을 받는다', async () => {
+    mount(investigating(0, { roundReady: ready({ count: 3 }) }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('마지막 동의')
+    expect(posts('/round/ready')).toHaveLength(0)
+    fireEvent.click(screen.getByRole('button', { name: '동의하고 즉시 종료' }))
+    await waitFor(() => expect(posts('/round/ready')).toHaveLength(1))
+  })
+
   it('남은 기회가 없으면 바로 제출한다', async () => {
     mount(investigating(0))
-    fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
     expect(screen.queryByRole('dialog')).toBeNull()
     await waitFor(() => expect(posts('/round/ready')).toHaveLength(1))
   })
 
   it('확인창이 열린 사이 라운드가 넘어가면 창이 닫히고 제출하지 않는다', () => {
     const u = mount(investigating(2))
-    fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
     u.again(investigating(2, { phase: makePhase({ type: 'investigation', advanceMode: 'all_ready', roundIndex: 5, roundId: 'r5' }) }))
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(posts('/round/ready')).toHaveLength(0)

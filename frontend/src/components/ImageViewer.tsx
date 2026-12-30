@@ -62,10 +62,32 @@ export function FullScreenViewer({
   const imgRef = useRef<HTMLImageElement>(null)
   const tRef = useRef<Transform>(IDENTITY)
   const [t, setT] = useState<Transform>(IDENTITY)
+  // 더블탭·더블클릭이 끝나기 전에 첫 탭으로 뷰어가 닫히지 않도록 한다.
+  const pendingClose = useRef<number | null>(null)
+  const suppressClick = useRef(false)
+  const cancelClose = useCallback(() => {
+    if (pendingClose.current !== null) window.clearTimeout(pendingClose.current)
+    pendingClose.current = null
+  }, [])
+  useEffect(() => cancelClose, [cancelClose])
+  const tapToClose = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const target = e.target as Element
+    if (target.closest('button') || suppressClick.current || !isTop()) return
+    if (!stageRef.current?.contains(target)) {
+      onClose()
+      return
+    }
+    cancelClose()
+    pendingClose.current = window.setTimeout(() => {
+      pendingClose.current = null
+      if (isTop()) onClose()
+    }, DOUBLE_TAP_MS)
+  }
   const apply = useCallback((next: Transform) => {
+    cancelClose()
     tRef.current = next
     setT(next)
-  }, [])
+  }, [cancelClose])
 
   const metrics = useCallback((): { base: Size; stage: Size; center: Point } => {
     const r = stageRef.current?.getBoundingClientRect()
@@ -191,6 +213,7 @@ export function FullScreenViewer({
   const rel = (e: { clientX: number; clientY: number }, center: Point): Point => ({ x: e.clientX - center.x, y: e.clientY - center.y })
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as Element).closest('button')) return
     const { center } = metrics()
     const p = rel(e, center)
     try {
@@ -245,12 +268,14 @@ export function FullScreenViewer({
       g.startT = tRef.current
       g.dragFrom = rest
     } else if (pointers.current.size === 0) {
-      const isTap = !cancelled && g.touch && g.dragFrom !== null && g.moved <= TAP_MOVE && Date.now() - g.downAt <= TAP_MS
+      suppressClick.current = cancelled || !g.dragFrom || g.moved > TAP_MOVE || distance(g.dragFrom, p) > TAP_MOVE || Date.now() - g.downAt > TAP_MS
+      const isTap = !suppressClick.current && g.touch
       g.dragFrom = null
       if (isTap) {
         const now = Date.now()
         const prev = lastTap.current
         if (prev && now - prev.at <= DOUBLE_TAP_MS && distance(prev.p, p) <= DOUBLE_TAP_DIST) {
+          suppressClick.current = true
           lastTap.current = null
           touchDoubleAt.current = now
           apply(doubleTap(tRef.current, p, base, stage))
@@ -283,6 +308,8 @@ export function FullScreenViewer({
       aria-modal="true"
       aria-label={`${alt} 크게 보기`}
       tabIndex={-1}
+      onPointerDownCapture={() => { cancelClose(); suppressClick.current = false }}
+      onClick={tapToClose}
     >
       <div className="iv-bar">
         <Button small aria-label="축소" onClick={() => zoomBy(-1)} disabled={!zoomed}>
@@ -334,13 +361,13 @@ export function FullScreenViewer({
       <div className="iv-caption">
         <p className="iv-alt-text">{alt}</p>
         {image.transcript && (
-          <p className="iv-transcript">
+          <p className={failed ? 'iv-transcript' : 'sr-only'}>
             <strong>판독 텍스트</strong>
             <br />
             <Tm text={image.transcript} />
           </p>
         )}
-        <p className="iv-help">버튼, 두 손가락 벌리기, 두 번 탭, 마우스 휠로 확대하고 끌어서 이동합니다. 키보드는 + - 0 방향키 Esc.</p>
+        <p className="iv-help">한 번 탭하면 닫힙니다. 두 번 탭하거나 두 손가락을 벌려 확대하고 끌어서 이동하세요.</p>
       </div>
     </div>,
     document.body,

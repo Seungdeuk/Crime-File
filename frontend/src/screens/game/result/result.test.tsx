@@ -171,6 +171,13 @@ describe('ResultPanel step 별 렌더링', () => {
     expect(container.textContent).toContain('검거 성공')
     expect(container.querySelector('[data-stamp]')).toBeNull()
   })
+  it('서버가 최종 해설을 보낸 뒤에만 바로가기를 표시한다', () => {
+    const { unmount } = r({ ...base, step: 4, counts, culpritId: 'c3', winner: 'suspects' })
+    expect(screen.queryByRole('button', { name: '사건 해설 바로가기' })).toBeNull()
+    unmount()
+    r({ step: 5, final: true, counts, culpritId: 'c3', winner: 'culprit', truth })
+    expect(screen.getByRole('button', { name: '사건 해설 바로가기' })).toBeVisible()
+  })
   it('FINISHED: 사건 종결 도장', () => {
     const { container } = r({ step: 5, final: true, counts, culpritId: 'c3', winner: 'culprit' })
     expect(container.textContent).toContain('검거 실패')
@@ -180,6 +187,20 @@ describe('ResultPanel step 별 렌더링', () => {
 
 describe('TruthPanel 순차 표시', () => {
   const t = () => render(<TruthPanel token="t" state={mkState()} truth={truth} />)
+
+  it('긴 전말은 한 장씩 읽고 목차로 이동하며 전체 보기에는 모든 문단이 남는다', () => {
+    render(<TruthPanel token="t" state={mkState()} truth={{ ...truth, story: ['첫 문단', '둘째 문단', '셋째 문단'] }} />)
+    expect(screen.getByText('첫 문단')).toBeVisible()
+    expect(screen.queryByText('둘째 문단')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '다음: 사건 전말 2 / 3' }))
+    expect(screen.getByText('둘째 문단')).toBeVisible()
+    expect(screen.queryByText('동기텍스트')).toBeNull()
+    fireEvent.change(screen.getByRole('combobox', { name: '해설 목차' }), { target: { value: '5' } })
+    expect(screen.getByText('내엔딩텍스트')).toBeVisible()
+    expect(screen.queryByText('셋째 문단')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: '한 번에 모두 보기' }))
+    for (const text of ['첫 문단', '둘째 문단', '셋째 문단']) expect(screen.getByText(text)).toBeVisible()
+  })
 
   it('처음에는 동기·전말만, 뒤 단계는 DOM 에 없다', () => {
     const { container } = t()

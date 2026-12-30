@@ -49,3 +49,13 @@
   from { opacity: .65; transform: translateX(var(--role-from)); }
   to { opacity: 1; transform: translateX(0); }
 }
+
+.gm-first-line { word-break: keep-all; overflow-wrap: anywhere; }
+.gm-first-line .gm-first-line__quote {
+  border-inline-start: 3px solid var(--cf-marker);
+  padding: var(--cf-s2) var(--cf-s3);
+  background: var(--cf-bg-deep);
+  font: 700 var(--cf-fs-lg)/1.55 var(--cf-font-doc);
+}
+.gm-first-line h3 { color: var(--cf-marker); font-size: var(--cf-fs-sm); }
+.gm-intro-people > summary { min-height: var(--cf-tap); cursor: pointer; }

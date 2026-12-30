@@ -41,6 +41,11 @@ interface Common {
 }
 
 function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStale }: Common & { goBoard: () => void; active: boolean; onStale: (stale: boolean) => void }) {
+  const reveal = useRef<() => void>(null)
+  const [read, setRead] = useState<{ code: string; player: string; token: string; round: number } | null>(null)
+  const round = state.phase?.roundIndex ?? -1
+  const player = state.you.playerId
+  const seen = read?.code === code && read.player === player && read.token === token && read.round === round
   const status = state.room.status
   if (status === 'RESULT' || status === 'FINISHED') {
     const result = state.result
@@ -62,11 +67,12 @@ function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStal
   const body = () => {
     switch (kind) {
       case 'role_read':
-        return <RoleCard code={code} token={token} state={state} active={active} />
+        return <RoleCard code={code} token={token} state={state} active={active}
+          revealRef={reveal} onRead={() => setRead({ code, player, token, round })} />
       case 'briefing':
         return <CaseImages token={token} state={state} />
       case 'introduction':
-        return <PeoplePanel state={state} token={token} />
+        return <PeoplePanel state={state} token={token} introduction />
       case 'investigation':
         return (
           <>
@@ -98,7 +104,7 @@ function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStal
   return (
     <>
       {kind === 'scene' && <ScenePanel token={token} state={state} />}
-      <StepGuide code={code} token={token} state={state} onState={onState} refresh={refresh} />
+      <StepGuide openUnreadRole={kind === 'role_read' && !seen ? () => reveal.current?.() : undefined} code={code} token={token} state={state} onState={onState} refresh={refresh} />
       <McCard code={code} token={token} state={state} onState={onState} refresh={refresh} />
       <div id={STEP_BODY_ID}>{body()}</div>
     </>

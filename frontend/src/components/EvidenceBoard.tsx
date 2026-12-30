@@ -52,48 +52,38 @@ const STATUS_TEXT: Record<SaveStatus, string> = {
   error: '저장하지 못했습니다. 연결되면 자동으로 다시 시도합니다',
 }
 
-function EvidenceItem({
-  card,
-  index,
-  token,
-  starred,
-  canStar,
-  isNew,
-  canShare,
-  sharing,
-  onStar,
-  onAskShare,
-  memos,
-  memoReadOnly,
-  memoDisabled,
-}: {
+// 상세를 열어 둔 동안 새 카드가 목록 앞에 들어와도 같은 버튼의 화면 위치로 돌아간다.
+function useReturnToButton(open: boolean) {
+  const anchor = useRef<{ button: HTMLButtonElement; top: number } | null>(null)
+  const remember = (button: HTMLButtonElement) => {
+    anchor.current = { button, top: button.getBoundingClientRect().top }
+  }
+  // 시트가 사라지고 기본 포커스 복귀가 끝난 뒤 실제 위치 차이만 보정한다.
+  useEffect(() => {
+    if (open) return
+    const target = anchor.current
+    anchor.current = null
+    if (!target?.button.isConnected || target.button.closest('[hidden]')) return
+    target.button.focus({ preventScroll: true })
+    const shift = target.button.getBoundingClientRect().top - target.top
+    if (shift) window.scrollBy({ top: shift, behavior: 'instant' })
+  }, [open])
+  return remember
+}
+
+type DetailProps = {
   card: EvidenceCardDTO
-  index: number
   token: string
-  starred: boolean
-  canStar: boolean
-  isNew: boolean
   canShare: boolean
   sharing: boolean
-  onStar: () => void
   onAskShare: () => void
   memos: EvidenceMemos
   memoReadOnly: boolean
   memoDisabled: boolean
-}) {
-  const [open, setOpen] = useState(false)
-  const panelId = useId()
-  const toggleRef = useRef<HTMLButtonElement>(null)
-  // 폰에서는 목록을 밀지 않고 바텀 시트로 연다.
-  const phone = useIsPhone()
-  const close = useCallback(() => setOpen(false), [])
-  const fold = () => {
-    setOpen(false)
-    toggleRef.current?.focus({ preventScroll: true })
-    toggleRef.current?.scrollIntoView?.({ block: 'center' })
-  }
-  const title = evidenceTitle(card)
-  const body = open && (
+}
+
+function CardDetail({ card, token, canShare, sharing, onAskShare, memos, memoReadOnly, memoDisabled }: DetailProps) {
+  return (
     <>
       <EvidenceDetail card={card} token={token} />
       {canShare && !card.shared && (
@@ -106,10 +96,31 @@ function EvidenceItem({
       <MemoField card={card} memos={memos} readOnly={memoReadOnly} disabled={memoDisabled} />
     </>
   )
+}
+
+function EvidenceItem({ index, starred, canStar, isNew, onStar, ...detail }: DetailProps & {
+  index: number
+  starred: boolean
+  canStar: boolean
+  isNew: boolean
+  onStar: () => void
+}) {
+  const { card, memos } = detail
+  const [open, setOpen] = useState(false)
+  const remember = useReturnToButton(open)
+  const panelId = useId()
+  const phone = useIsPhone()
+  const close = useCallback(() => setOpen(false), [])
+  const title = evidenceTitle(card)
+  const body = open && <CardDetail {...detail} />
   return (
     <li className={`eb-item${isNew ? ' eb-item--new' : ''}`}>
       <div className="eb-item-head">
-        <button ref={toggleRef} type="button" className="eb-item-toggle" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="eb-item-toggle" aria-expanded={open} aria-controls={panelId} onClick={e => {
+          if (open) return close()
+          remember(e.currentTarget)
+          setOpen(true)
+        }}>
           <Marker>{index + 1}</Marker>
           <span className="eb-item-text">
             <span className="eb-item-title"><Tm text={title} /></span>
@@ -140,7 +151,7 @@ function EvidenceItem({
       <div id={panelId} hidden={!open || phone} className="eb-detail">
         {!phone && body}
         {!phone && open && (
-          <Button small block tone="ghost" onClick={fold} aria-label={`${title} 접기`}>접기</Button>
+          <Button small block tone="ghost" onClick={close} aria-label={`${title} 접기`}>접기</Button>
         )}
       </div>
       {phone && (
@@ -168,6 +179,8 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
   const [round, setRound] = useState('')
   const [person, setPerson] = useState('')
   const [order, setOrder] = useState('acquired')
+  const [quickRef, setQuickRef] = useState<string | null>(null)
+  const closeQuick = useCallback(() => setQuickRef(null), [])
   const [timeline, setTimeline] = useState(false)
   const [shareError, setShareError] = useState<string | null>(null)
   const [sharingRef, setSharingRef] = useState<string | null>(null)
@@ -184,6 +197,16 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
 
   const mineList = useMemo(() => (mine ?? []).map((c) => (justShared.has(c.ref) ? { ...c, shared: true } : c)), [mine, justShared])
   const sharedList = shared ?? []
+  // 서버의 획득순과 공개순을 따로 사용한다. 새 카드가 와도 열어 둔 자료를 바꾸지 않는다.
+  const latestMine = mineList.at(-1)
+  const latestShared = sharedList.at(-1)
+  const quick = mineList.find(c => c.ref === quickRef) ?? sharedList.find(c => c.ref === quickRef)
+  const remember = useReturnToButton(!!quick && active)
+  if (quickRef && (!quick || !active)) setQuickRef(null)
+  const shortcuts = [
+    { key: 'mine', label: latestMine?.ref === latestShared?.ref ? '최근 획득·공개' : '최근 획득', card: latestMine },
+    { key: 'shared', label: '최근 공개', card: latestMine?.ref === latestShared?.ref ? undefined : latestShared },
+  ]
 
   // 개인함은 획득 순서, 공용함은 공개 순서다. 양쪽에 있는 같은 단서는 전체·중요 보기에서 한 번만 센다.
   const visible = useMemo(() =>
@@ -268,6 +291,19 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         </div>
         <p className="eb-note-hint">별표·메모·임시 지목은 나만 보는 내 표시입니다.</p>
       </header>
+
+      {!timeline && (latestMine || latestShared) && (
+        <div className="eb-recent" role="group" aria-label="최근 증거 바로가기">
+          {shortcuts.map(({ key, label, card }) => card && (
+            <Button key={key} aria-haspopup="dialog" onClick={e => {
+              remember(e.currentTarget)
+              setQuickRef(card.ref)
+            }}>
+              <span>{label} 단서 열기</span>
+            </Button>
+          ))}
+        </div>
+      )}
 
       <PuzzleList puzzles={state.puzzles} onOpen={(ref) => setOpenPuzzle({ ref, round: roundKey })} />
 
@@ -466,6 +502,13 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
         </div>
         {board.suspectError && <Banner tone="error">{board.suspectError}</Banner>}
       </Card>
+
+      {quick && (
+        <Sheet open onClose={closeQuick} title={evidenceTitle(quick)}>
+          <CardDetail card={quick} token={token} canShare={sharedCanWrite && ownRefs.has(quick.ref)}
+            sharing={sharingRef === quick.ref} onAskShare={() => setShareTarget(quick.ref)} {...memoProps} />
+        </Sheet>
+      )}
 
       <ShareSheet
         card={sharedCanWrite ? mineList.find(c => c.ref === shareTarget && !c.shared) ?? null : null}

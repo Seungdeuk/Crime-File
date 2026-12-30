@@ -79,10 +79,10 @@ export function boardAvailable(state: StateDTO): boolean {
 /** all_ready 라운드의 동의 버튼 이름 (Phase 7 계약 §2.3). */
 const CONSENT_LABEL: Partial<Record<ScreenKind, string>> = {
   role_read: '역할 확인 완료',
-  briefing: '브리핑 확인',
+  briefing: '브리핑 건너뛰기',
   introduction: '자기소개 마침',
   scene: '수사 시작',
-  investigation: '조사 마침',
+  investigation: '조사 스킵 동의',
   discussion: '토론 마침 동의',
   midgame: '사건 전개 확인',
   final_defense: '최종 변론 마침',

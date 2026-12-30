@@ -199,6 +199,7 @@ html { scroll-padding-top: var(--cf-mini-h); }
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+.gm-skip-info { display: block; font-weight: 400; font-size: var(--cf-fs-xs); }
 .gm-action > span { max-width: 42%; flex: none; font-size: var(--cf-fs-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 .gm-action .cf-btn { flex: 1; min-width: 0; min-height: var(--cf-tap); white-space: normal; }
 .gm-action .cf-btn + .cf-btn { flex: 0 1 auto; font-size: var(--cf-fs-sm); }

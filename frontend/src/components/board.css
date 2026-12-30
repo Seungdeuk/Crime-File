@@ -144,3 +144,6 @@
 @media (min-width: 700px) {
   .eb-selects { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.eb-recent { display: flex; flex-wrap: wrap; gap: var(--cf-s2); }
+.eb-recent .cf-btn { flex: 1 1 8rem; min-height: var(--cf-tap); padding: var(--cf-s2); font-size: var(--cf-fs-sm); color: var(--cf-marker); }

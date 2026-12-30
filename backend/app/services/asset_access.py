@@ -12,7 +12,7 @@
 | hotzoom | 오브젝트 ref (방별 불투명) | 본인이 그 오브젝트를 조사함 (hotspot_checks) |
 | puzzle | 퍼즐 ref (방별 불투명) | 본인이 발견했고 지금 라운드에서 볼 수 있음. 또는 FINISHED |
 | pu | 개인 정보 ref (방별 불투명) | 본인 역할의 개인 정보이고 공개 라운드에 도달 |
-| evidence | 증거 ref | 본인이 조사했거나 공용 증거함에 있음. 또는 FINISHED 이고 `revealAllEvidenceAfterGame` |
+| evidence, audio | 증거 ref | 본인이 조사했거나 공용 증거함에 있음. 또는 FINISHED 이고 `revealAllEvidenceAfterGame` |
 | truth | (없음 또는 캐릭터 ID) | 방이 FINISHED |
 | ending | characterId | 방이 FINISHED |
 
@@ -31,7 +31,7 @@ from .scenarios import get_pinned_variant
 
 _KEY_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}\Z")
 _KEYLESS = ("victim", "briefing", "sitemap")
-KINDS = _KEYLESS + ("portrait", "round", "locprev", "locdetail", "pu", "evidence", "truth", "ending", "hotzoom", "puzzle")
+KINDS = _KEYLESS + ("portrait", "round", "locprev", "locdetail", "pu", "evidence", "audio", "truth", "ending", "hotzoom", "puzzle")
 
 
 def asset_ref(kind: str, key: str | None = None) -> str:
@@ -93,9 +93,13 @@ def locate_asset(rv: ResolvedVariant, kind: str, key: str, *, character_id: str 
             return None
         u = resolve_pu(role, key) if (resolve_pu and key) else None  # key 는 방별 불투명 ref (원본 ID 로는 찾지 못한다)
         return AssetFile(u.image, "private", kind) if u is not None and u.image else None
-    if kind == "evidence":
+    if kind in ("evidence", "audio"):
         e = resolve_ref(key) if (resolve_ref and key) else None
         if e is None or e.type != "image":
+            return None
+        if kind == "audio":
+            return AssetFile(e.content.audio, "private", kind) if e.content.audio else None
+        if e.content.listenOnly:
             return None
         return AssetFile(e.content.asset, "private", kind)
     if kind == "truth":
@@ -184,7 +188,7 @@ def can_view_asset(conn: sqlite3.Connection, ctx: AppContext, viewer_player_id: 
             return False
         idx = round_index(rv.rounds, u.visibleFromRound)
         return idx is not None and room["round_index"] >= idx
-    if kind == "evidence":
+    if kind in ("evidence", "audio"):
         e = resolve_evidence(ctx, room_id, rv, key)
         if e is None:
             return False

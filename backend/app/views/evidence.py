@@ -8,7 +8,7 @@ from ..context import AppContext
 from ..engine import puzzles, rules
 from ..scenario.models import Evidence, ResolvedVariant
 from ..services.refs import display_order_key, evidence_ref, hotspot_order_key, hotspot_ref, puzzle_ref
-from .assets import make_image
+from .assets import asset_url, make_image
 from .game_dto import (AreaDTO, ChatMessageDTO, EvidenceBoxesDTO, EvidenceCardDTO, EvidenceContentDTO, HotspotDTO,
                        InvestigationDTO, InvestigationLocationDTO, LocationDetailDTO, LogEntryDTO, LogRoundDTO,
                        ObjectResultDTO, PlaceDTO, SealedCardDTO)
@@ -129,8 +129,14 @@ def _typed_content(code: str, rv: ResolvedVariant, e: Evidence, ref: str) -> Evi
     if e.type == "text":
         return EvidenceContentDTO(paragraphs=list(c.paragraphs))
     if e.type == "image":
+        if c.listenOnly:
+            from ..scenario.listening import listening_record
+            return EvidenceContentDTO(interaction="audio", audioUrl=asset_url(code, "audio", ref),
+                                      transcript=listening_record(c.transcript, c.audioCaption))
         return EvidenceContentDTO(image=make_image(code, rv, c.asset, "evidence", ref), caption=c.caption,
-                                  transcript=c.transcript)
+                                  transcript=c.transcript, interaction=c.interaction,
+                                  audioUrl=asset_url(code, "audio", ref) if c.audio else None,
+                                  audioCaption=c.audioCaption)
     if e.type == "chat":
         return EvidenceContentDTO(participants=list(c.participants),
                                   messages=[ChatMessageDTO(sender=m.from_, text=m.text, time=m.time) for m in c.messages])

@@ -4,3 +4,6 @@ tools/hooks/* text eol=lf
 # 리눅스 배포 파일은 LF 고정 (PowerShell 스크립트 제외)
 deploy/** text eol=lf
 deploy/**/*.ps1 text eol=crlf
+
+tools/semantic/synthetic/inputs.json -text
+tools/local_admin/quality.json -text

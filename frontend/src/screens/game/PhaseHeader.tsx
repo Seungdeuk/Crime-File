@@ -58,7 +58,7 @@ export function StatusBar({
   const name = ended ? (status === 'FINISHED' ? '사건 종결' : '결과 발표') : (phase?.title ?? '게임 시작')
   const kind = ended ? '' : phaseLabel(state)
   const rr = state.roundReady
-  const showReady = !ended && phase?.advanceMode === 'all_ready' && phase.stage === 'main' && rr
+  const showReady = !ended && phase?.type !== 'investigation' && phase?.advanceMode === 'all_ready' && phase.stage === 'main' && rr
   const charges = state.investigation?.chargesLeft
   const showCharges = !ended && phase?.type === 'investigation' && charges != null
   const frac = phase && shown != null && phase.durationSec > 0 ? shown / phase.durationSec : 0

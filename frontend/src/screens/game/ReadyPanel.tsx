@@ -19,12 +19,14 @@ export function ReadyPanel({
   state,
   onState,
   refresh,
+  openUnreadRole,
 }: {
   code: string
   token: string
   state: StateDTO
   onState: (s: StateDTO) => void
   refresh: () => void
+  openUnreadRole?: () => void
 }) {
   const act = useGameAction(code, token, onState, refresh)
   // 확인창을 연 라운드. 그 사이 라운드가 넘어가면 창은 닫힌다.
@@ -41,9 +43,11 @@ export function ReadyPanel({
   const hotspot = inv?.mode === 'hotspot' ? hotspotLeft(inv) : null
   const unused = hotspot ? hotspot.places > 0 || hotspot.objects > 0 : chargesLeft > 0
   const unusedText = hotspot
-    ? [hotspot.places > 0 && `남은 장소 ${hotspot.places}곳`, hotspot.objects > 0 && `다녀온 장소의 남은 조사 ${hotspot.objects}회`].filter(Boolean).join(', ')
+    ? [`남은 장소 ${hotspot.places}곳`, `다녀온 장소의 남은 조사 ${hotspot.objects}회`].join(', ')
     : `남은 조사 기회 ${chargesLeft}회`
   const missing = rr ? rr.total - rr.count : 0
+  const investigating = phase.type === 'investigation'
+  const last = investigating && !rr?.you && missing === 1
   const allDone = rr != null && rr.total > 0 && missing === 0
   const label = consentLabel(state)
   const blocked = paused || act.busy || allDone || !rr
@@ -52,31 +56,34 @@ export function ReadyPanel({
   return (
     <section className="gm-ready" id={READY_PANEL_ID} aria-label="다음 단계로 진행">
       <h3><span className="sr-only">다음 단계로 진행</span></h3>
-      <p className="gm-step__how">
+      {!investigating && <p className="gm-step__how">
+        {openUnreadRole && !rr?.you && <>혼자 화면을 볼 수 있을 때 역할을 열어 주세요. </>}
         전원이 &apos;{label}&apos;{objectParticle(label)} 누르면 넘어갑니다.
         {rr && <strong> 현재 {rr.count}/{rr.total}</strong>}
-      </p>
+      </p>}
       {paused && <Banner tone="warn">일시정지 중에는 동의하거나 취소할 수 없습니다. 방장이 재개하면 다시 사용할 수 있습니다.</Banner>}
       {allDone && (
         <Banner tone="ok" role="status">
           <strong>전원 동의 완료</strong> — 곧 다음 라운드로 넘어갑니다.
         </Banner>
       )}
-      {rr?.you ? (
+      {!investigating && (rr?.you ? (
         <p aria-live="polite">
           <strong>&apos;{label}&apos;{objectParticle(label)} 눌렀습니다.</strong>{' '}
           {missing > 0 && `아직 ${missing}명이 남았습니다.`}
         </p>
       ) : unused && (
         <Banner tone="warn">{hotspot ? `${unusedText} — 다음 라운드로 이월되지 않습니다.` : `남은 조사 기회 ${chargesLeft}회는 다음 라운드로 이월되지 않습니다.`}</Banner>
-      )}
-      <StageAction status={<>{rr && <>동의 {rr.count}/{rr.total}명</>}{reason && <span> {reason}</span>}</>}>
+      ))}
+      <StageAction status={<>{rr && <>동의 {rr.count}/{rr.total}명{investigating && !reason && <small className="gm-skip-info">{rr.you ? '추가 조사 시 동의 취소' : last ? '내가 동의하면 종료' : '전원 동의 시 종료'}</small>}</>}{reason && <span> {reason}</span>}</>}>
         {rr?.you ? (
           <Button block disabled={blocked} onClick={() => void act.run('/round/unready', { roundIndex })}>
             {act.busy ? '처리 중...' : '동의 취소'}
           </Button>
+        ) : openUnreadRole ? (
+          <Button tone="primary" block onClick={openUnreadRole}>내 역할 먼저 열기</Button>
         ) : (
-          <Button tone="primary" block disabled={blocked} onClick={unused ? () => setAsking(roundIndex) : send}>
+          <Button tone={investigating && unused ? 'default' : 'primary'} block disabled={blocked} onClick={unused || last ? () => setAsking(roundIndex) : send}>
             {act.busy ? '처리 중...' : label}
           </Button>
         )}
@@ -84,7 +91,7 @@ export function ReadyPanel({
       {phase.type === 'role_read' && (
         <p className="gm-step__private">서로의 완료 순서는 공개하지 않아요.</p>
       )}
-      {rr && phase.type !== 'role_read' && (
+      {rr && !investigating && phase.type !== 'role_read' && (
         <details className="gm-more">
           <summary aria-live="polite">
             동의 {rr.count} / {rr.total}명 · 참가자별 현황
@@ -114,11 +121,14 @@ export function ReadyPanel({
         </details>
       )}
       {act.error && <p className="error" role="alert">{act.error}</p>}
-      <Sheet open={asking === roundIndex && unused && !rr?.you} onClose={closeAsk} title="조사를 마칠까요?">
-        <p>
-          <strong>{hotspot ? `${unusedText} — 마치면 사라집니다.` : `남은 조사 ${chargesLeft}회가 사라집니다.`}</strong>
-        </p>
-        <p className="muted">남은 조사 기회는 다음 라운드로 이월되지 않습니다.</p>
+      <Sheet open={asking === roundIndex && !rr?.you} onClose={closeAsk} title={last ? '지금 조사를 끝낼까요?' : '조사를 마칠까요?'}>
+        {last && <Banner tone="warn">마지막 동의입니다. 누르면 모두의 조사가 즉시 끝나고 취소할 수 없어요.</Banner>}
+        {unused && <p>
+          <strong>{hotspot ? unusedText : `남은 조사 ${chargesLeft}회가 사라집니다.`}</strong>
+        </p>}
+        {hotspot && hotspot.places > 0 && <p>새 장소에서는 한 곳당 최대 {inv?.objectsPerLocation ?? 3}회 조사할 수 있어요.</p>}
+        {unused && <p className="muted">이번 조사가 끝나면 남은 기회는 사라집니다.</p>}
+        {!last && <p>전원 동의 전에는 취소할 수 있어요. 새 장소에 입장하거나 물건을 조사하면 내 동의가 자동으로 취소됩니다.</p>}
         <div className="gm-confirm">
           <Button
             tone="primary"
@@ -128,9 +138,9 @@ export function ReadyPanel({
               send()
             }}
           >
-            그래도 {label}
+            {last ? '동의하고 즉시 종료' : `그래도 ${label}`}
           </Button>
-          <Button onClick={closeAsk}>계속 조사하기</Button>
+          <Button onClick={closeAsk}>{unused ? '계속 조사하기' : '돌아가기'}</Button>
         </div>
       </Sheet>
     </section>

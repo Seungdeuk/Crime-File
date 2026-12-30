@@ -1,27 +1,48 @@
-import { useCallback, useState } from 'react'
+import { useRestoration } from './useRestoration.ts'
+import { messageMode } from './messageMode.ts'
+import { useCallback, useState, useContext } from 'react'
 import type { EvidenceCardDTO } from '../api/types.ts'
 import { Button, Doc, Icon, Sheet } from '../ui/index.tsx'
-import { SecondsGroup, Tm } from '../ui/TimeText.tsx'
+import { SecondsCtx } from '../ui/time.ts'
+import { Tm } from '../ui/TimeText.tsx'
 import { NameText } from '../ui/NameHighlight.tsx'
 import ImageViewer from './ImageViewer.tsx'
 import { cardImages, evidenceExcerpt, evidenceTitle, splitRecordLine, timedRows } from './evidenceUtils.ts'
 import { FactList } from './FactList.tsx'
 import './board.css'
+import { InvestigationDesk } from './InvestigationDesk.tsx'
+import { VisibleCards } from './visibleCards.ts'
+import { ListeningDesk } from './ListeningDesk.tsx'
 
 /**
  * 증거 상세(종이 문서). 내용 형식별로 읽기 쉽게: 글(문단), 이미지(확대 뷰어+판독 텍스트), 대화(말풍선), 기록(표).
  * 형식 이름·내부 ID 는 화면에 쓰지 않는다. 표현 힌트(presentation)는 틀만 바꾸고 원문 글자는 그대로다.
  */
+function Recordings({card,token}: {card: BodyCard;token:string}) {
+  const visible = useContext(VisibleCards)
+  const [picked, pick] = useState('')
+  const available = [card, ...visible.filter(c => c.content.audioCaption && c.content.audioUrl && c.content.audioUrl !== card.content.audioUrl)]
+  const selected = available.find(c => c.content.audioUrl === picked) ?? card
+  return <>
+    {available.length > 1 && <label>녹음 전환
+      <select style={{maxWidth:'100%',minHeight:44}} value={selected.content.audioUrl ?? ''} onChange={e=>pick(e.target.value)}>
+        {available.map(c=><option key={c.content.audioUrl} value={c.content.audioUrl ?? ''}>{c.title}</option>)}
+      </select></label>}
+    <ListeningDesk key={selected.content.audioUrl} url={selected.content.audioUrl!} token={token}
+      caption={selected.content.audioCaption ? selected.content.transcript : undefined} />
+  </>
+}
+
 export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: string }) {
   const [brief, setBrief] = useState(false)
   const [zoom, setZoom] = useState(false)
   const close = useCallback(() => setZoom(false), [])
   const k = card.content
   const title = evidenceTitle(card)
-  const excerpt = evidenceExcerpt(card)
-  const hasText = !!(k.heading || k.paragraphs?.length || k.lines?.length || k.messages?.length || k.transcript || k.caption)
+  const excerpt = k.image || k.interaction ? '' : evidenceExcerpt(card)
+  const hasText = !k.image && !k.interaction && !!(k.heading || k.paragraphs?.length || k.lines?.length || k.messages?.length || k.transcript || k.caption)
   return (
-    <SecondsGroup source={k}>
+    <SecondsCtx.Provider value={false}>
       {excerpt && (
         <Button small block aria-pressed={brief} onClick={() => setBrief(v => !v)}>
           {brief ? '전체 원문 보기' : '요약 보기'}
@@ -37,7 +58,7 @@ export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: 
             <h4>요약 · 첫 항목 발췌</h4>
             <p><Tm text={excerpt} /></p>
           </>
-        ) : <EvidenceBody card={card} token={token} />}
+        ) : <><InvestigationDesk key={card.ref} card={card} token={token} /><Original card={card} token={token} /></>}
       </Doc>
       {hasText && (
         <Button small block onClick={() => setZoom(true)}>
@@ -50,8 +71,18 @@ export function EvidenceDetail({ card, token }: { card: EvidenceCardDTO; token: 
           <EvidenceBody card={card} token={token} textOnly />
         </Doc>
       </Sheet>
-    </SecondsGroup>
+    </SecondsCtx.Provider>
   )
+}
+
+function Original({card, token}: {card: EvidenceCardDTO; token: string}) {
+  const k = card.content
+  const { refs } = useRestoration()
+  if (k.interaction === 'restore' && !refs.has(card.ref)) return null
+  const original = <EvidenceBody card={card} token={token} />
+  return k.interaction === 'timeline' || messageMode(k) === 'phone'
+    ? <details className="ie-original"><summary>원본 자료 보기</summary>{original}</details>
+    : original
 }
 
 type BodyCard = Pick<EvidenceCardDTO, 'title' | 'content'> & { locationName?: string }
@@ -64,15 +95,16 @@ export function EvidenceBody({ card, token, textOnly = false }: { card: BodyCard
   const look = k.presentation ?? null
   const body = (
     <>
+      {!textOnly && k.audioUrl && <Recordings key={k.audioUrl} card={card} token={token} />}
       {k.heading && <h4><Tm text={k.heading} /></h4>}
       {(k.paragraphs ?? []).map((p, i) => (
         <FactList key={`p${i}`} text={p} />
       ))}
       {images.length > 0 && <ImageViewer images={images} token={token} variant="large" />}
-      {k.caption && <p className="eb-caption"><Tm text={k.caption} /></p>}
-      {k.transcript && (
-        <div className="eb-transcript">
-          <h4>판독 텍스트</h4>
+      {!k.image && !k.interaction && k.caption && <p className="eb-caption"><Tm text={k.caption} /></p>}
+      {k.transcript && !k.audioCaption && (
+        <div className={k.image && !textOnly ? "sr-only" : "eb-transcript"}>
+          {k.audioUrl ? <h4>기록 시각</h4> : <h4>판독 텍스트</h4>}
           <p><Tm text={k.transcript} /></p>
         </div>
       )}

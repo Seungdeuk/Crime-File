@@ -75,7 +75,7 @@ function setup(state: StateDTO) {
 const list = (name: string) => screen.getByRole('list', { name })
 const enter = () => fireEvent.click(within(list('장소 목록')).getByRole('button', { name: /가 방/ }))
 const pick = (ref: string) => fireEvent.click(within(list('오브젝트 목록')).getByRole('button', { name: new RegExp(`물건 ${ref}`) }))
-const confirmSheet = () => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: '조사 확정' }))
+const confirmSheet = (name = '조사 확정') => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }))
 
 describe('hotspot 조사 패널', () => {
   beforeEach(() => {
@@ -109,7 +109,7 @@ describe('hotspot 조사 패널', () => {
     expect(a.style.left).toBe('10%')
     fireEvent.click(screen.getByRole('button', { name: '가 방 그림 원래 크기' }))
     expect(canvas.style.transform).toBe('translate(0px) scale(1)')
-    fireEvent.click(screen.getByRole('button', { name: '장소 목록으로' }))
+    fireEvent.click(screen.getByRole('button', { name: '← 다른 장소 보기' }))
     expect(screen.getByText('1차 수사 · 남은 장소 2곳')).toBeInTheDocument()
     expect(within(list('장소 목록')).getByRole('button', { name: '나 방' })).toBeInTheDocument()
   })
@@ -153,7 +153,7 @@ describe('hotspot 조사 패널', () => {
     expect(tile).toHaveTextContent('조사 완료')
     fireEvent.click(card)
     await screen.findByRole('group', { name: '가 방 그림' })
-    fireEvent.click(screen.getByRole('button', { name: '장소 목록으로' }))
+    fireEvent.click(screen.getByRole('button', { name: '← 다른 장소 보기' }))
     expect(list('장소 목록')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /평면도/ })).toBeNull()
     expect(post).not.toHaveBeenCalled()
@@ -186,14 +186,15 @@ describe('hotspot 조사 패널', () => {
     enter()
     expect(post).not.toHaveBeenCalled()
     expect(screen.getByRole('dialog')).toHaveTextContent('장소 조사 1회를 씁니다')
-    confirmSheet()
+    expect(screen.getByRole('dialog')).toHaveTextContent('물건을 조사해야')
+    confirmSheet('장소 입장')
     await waitFor(() => expect(post).toHaveBeenCalledOnce())
     expect(post.mock.calls[0][0]).toBe('/rooms/ABCD/investigate')
     expect(post.mock.calls[0][1]).toEqual({ roundIndex: 3, locationId: 'loc-a' })
     update(hs(inv([obj('1')])))
     expect(await screen.findByRole('heading', { name: '가 방' })).toBeInTheDocument()
-    expect(screen.getByText('이 장소에서 남은 오브젝트 3개')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: '장소 목록으로' })).toBeInTheDocument()
+    expect(screen.getByText('더 조사할 수 있는 물건 3개')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '← 다른 장소 보기' })).toBeInTheDocument()
   })
 
   it('지난 라운드에 확인한 곳은 결과가 달라질 가능성과 조사 비용을 확정 전에 안내한다', () => {
@@ -243,17 +244,21 @@ describe('hotspot 조사 패널', () => {
     enter()
     const open = (ref: string) => {
       pick(ref)
-      return screen.getByRole('dialog')
+      const result = screen.getByRole('dialog')
+      expect(result).toHaveTextContent('남은 물건 조사 0회')
+      expect(result).toHaveTextContent('시간이 끝나면 자동으로 넘어갑니다.')
+      return result
     }
     const close = () => fireEvent.click(screen.getByRole('button', { name: '닫기' }))
     expect(open('1')).toHaveTextContent('쪽지 본문')
     close()
     expect(open('2')).toHaveTextContent('합성 설명')
-    expect(screen.queryByText('특별한 단서를 찾지 못했습니다.')).toBeNull()
+    expect(screen.queryByText('이번 조사에서는 별다른 단서를 찾지 못했습니다.')).toBeNull()
     close()
     expect(await within(open('3')).findByRole('img', { name: '합성 확대' })).toBeInTheDocument()
+    expect(screen.getByText('이번 조사에서는 별다른 단서를 찾지 못했습니다.')).toBeInTheDocument()
     close()
-    expect(open('4')).toHaveTextContent('특별한 단서를 찾지 못했습니다.')
+    expect(open('4')).toHaveTextContent('이번 조사에서는 별다른 단서를 찾지 못했습니다.')
     expect(post).not.toHaveBeenCalled()
   })
 
@@ -325,7 +330,7 @@ describe('hotspot 조사 패널', () => {
     enter()
     pick('1')
     confirmSheet()
-    fireEvent.click(screen.getByRole('button', { name: '장소 목록으로' }))
+    fireEvent.click(screen.getByRole('button', { name: '← 다른 장소 보기' }))
     update(hs(inv([obj('1', { checked: true, result: { evidenceRefs: [] } })])))
     await act(async () => resolve({}))
     expect(screen.queryByRole('dialog')).toBeNull()
@@ -336,20 +341,20 @@ describe('hotspot 조사 패널', () => {
     post.mockRejectedValue(new ApiError(409, 'stale_round', 'x'))
     const { p } = setup(hs(inv()))
     enter()
-    confirmSheet()
+    confirmSheet('장소 입장')
     await waitFor(() => expect(p.onStale).toHaveBeenLastCalledWith(true))
     expect(p.refresh).toHaveBeenCalled()
   })
 })
 
 describe('hotspot 주변 화면', () => {
-  it('조사 마침 확인창은 남은 장소와 오브젝트 기회를 알린다', () => {
+  it('조사 스킵 동의 확인창은 남은 장소와 오브젝트 기회를 알린다', () => {
     const state = hs(inv([obj('1'), obj('2')], 1, { chargesLeft: 1 }), {
       phase: makePhase({ type: 'investigation', advanceMode: 'all_ready' }),
       roundReady: { you: false, count: 0, total: 4, members: [] },
     })
     render(<ReadyPanel code="ABCD" token="t" state={state} onState={() => {}} refresh={() => {}} />)
-    fireEvent.click(screen.getByRole('button', { name: '조사 마침' }))
+    fireEvent.click(screen.getByRole('button', { name: '조사 스킵 동의' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('남은 장소 1곳, 다녀온 장소의 남은 조사 1회')
   })
 
