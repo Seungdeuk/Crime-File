@@ -79,12 +79,12 @@ describe('Home', () => {
     expect(await screen.findByText('서버에 연결할 수 없습니다')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
   })
-  it('rejects too-short join code', async () => {
+  it.each(['ab', 'ABCD', 'ABCDI2', 'ABCD23X'])('rejects invalid join code %s', async (code) => {
     stubFetch(base)
     render(<Home />)
-    await userEvent.type(screen.getByLabelText('방 코드 (6자리)'), 'ab')
+    await userEvent.type(screen.getByLabelText('방 코드 (6자리)'), code)
     await userEvent.click(screen.getByRole('button', { name: '참가하기' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('4자')
+    expect(screen.getByRole('alert')).toHaveTextContent('방 코드는 6자리입니다.')
     expect(window.location.pathname).toBe('/')
   })
 })
