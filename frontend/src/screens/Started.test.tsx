@@ -64,7 +64,7 @@ describe('Started', () => {
     expect(screen.getAllByText(new RegExp(text)).length).toBeGreaterThan(0)
   })
 
-  it('status bar shows round name, timer, consent count, charges and connection', () => {
+  it('investigation shows consent only in the stage action and keeps timer, charges and connection in the status bar', () => {
     const state = makeState({
       phase: makePhase({ type: 'investigation', title: '현장 조사', advanceMode: 'all_ready' }),
       roundReady: { you: false, count: 2, total: 4, members: [] },
@@ -73,7 +73,8 @@ describe('Started', () => {
     renderStarted(state, { connStatus: 'polling' })
     const bar = screen.getByRole('region', { name: '진행 상태' })
     expect(bar).toHaveTextContent('현장 조사')
-    expect(bar).toHaveTextContent('동의 2/4명')
+    expect(screen.getByRole('group', { name: '단계 진행' })).toHaveTextContent('동의 2/4명')
+    expect(bar).not.toHaveTextContent('동의 2/4명')
     expect(bar).toHaveTextContent('조사 기회 2회')
     expect(bar).toHaveTextContent('주기적 갱신 중')
     expect(screen.getByLabelText(/남은 시간 \d+:\d\d/)).toBeInTheDocument()
