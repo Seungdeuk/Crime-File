@@ -424,6 +424,7 @@ class Puzzle(Strict):
     solveRounds: list[Id] = Field(default_factory=list, description="정답을 낼 수 있는 수사 라운드 ID (생략 = `discoverRounds`)")
     discussionAccess: Literal["none", "view", "solve"] = Field("view", description="발견 뒤 토론 라운드에서: `none` 안 보임, `view` 다시 보기, `solve` 정답 제출 가능")
     hints: list[Text] = Field(default_factory=list, max_length=2, description="단계별 힌트 (최대 2개, 순서대로 연다)")
+    previewEvidenceId: Id | None = Field(None, description="잠금 해제와 무관하게 같은 물건 조사로 얻는 기록 한 건. 보상과 구분하며 더 이른 조사에서도 얻을 수 있어야 한다.")
     rewards: list[Id] = Field(min_length=1, description="맞히면 받는 증거 ID. 퍼즐과 같은 장소·오브젝트여야 한다.")
     explanation: list[Text] = Field(min_length=1, description="풀이 해설 (게임 종료 후에만 공개)")
 

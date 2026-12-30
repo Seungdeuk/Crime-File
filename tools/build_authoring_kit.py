@@ -48,7 +48,7 @@ REGISTER_AND_VALIDATE = """# 시나리오 등록과 검증 (REGISTER_AND_VALIDAT
 | `examples/ep00-lost-trophy/` | 공개 예제 (evidence 모드, 4/5/6인) |
 | `examples/syn-location/` | 합성 예제 (location 모드, 모든 이미지 필드, 증거 태그). 내용은 가짜이며 검증기가 내는 경고 일부는 의도된 것 |
 | `examples/syn-hotspot/` | 합성 4인 예제 (평면도·오브젝트 수사 `hotspot`, 사건 현장 라운드, 확대 그림, 종료 후 공개, 피해자·관계도·행적 `met`) |
-| `examples/syn-puzzle/` | 합성 4인 예제 (`syn-hotspot` + 퍼즐 2개. 협력형 1개 포함). 작성법은 가이드 §6.10 |
+| `examples/syn-puzzle/` | 합성 4인 예제 (`syn-hotspot` + 퍼즐 2개. 협력형 1개 포함). 잠금 전 기록 `previewEvidenceId`는 선택 사항. 작성법은 가이드 §6.10 |
 | `examples/syn-coming-soon/` | 제작 예정 카드(`announcement.json`) 예제. 가이드 §2.1 |
 | `hotspot_picker.html` | 그림 위를 드래그해 좌표를 뽑는 도구 (브라우저로 열기, 오프라인) |
 

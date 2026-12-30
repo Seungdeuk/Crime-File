@@ -25,7 +25,7 @@
 | `rewards` | 맞히면 받는 증거 ID (1개 이상) |
 | `explanation` | 종료 후 풀이 (문단 목록) |
 
-보상 증거: `locationId`·`hotspotId` 가 퍼즐과 같고, `availableRounds` 가 `discoverRounds` 와 같은 집합이며, 한 퍼즐에만 속한다. 퍼즐 오브젝트에는 보상이 아닌 증거를 둘 수 없다.
+보상 증거: `locationId`·`hotspotId` 가 퍼즐과 같고, `availableRounds` 가 `discoverRounds` 와 같은 집합이며, 한 퍼즐에만 속한다. 기본적으로 퍼즐 물건에는 보상 증거만 둔다. 예외로 `previewEvidenceId`에 같은 물건의 비보상 증거 한 건을 지정할 수 있다. 최초 퍼즐 발견 라운드보다 이른 조사와 모든 발견 라운드에서 얻을 수 있어야 한다. 물건을 직접 조사할 때만 기존 획득 규칙으로 지급하며 퍼즐을 풀어야 얻는 정보는 넣지 않는다. 잘못된 연결은 `PUZZLE_PREVIEW_INVALID`로 거부한다.
 
 ## 2. 규칙
 - 발견: `discoverRounds` 에서 퍼즐 오브젝트를 조사하면(오브젝트 횟수 1) 발견. 보상은 주지 않는다. 다른 라운드에 조사하면 "특별한 단서 없음".

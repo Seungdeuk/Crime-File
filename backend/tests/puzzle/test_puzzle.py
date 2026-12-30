@@ -372,3 +372,47 @@ def test_synthetic_puzzle_scenario_is_valid():
     pkg = load_package(SYN)
     assert not [i for i in pkg.issues if i.level == "error"], pkg.issues
     assert not [i for i in pkg.issues if i.code.startswith("PUZZLE_")]
+
+
+def _preview_fixture(data):
+    puzzle = data["puzzles"][1]
+    puzzle.update(discoverRounds=["r-inv2"], solveRounds=["r-inv2"], previewEvidenceId="preview")
+    reward = next(e for e in data["evidence"] if e["id"] == puzzle["rewards"][0])
+    reward["availableRounds"] = ["r-inv2"]
+    template = next(e for e in data["evidence"] if e["id"] == "ev-clue-card")
+    data["evidence"].append(dict(template, id="preview", title="Preview", locationId="garden", hotspotId="box"))
+
+
+@pytest.mark.parametrize("bad", ["ev-box-tape", "ev-garden-memo", "missing"])
+def test_block_invalid_preview(tmp_path, bad):
+    def mutate(data):
+        _preview_fixture(data)
+        data["puzzles"][1]["previewEvidenceId"] = bad
+
+    assert "PUZZLE_PREVIEW_INVALID" in {i.code for i in _issues(tmp_path, mutate)}
+
+
+def test_preview_is_earned_and_does_not_unlock_reward(tmp_path):
+    root = tmp_path / "catalog"
+    assert not [i for i in _issues(root, _preview_fixture) if i.level == "error"]
+    app, clock = make_env(tmp_path, root, "preview")
+    with TestClient(app) as client:
+        g = new_game(client, app, clock, "syn-puzzle", root / "syn-puzzle", 4)
+        g.goto("r-inv1")
+        a, b, other = g.players[:3]
+        discover(g, a, "garden", "box")
+        assert mine(g, a) == ["Preview"] and not puzzles(g, a)
+        assert used_objects(g, a) == 1 and not mine(g, b)
+        assert_clean(g, a)
+        g.goto("r-inv2")
+        for player in (a, b):
+            discover(g, player, "garden", "box")
+            assert mine(g, player) == ["Preview"]
+            assert obj(g, player, "garden", "box")["puzzleRef"] == zref(g, "pz-word")
+            assert_clean(g, player)
+        assert used_objects(g, a) == 2 and used_objects(g, b) == 1
+        assert send(g, a, "lantern", "pz-word").json()["correct"] is True
+        assert sorted(mine(g, a)) == ["Box tape", "Preview"]
+        assert mine(g, b) == ["Preview"] and not mine(g, other)
+        assert_clean(g, b)
+        assert send(g, other, "lantern", "pz-word").status_code == 404
