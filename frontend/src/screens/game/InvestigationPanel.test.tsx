@@ -187,7 +187,7 @@ describe('InvestigationPanel', () => {
 
   it('고정 동의 영역과 조사 안내 문구를 중복하지 않는다', () => {
     setup(consentState())
-    expect(screen.queryByRole('button', { name: '조사 스킵 동의' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '조사 종료 동의' })).toBeNull()
     expect(document.body.textContent).not.toMatch(/다음 단계 진행 동의/)
   })
 

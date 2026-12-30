@@ -206,8 +206,20 @@ def check_puzzles(rv: ResolvedVariant, prefix: str) -> list[Issue]:
                 issues.append(error("PUZZLE_REWARD_ROUNDS", f"{p}.rewards", f"보상 증거 `{eid}`의 availableRounds 가 discoverRounds 와 다릅니다."))
             if eid in key_ids and not e.mandatory:
                 issues.append(warning("PUZZLE_HIDES_KEY_EVIDENCE", f"{p}.rewards", f"핵심 증거 `{eid}`가 퍼즐 뒤에만 있습니다. 못 풀어도 범인을 추리할 다른 경로가 있는지 확인하세요."))
+        # 해제 전 기록은 이전 조사부터 열려 있던 자료 한 건으로 제한한다.
+        if z.previewEvidenceId is not None:
+            preview = evidence.get(z.previewEvidenceId)
+            if (preview is None or not found
+                    or (preview.locationId, preview.hotspotId) != (z.locationId, z.hotspotId)
+                    or any(preview.id in other.rewards for other in rv.puzzles)
+                    or not set(z.discoverRounds).issubset(preview.availableRounds)
+                    or not any(hotspot_round(r) and rounds[r][0] < min(found)
+                               for r in preview.availableRounds)):
+                issues.append(error("PUZZLE_PREVIEW_INVALID", f"{p}.previewEvidenceId",
+                                    "같은 물건의 비보상 증거로, 퍼즐 발견 전 조사와 모든 발견 라운드에서 얻을 수 있어야 합니다."))
         for e in rv.evidence:
-            if (e.locationId, e.hotspotId) == (z.locationId, z.hotspotId) and e.id not in z.rewards:
+            if ((e.locationId, e.hotspotId) == (z.locationId, z.hotspotId)
+                    and e.id not in z.rewards and e.id != z.previewEvidenceId):
                 issues.append(error("PUZZLE_OBJECT_HAS_PLAIN_EVIDENCE", p, f"퍼즐 오브젝트의 증거 `{e.id}`가 보상 목록에 없습니다. 퍼즐 오브젝트에는 보상 증거만 둘 수 있습니다."))
         answers = [normalize(a, z.ignoreSpaces) for a in z.answers]
         if any(not a for a in answers):

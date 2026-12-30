@@ -28,7 +28,7 @@ export function StepGuide({
   if (!phase) return null
   const guide = stepGuide(state)
   const kind = screenKind(state)
-  const consent = phase.advanceMode === 'all_ready' && phase.stage === 'main' && kind !== 'vote'
+  const consent = phase.advanceMode === 'all_ready' && phase.stage !== 'revote' && kind !== 'vote'
   const step = phase.roundCount ? `${phase.roundIndex + 1}/${phase.roundCount} 단계` : `${phase.roundIndex + 1}단계`
   const next = nextStep(state)
   const hotspot = kind === 'investigation' && state.investigation?.mode === 'hotspot'

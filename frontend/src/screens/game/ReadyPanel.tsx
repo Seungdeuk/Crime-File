@@ -34,7 +34,7 @@ export function ReadyPanel({
   const closeAsk = useCallback(() => setAsking(null), [])
   const phase = state.phase
   const rr = state.roundReady
-  if (!phase || phase.advanceMode !== 'all_ready' || phase.stage !== 'main') return null
+  if (!phase || phase.advanceMode !== 'all_ready' || phase.stage === 'revote') return null
   const paused = phase.paused
   const roundIndex = phase.roundIndex
   const inv = state.investigation

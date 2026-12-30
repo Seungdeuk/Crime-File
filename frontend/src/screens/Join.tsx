@@ -182,23 +182,25 @@ export function Join({
       )}
 
       <Card aria-labelledby="recover-h">
-        <h2 id="recover-h">접속 복구</h2>
-        <p>기기를 바꾸었거나 접속이 끊겼다면, 이전에 발급한 개인 복구 코드로 같은 좌석에 다시 들어올 수 있습니다.</p>
-        <form onSubmit={(e) => void recover(e)} noValidate>
-          <Input label="좌석 번호" inputMode="numeric" value={seatNo} onChange={(e) => setSeatNo(e.target.value)} autoComplete="off" />
-          <Input
-            label="복구 코드 (XXXX-XXXX)"
-            value={recCode}
-            onChange={(e) => setRecCode(e.target.value)}
-            autoCapitalize="characters"
-            autoComplete="off"
-            spellCheck={false}
-            error={recError}
-          />
-          <Button block type="submit" disabled={recBusy}>
-            {recBusy ? '확인 중...' : '복구하기'}
-          </Button>
-        </form>
+        <details className="cf-recover" open={authLost || !lobby || full}>
+          <summary><h2 id="recover-h">접속 복구</h2></summary>
+          <p>기기를 바꾸었거나 접속이 끊겼다면, 이전에 발급한 개인 복구 코드로 같은 좌석에 다시 들어올 수 있습니다.</p>
+          <form onSubmit={(e) => void recover(e)} noValidate>
+            <Input label="좌석 번호" inputMode="numeric" value={seatNo} onChange={(e) => setSeatNo(e.target.value)} autoComplete="off" />
+            <Input
+              label="복구 코드 (XXXX-XXXX)"
+              value={recCode}
+              onChange={(e) => setRecCode(e.target.value)}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              error={recError}
+            />
+            <Button block type="submit" disabled={recBusy}>
+              {recBusy ? '확인 중...' : '복구하기'}
+            </Button>
+          </form>
+        </details>
       </Card>
 
       <Button tone="ghost" onClick={() => navigate('/')}>

@@ -52,7 +52,7 @@ describe('Started', () => {
   })
 
   it.each([
-    ['briefing', 'MC 안내'],
+    ['briefing', '진행자 안내'],
     ['introduction', '등장인물'],
     ['investigation', '조사 패널'],
     ['discussion', '자유 토론'],

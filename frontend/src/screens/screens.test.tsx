@@ -79,12 +79,12 @@ describe('Home', () => {
     expect(await screen.findByText('서버에 연결할 수 없습니다')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '다시 시도' })).toBeInTheDocument()
   })
-  it('rejects too-short join code', async () => {
+  it.each(['ab', 'ABCD', 'ABCDI2', 'ABCD23X'])('rejects invalid join code %s', async (code) => {
     stubFetch(base)
     render(<Home />)
-    await userEvent.type(screen.getByLabelText('방 코드 (6자리)'), 'ab')
+    await userEvent.type(screen.getByLabelText('방 코드 (6자리)'), code)
     await userEvent.click(screen.getByRole('button', { name: '참가하기' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('4자')
+    expect(screen.getByRole('alert')).toHaveTextContent('방 코드는 6자리입니다.')
     expect(window.location.pathname).toBe('/')
   })
 })
@@ -177,6 +177,10 @@ describe('Join', () => {
     stubFetch(() => ({ body: { status: 'LOBBY', scenarioTitle: '합성 사건', targetPlayers: 4, joined: 1 } }))
     render(<Join code="ABC123" onSession={noop} />)
     expect(await screen.findByRole('heading', { name: '참가하기' })).toBeInTheDocument()
+    const summary = screen.getByText('접속 복구').closest('summary')!
+    expect(summary.closest('details')).not.toHaveAttribute('open')
+    await userEvent.click(summary)
+    expect(screen.getByRole('button', { name: '복구하기' })).toBeVisible()
   })
   it('404 shows not-found screen without leaking the code', async () => {
     stubFetch(() => err(404, 'room_not_found', '방을 찾을 수 없습니다.'))

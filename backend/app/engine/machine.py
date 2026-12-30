@@ -93,7 +93,7 @@ def stage_of(s: RoomState, rv: ResolvedVariant) -> Stage:
     _require_running(s)
     r = rv.rounds[s.round_index]
     if s.sub == Sub.REVOTE_DISCUSSION:
-        return Stage("revote_discussion", r.id, rv.options.revoteDiscussionSec, AdvanceMode.timer.value)
+        return Stage("revote_discussion", r.id, rv.options.revoteDiscussionSec, AdvanceMode.all_ready.value)
     if s.sub == Sub.REVOTE:
         return Stage("revote", r.id, rv.options.revoteSec, AdvanceMode.timer.value)
     return Stage(r.type.value, r.id, r.durationSec, r.advance.mode.value)

@@ -12,7 +12,7 @@ from .phase import build_round_ready, build_vote
 from .puzzles import build_puzzles
 from .result import build_result
 
-REVOTE_DISCUSSION_MC = "동률입니다. 동률 후보들을 두고 다시 토론하세요. 토론이 끝나면 재투표합니다."
+REVOTE_DISCUSSION_MC = "동률입니다. 동률 후보들을 두고 다시 토론하세요. 모두 동의하거나 시간이 끝나면 재투표합니다."
 REVOTE_MC = "재투표입니다. 동률 후보 중에서 지목하세요. 또 동률이면 범인이 이깁니다."
 
 
@@ -152,7 +152,7 @@ def build_state(conn, ctx: AppContext, room_id: str, player_id: str, *, connecte
         sub = room["sub"]
         title, mc, dur, adv = r.title, r.mcText, r.durationSec, r.advance.mode.value
         if sub == "revote_discussion":
-            title, mc, dur, adv = "재토론", REVOTE_DISCUSSION_MC, rv.options.revoteDiscussionSec, "timer"
+            title, mc, dur, adv = "재토론", REVOTE_DISCUSSION_MC, rv.options.revoteDiscussionSec, "all_ready"
         elif sub == "revote":
             title, mc, dur, adv = "재투표", REVOTE_MC, rv.options.revoteSec, "timer"
         paused = room["paused_remaining_ms"] is not None

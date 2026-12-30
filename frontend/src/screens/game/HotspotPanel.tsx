@@ -80,7 +80,7 @@ export function HotspotPanel({
   const [pending, setPending] = useState<Pending | null>(null)
   const [review, setReview] = useState(false)
   const [resultRef, setResultRef] = useState<string | null>(null)
-  // '내 잠긴 것' 목록에서 연 퍼즐. 오브젝트에서 연 퍼즐은 resultRef 로 찾는다.
+  // '발견한 잠금 장치' 목록에서 연 퍼즐. 오브젝트에서 연 퍼즐은 resultRef 로 찾는다.
   const [listPuzzle, setListPuzzle] = useState<string | null>(null)
   const [shareTarget, setShareTarget] = useState<EvidenceCardDTO | null>(null)
   const [justShared, setJustShared] = useState<ReadonlySet<string>>(new Set())
@@ -118,11 +118,27 @@ export function HotspotPanel({
   const noObjects = (detail?.objectsLeft ?? 0) <= 0
 
   useEffect(() => {
-    if (!moved.current) return
+    // 다른 탭에서 조사 단계로 넘어왔을 때도 처음 진행 탭을 여는 순간에만 이동한다.
+    const panel = headRef.current?.closest<HTMLElement>('.gm-panel')
+    if (!moved.current && panel?.hidden) {
+      let frame = 0
+      const observer = new MutationObserver(() => {
+        if (panel.hidden) return
+        observer.disconnect()
+        frame = requestAnimationFrame(() => {
+          if (!panel.hidden) jumpToStep('.gm-panel:not([hidden]) .hs-panel')
+        })
+      })
+      observer.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+      return () => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+      }
+    }
     // 확인창이 닫히며 복원하는 스크롤보다 뒤에서 새 조사 영역으로 이동한다.
     const frame = requestAnimationFrame(() => {
       if (!headRef.current?.getClientRects().length) return
-      headRef.current.focus({ preventScroll: true })
+      if (moved.current) headRef.current.focus({ preventScroll: true })
       jumpToStep('.gm-panel:not([hidden]) .hs-panel')
     })
     return () => cancelAnimationFrame(frame)

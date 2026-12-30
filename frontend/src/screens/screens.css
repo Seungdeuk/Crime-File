@@ -84,20 +84,14 @@
 a.cf-case:hover, a.cf-case:focus-visible { border-color: var(--cf-marker); }
 a.cf-case:active { transform: scale(.99); }
 .cf-home-qr summary { cursor: pointer; padding: var(--cf-s3); color: var(--cf-text-soft); }
-.cf-episode { padding-bottom: calc(7rem + var(--cf-safe-b)); }
+.cf-episode { padding-bottom: calc(var(--cf-s4) + var(--cf-safe-b)); }
 .cf-episode__head { display: flex; align-items: center; gap: var(--cf-s4); margin-block: var(--cf-s4); overflow-wrap: anywhere; }
 .cf-episode__head .cf-poster { width: 35%; max-width: 11rem; margin: 0; aspect-ratio: 3 / 4; }
 .cf-episode__head h1 { margin: 0; font-size: clamp(1.5rem, 6.3vw, 2.3rem); }
-.cf-create-dock {
-  position: fixed;
-  inset: auto 0 0;
-  z-index: 41;
-  background: var(--cf-bg-deep);
-  padding: var(--cf-s2) max(var(--cf-safe-r), var(--cf-s4)) calc(var(--cf-s2) + var(--cf-safe-b)) max(var(--cf-safe-l), var(--cf-s4));
-  border-top: 1px solid var(--cf-line);
-}
-.cf-create-dock .cf-btn { max-width: var(--cf-page-w); margin-inline: auto; }
-.cf-episode form:has(.cf-input:focus) .cf-create-dock { position: static; padding: 0; background: none; border: 0; }
+.cf-create-guide { margin: 0 0 var(--cf-s2); color: var(--cf-text-soft); }
+.cf-episode .cf-create-link { display: inline-flex; align-items: center; min-height: 48px; padding-inline: var(--cf-s2); color: var(--cf-marker); }
+.cf-recover summary { cursor: pointer; padding-block: var(--cf-s3); }
+.cf-recover summary h2 { display: inline; font-size: var(--cf-fs-lg); }
 .cf-episode .cf-input { scroll-margin-block: 7rem; }
 @media (forced-colors: active) { .cf-case { border-color: CanvasText; } }
 

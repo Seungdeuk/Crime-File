@@ -60,7 +60,7 @@ function CreateRoom({ scenario }: { scenario: ScenarioSummaryDTO }) {
 
   return (
     <Card aria-labelledby="ep-create-h">
-      <h2 id="ep-create-h">방 만들기</h2>
+      <h2 id="ep-create-h" tabIndex={-1}>방 만들기</h2>
       <form onSubmit={(e) => void create(e)} noValidate>
         <Fieldset legend="인원">
           <div className="cf-chips">
@@ -73,11 +73,9 @@ function CreateRoom({ scenario }: { scenario: ScenarioSummaryDTO }) {
         </Fieldset>
         <Input label="내 닉네임" value={nickname} maxLength={12} onChange={(e) => setNickname(e.target.value)} autoComplete="off" error={nickError} />
         {error && <Banner tone="error">{error}</Banner>}
-        <div className="cf-create-dock">
-          <Button tone="primary" block type="submit" onPointerDown={(event) => event.preventDefault()} disabled={busy || players === 0}>
+        <Button tone="primary" block type="submit" disabled={busy || players === 0}>
           {busy ? '만드는 중...' : '방 만들기'}
-          </Button>
-        </div>
+        </Button>
       </form>
     </Card>
   )
@@ -119,6 +117,7 @@ export function EpisodeDetail({ id }: { id: string }) {
   return (
     <div className="page cf-episode">
       <Button small tone="ghost" onClick={backToList}>← 사건 기록 목록</Button>
+      {!soon && <a className="cf-create-link" href="#ep-create-h">방 만들기로 이동 ↓</a>}
       <header className="cf-episode__head">
         <EpisodePoster scenario={s} size="lg" bare />
         <CatalogInfo scenario={s} />

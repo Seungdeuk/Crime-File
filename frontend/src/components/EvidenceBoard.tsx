@@ -179,9 +179,11 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
   const [round, setRound] = useState('')
   const [person, setPerson] = useState('')
   const [order, setOrder] = useState('acquired')
+  const [filtersOpen, setFiltersOpen] = useState(() => !window.matchMedia?.('(max-width: 640px)').matches)
   const [quickRef, setQuickRef] = useState<string | null>(null)
   const closeQuick = useCallback(() => setQuickRef(null), [])
   const [timeline, setTimeline] = useState(false)
+  const activeFilters = [person, place, round, query.trim(), !timeline && order !== 'acquired'].filter(Boolean).length
   const [shareError, setShareError] = useState<string | null>(null)
   const [sharingRef, setSharingRef] = useState<string | null>(null)
   const [shareTarget, setShareTarget] = useState<string | null>(null)
@@ -308,46 +310,52 @@ export default function EvidenceBoard({ code, token, state, onState = noop, refr
       <PuzzleList puzzles={state.puzzles} onOpen={(ref) => setOpenPuzzle({ ref, round: roundKey })} />
 
       <Tabs tabs={FILTERS} value={filter} onChange={setFilter} label="증거 필터" />
-      <input
-        type="search"
-        className="cf-input eb-search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="제목·내용 검색"
-        aria-label="증거 제목 검색"
-        maxLength={100}
-      />
-      <div className="eb-selects">
-        <select value={person} onChange={e => setPerson(e.target.value)} aria-label="관련 인물별 보기">
-          <option value="">모든 인물</option>
-          {people.map(name => <option key={name} value={name}>{name}</option>)}
-        </select>
-        <select value={place} onChange={(e) => setPlace(e.target.value)} aria-label="장소별 보기">
-          <option value="">모든 장소</option>
-          {places.map((p) => (
-            <option key={p} value={p}>{p}</option>
-          ))}
-        </select>
-        <select value={round} onChange={(e) => setRound(e.target.value)} aria-label="라운드별 보기">
-          <option value="">모든 라운드</option>
-          {rounds.map((r) => (
-            <option key={r} value={r}>{r}</option>
-          ))}
-        </select>
-        {!timeline && (
-          <select value={order} onChange={e => setOrder(e.target.value)} aria-label="단서 정렬">
-            <option value="acquired">획득·공개순</option>
-            <option value="recent">최신순</option>
-            <option value="round">조사 라운드순</option>
+      <Button small tone="ghost" aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+        검색·상세 필터{activeFilters > 0 && ` · ${activeFilters}개 적용`} {filtersOpen ? '접기' : '펼치기'}
+      </Button>
+      <div className="eb-advanced" hidden={!filtersOpen}>
+        <input
+          type="search"
+          className="cf-input eb-search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="제목·내용 검색"
+          aria-label="증거 제목 검색"
+          maxLength={100}
+        />
+        <div className="eb-selects">
+          <select value={person} onChange={e => setPerson(e.target.value)} aria-label="관련 인물별 보기">
+            <option value="">모든 인물</option>
+            {people.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
-        )}
+          <select value={place} onChange={(e) => setPlace(e.target.value)} aria-label="장소별 보기">
+            <option value="">모든 장소</option>
+            {places.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+          <select value={round} onChange={(e) => setRound(e.target.value)} aria-label="라운드별 보기">
+            <option value="">모든 라운드</option>
+            {rounds.map((r) => (
+              <option key={r} value={r}>{r}</option>
+            ))}
+          </select>
+          {!timeline && (
+            <select value={order} onChange={e => setOrder(e.target.value)} aria-label="단서 정렬">
+              <option value="acquired">획득·공개순</option>
+              <option value="recent">최신순</option>
+              <option value="round">조사 라운드순</option>
+            </select>
+          )}
+        </div>
       </div>
-      {(person || place || round || query) && (
+      {activeFilters > 0 && (
         <Button small tone="ghost" onClick={() => {
           setPerson('')
           setPlace('')
           setRound('')
           setQuery('')
+          setOrder('acquired')
         }}>검색과 필터 초기화</Button>
       )}
       {board.starError && <Banner tone="error">{board.starError}</Banner>}

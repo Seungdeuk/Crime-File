@@ -45,6 +45,7 @@
 .eb-header h2 { margin-bottom: var(--cf-s1); }
 .eb-note-hint { margin: 0; color: var(--cf-text-soft); font-size: var(--cf-fs-sm); }
 .eb-search { display: block; }
+.eb-advanced:not([hidden]) { display: grid; gap: var(--cf-s2); min-width: 0; }
 .eb .cf-tabs { position: static; flex-wrap: wrap; overflow-x: visible; }
 .eb-zone-title { display: flex; align-items: center; gap: var(--cf-s2); margin: 0 0 var(--cf-s1); }
 .eb-count { color: var(--cf-text-soft); font-size: var(--cf-fs-sm); font-weight: 400; }
@@ -147,3 +148,11 @@
 
 .eb-recent { display: flex; flex-wrap: wrap; gap: var(--cf-s2); }
 .eb-recent .cf-btn { flex: 1 1 8rem; min-height: var(--cf-tap); padding: var(--cf-s2); font-size: var(--cf-fs-sm); color: var(--cf-marker); }
+@media (max-width: 640px) and (max-height: 790px) {
+  .eb { gap: var(--cf-s1); margin-top: var(--cf-s1); }
+  .eb .eb-heading { margin-bottom: var(--cf-s1); }
+  .eb .eb-zone { padding: var(--cf-s2); }
+  .eb .eb-list { margin-top: var(--cf-s1); }
+  .eb .eb-item { padding: var(--cf-s1) var(--cf-s2); }
+  .eb .eb-item-toggle { padding-block: var(--cf-s1); }
+}

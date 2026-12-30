@@ -110,9 +110,9 @@ export function Home() {
 
   const goJoin = (e: FormEvent) => {
     e.preventDefault()
-    const c = joinCode.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
-    if (c.length < 4) {
-      setJoinError('방 코드는 영문·숫자 4자 이상입니다.')
+    const c = joinCode.trim().toUpperCase()
+    if (!/^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$/.test(c)) {
+      setJoinError('방 코드는 6자리입니다. 영문자(I, L, O 제외)와 숫자 2~9를 사용하세요.')
       return
     }
     setJoinError(null)
@@ -135,9 +135,9 @@ export function Home() {
       <Sheet open={how} onClose={() => setHow(false)} title="게임 방법">
         <ol className="cf-bullets">
           <li>한 사람이 사건을 골라 방을 만들고, 함께할 사람에게 방 코드나 QR을 보여 주세요.</li>
-          <li>각자 휴대폰에서 역할을 읽고 자기소개를 합니다. 비밀은 먼저 말하지 않아도 됩니다. 직접 질문을 받으면 범인만 거짓말할 수 있어요.</li>
+          <li>각자 휴대전화에서 역할을 읽고 자기소개를 합니다. 비밀은 먼저 말하지 않아도 됩니다. 직접 질문을 받으면 범인만 거짓말할 수 있어요.</li>
           <li>장소와 사물을 살펴보세요. 조사 기회는 제한됩니다. 얻은 단서를 공유할지는 직접 정합니다.</li>
-          <li>진술과 증거를 비교하고 한 명을 지목하세요. 투표가 끝나면 결과와 해설을 확인할 수 있습니다.</li>
+          <li>진술과 증거를 비교하고 한 명을 지목하거나 기권하세요. 투표가 끝나면 결과와 해설을 확인할 수 있습니다.</li>
         </ol>
       </Sheet>
       {resume && (
@@ -177,6 +177,7 @@ export function Home() {
         {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 사건이 없습니다.</p>}
         {scenarios && scenarios.length > 0 && (
           <>
+            <p className="cf-create-guide">방을 만들려면 아래에서 사건을 선택하세요.</p>
             {sizes.length > 1 && <div className="cf-party" role="group" aria-label="참가 인원">
               {[0, ...sizes].map(n => <button key={n} type="button" aria-pressed={active === n} onClick={() => setParty(n)}>
                 {n ? n + '인' : '전체'}

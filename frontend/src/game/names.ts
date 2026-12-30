@@ -82,13 +82,14 @@ const CONSENT_LABEL: Partial<Record<ScreenKind, string>> = {
   briefing: '브리핑 건너뛰기',
   introduction: '자기소개 마침',
   scene: '수사 시작',
-  investigation: '조사 스킵 동의',
+  investigation: '조사 종료 동의',
   discussion: '토론 마침 동의',
   midgame: '사건 전개 확인',
   final_defense: '최종 변론 마침',
 }
 
 export function consentLabel(state: StateDTO): string {
+  if (state.phase?.stage === 'revote_discussion') return '재토론 마치고 재투표'
   if (screenKind(state) === 'discussion') {
     if (state.phase?.nextType === 'investigation') return '단서 회의 완료'
     if (state.phase?.nextType === 'vote') return '최종 토론 완료'
