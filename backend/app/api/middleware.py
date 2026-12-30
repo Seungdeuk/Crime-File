@@ -38,6 +38,13 @@ class ApiGuardMiddleware:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or not scope["path"].startswith("/api"):
             return await self.app(scope, receive, send)
+        # API는 HEAD를 제공하지 않는다. 자동 GET 매핑보다 먼저 동일하게 차단한다.
+        if scope["method"] == "HEAD":
+            await send({"type": "http.response.start", "status": 405, "headers": [
+                (b"cache-control", b"no-store"), (b"pragma", b"no-cache"),
+                (b"x-content-type-options", b"nosniff"), (b"content-length", b"0"),
+            ]})
+            return await send({"type": "http.response.body", "body": b""})
         started = False
 
         async def tracked(message):

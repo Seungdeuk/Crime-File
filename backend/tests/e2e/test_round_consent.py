@@ -949,7 +949,11 @@ def test_actions_still_work_after_consenting_until_transition(syn_env):
     assert ch >= 1
     r = g.inv(p, location="atrium")
     assert r.status_code == 200, r.text
-    assert r.json()["state"]["roundReady"]["you"] is True
+    ready = r.json()["state"]["roundReady"]
+    assert ready["you"] is False and ready["count"] == 1
+    assert rr(g, q)["you"] is True and pos(g) == first
+    assert consent(g, p).json()["duplicate"] is False
+    assert rr(g, p)["you"] is True
     card = next(iter(g.state(p)["evidence"]["mine"]), None)
     assert card is not None
     r = g.share(p, card["ref"])
@@ -964,7 +968,7 @@ def test_actions_still_work_after_consenting_until_transition(syn_env):
     assert g.post(p, "me/suspect", {"suspectId": sus}).status_code == 200
     b = g.board(p)
     assert b["suspectId"] == sus and b["noteRev"] == 1
-    assert pos(g) == first and rr(g, p)["you"] is True  # 행동은 동의를 취소하지 않는다
+    assert pos(g) == first and rr(g, p)["you"] is True  # 공유와 메모는 재동의를 취소하지 않는다
     # 취소 후 재동의
     assert unready(g, p).status_code == 200 and rr(g, p)["you"] is False
     assert g.inv(p, location="atrium").status_code == 200  # 취소 상태에서도 정상
