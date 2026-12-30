@@ -350,6 +350,11 @@ def set_ready(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp: 
         return ActionResult(False)
 
 
+def _deal_roles(conn, cast, player_ids: list[str]) -> None:
+    for player_id, character_id in assign_roles(cast, player_ids).items():
+        conn.execute("UPDATE players SET character_id = ? WHERE id = ?", (character_id, player_id))
+
+
 def start_game(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp: str) -> ActionResult:
     abort_room = False
     with write_tx(conn, ctx, who.room_id) as tx:
@@ -382,7 +387,6 @@ def start_game(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp:
                 raise ApiError(409, "not_all_ready", "모든 참가자가 준비해야 시작할 수 있습니다.")
             if sum(1 for c in rv.characters if c.role.isCulprit) != 1 or len(set(rv.cast)) != len(rv.cast):
                 raise ApiError(500, "scenario_invalid", "시나리오 구성이 올바르지 않습니다.")
-            assignment = assign_roles(rv.cast, [r["id"] for r in prows])
             state = machine.RoomState(status=machine.Status.LOBBY, round_index=room["round_index"], phase_seq=room["phase_seq"])
             new = machine.start(state, rv, now, expected_seq=room["phase_seq"])
             cur = conn.execute(
@@ -394,8 +398,8 @@ def start_game(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp:
                 raise ApiError(409, "not_in_lobby", "이미 처리된 요청입니다.")
             conn.execute("UPDATE rooms SET briefing_snapshot = ?, rules_snapshot = ? WHERE id = ?",
                          (pkg.scenario.publicSynopsis, json.dumps(list(pkg.scenario.rules), ensure_ascii=False), who.room_id))
-            for player_id, character_id in assignment.items():
-                conn.execute("UPDATE players SET character_id = ? WHERE id = ?", (character_id, player_id))
+            if not machine.has_untimed_opening(rv):
+                _deal_roles(conn, rv.cast, [r["id"] for r in prows])
             _bump(conn, who.room_id, now)
             _event(conn, who.room_id, "started", {"players": len(prows)}, now)
             idempotency.record(conn, who.player_id, request_id, fp, 200, now)

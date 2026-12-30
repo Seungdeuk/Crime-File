@@ -148,3 +148,6 @@
 .cf-secs[aria-pressed='true'] { border-color: var(--cf-marker); color: var(--cf-marker); }
 .cf-doc .cf-secs { color: var(--cf-ink); background: transparent; border-color: var(--cf-ink-soft); }
 .cf-doc .cf-secs[aria-pressed='true'] { background: color-mix(in srgb, var(--cf-ink) 12%, transparent); }
+
+.cf-sheet, .cf-banner, .cf-btn { word-break: keep-all; overflow-wrap: anywhere; }
+.cf-banner, .cf-sheet__head { text-wrap: balance; }

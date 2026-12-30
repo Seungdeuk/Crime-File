@@ -1,13 +1,14 @@
-import { useCallback, useState } from 'react'
-import { ApiError, errorMessage, post } from '../api/client.ts'
 import { markTutorialSeen, tutorialSeen } from '../api/session.ts'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { ApiError, errorMessage, post } from '../api/client.ts'
 import type { DuplicateStateResponse, StateDTO } from '../api/types.ts'
 import { ConfirmButton } from '../components/ConfirmButton.tsx'
 import { CopyButton } from '../components/CopyButton.tsx'
 import { QrCode } from '../components/QrCode.tsx'
-import { Badge, Banner, Button, Card, Icon, ProgressBar } from '../ui/index.tsx'
+import { Badge, Banner, Button, Card, Icon, Sheet } from '../ui/index.tsx'
 import { TutorialSheet } from './game/Tutorial.tsx'
 import './screens.css'
+import './lobby.css'
 
 function fallbackJoinUrl(code: string): string {
   return `${window.location.origin}/r/${code}`
@@ -28,17 +29,16 @@ export function Lobby({
 }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  // 이 기기에서 처음 대기실에 들어오면 한 번 자동으로 연다.
   const [tutorial, setTutorial] = useState(() => !tutorialSeen())
-  const closeTutorial = useCallback(() => {
-    markTutorialSeen()
-    setTutorial(false)
-  }, [])
+  const [invite, setInvite] = useState(false)
+  const closeTutorial = useCallback(() => {markTutorialSeen(); setTutorial(false)}, [])
+  const closeInvite = useCallback(() => setInvite(false), [])
+  const started = useRef<string | null>(null)
   const { room, you, players } = state
   const joinUrl = room.joinUrl ?? fallbackJoinUrl(code)
   const base = `/rooms/${encodeURIComponent(code)}`
 
-  const act = async (path: string, body: Record<string, unknown>): Promise<boolean> => {
+  const act = useCallback(async (path: string, body: Record<string, unknown>): Promise<boolean> => {
     if (busy) return false
     setBusy(true)
     setError(null)
@@ -52,7 +52,7 @@ export function Lobby({
     } finally {
       setBusy(false)
     }
-  }
+  }, [base, busy, onState, token])
 
   const leave = async () => {
     try {
@@ -68,32 +68,49 @@ export function Lobby({
 
   const sorted = [...players].sort((a, b) => a.seatNo - b.seatNo)
   const readyCount = players.filter((p) => p.ready).length
-  const full = players.length >= room.targetPlayers
-  const allReady = players.length > 0 && readyCount === players.length
-  const canStart = !!state.canStart
+  const canStart = !!state.canStart && you.isHost
+  // 준비 상태가 바뀌기 전까지 한 번만 시도한다. 실패하면 방장이 직접 재시도한다.
+  useEffect(() => {
+    if (!canStart) {
+      started.current = null
+      return
+    }
+    if (busy || started.current === code) return
+    const timer = window.setTimeout(() => {
+      started.current = code
+      void act('/start', {})
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [act, busy, canStart, code])
 
   return (
-    <div className="page">
+    <div className="page cf-lobby">
       <h1 className="cf-title">{room.scenarioTitle}</h1>
-      <p className="lead">
-        방 코드 <strong className="cf-code">{room.code}</strong> · {players.length}/{room.targetPlayers}명
-      </p>
-
-      <Button block onClick={() => setTutorial(true)}>
-        <Icon name="file" /> 진행 방법
-      </Button>
+      <div className="cf-lobby__toolbar">
+        <strong className="cf-code" aria-label={`방 코드 ${room.code}`}>{room.code}</strong>
+        <Button onClick={() => setInvite(true)}>초대 QR</Button>
+        <Button onClick={() => setTutorial(true)}>진행 방법</Button>
+      </div>
       <TutorialSheet open={tutorial} onClose={closeTutorial} />
+      <Sheet open={invite} onClose={closeInvite} title="친구 초대">
+        <div className="center">
+          <QrCode value={joinUrl} label="방 참가 QR 코드" />
+          <p className="cf-url">{joinUrl}</p>
+          <CopyButton text={joinUrl} label="초대 링크 복사" />
+        </div>
+      </Sheet>
 
-      <Card className="center" aria-labelledby="lobby-qr-h">
-        <h2 id="lobby-qr-h">초대 QR</h2>
-        <QrCode value={joinUrl} label="방 참가 QR 코드" />
-        <p className="cf-url">{joinUrl}</p>
-        <CopyButton text={joinUrl} label="초대 링크 복사" />
+      <Card className="cf-lobby__rules" aria-labelledby="lobby-rules">
+        <h2 id="lobby-rules">10초 핵심 룰</h2>
+        <ol>
+          <li><strong>범인만 거짓말할 수 있어요.</strong><br />비밀은 숨겨도 질문에는 사실대로 답하세요.</li>
+          <li>화면의 ‘첫 대사’를 읽고 대화를 시작하세요.</li>
+          <li>토론이 끝나면 투표로 범인을 찾아내세요!</li>
+        </ol>
       </Card>
 
       <Card aria-labelledby="lobby-players-h">
-        <h2 id="lobby-players-h">참가자</h2>
-        <ProgressBar value={players.length ? readyCount / players.length : 0} label={`준비 ${readyCount}/${players.length}명`} />
+        <h2 id="lobby-players-h">참가자 {players.length}/{room.targetPlayers}명 <span aria-live="polite">준비 {readyCount}/{room.targetPlayers}명</span></h2>
         <ul className="cf-players">
           {sorted.map((p) => (
             <li key={p.playerId} className="cf-player">
@@ -119,28 +136,18 @@ export function Lobby({
         </ul>
       </Card>
 
-      <Card aria-labelledby="lobby-cond-h">
-        <h2 id="lobby-cond-h">시작 조건</h2>
-        <ul className="cf-checklist">
-          <li className={full ? 'is-done' : ''}><Icon name={full ? 'check' : 'clock'} /> 정원 {players.length}/{room.targetPlayers}명 {full ? '(완료)' : '(대기)'}</li>
-          <li className={allReady ? 'is-done' : ''}><Icon name={allReady ? 'check' : 'clock'} /> 전원 준비 {readyCount}/{players.length}명 {allReady ? '(완료)' : '(대기)'}</li>
-        </ul>
-        {!canStart && <p className="muted">{you.isHost ? '정원이 모두 모이고 전원이 준비하면 시작할 수 있습니다.' : '정원이 모이고 전원이 준비하면 방장이 게임을 시작합니다.'}</p>}
-        {canStart && !you.isHost && <p className="muted">모두 준비되었습니다. 방장이 시작하기를 기다리는 중입니다.</p>}
-      </Card>
-
-      {error && <Banner tone="error">{error}</Banner>}
-
-      <div className="cf-actions">
-        <Button tone={you.ready ? 'default' : 'primary'} block disabled={busy} aria-pressed={you.ready} onClick={() => void act('/ready', { ready: !you.ready })}>
-          {you.ready ? '준비 취소' : '준비 완료'}
-        </Button>
-        {you.isHost && (
-          <Button tone="primary" block disabled={busy || !canStart} onClick={() => void act('/start', {})}>
-            게임 시작
-          </Button>
+      <div className="cf-lobby__actions">
+        {error && <Banner tone="error">{error}</Banner>}
+        <p className="muted">전원이 준비하면 자동으로 역할을 배정합니다.</p>
+        {canStart && error && (
+          <Button tone="primary" block disabled={busy} onClick={() => void act('/start', {})}>게임 시작 다시 시도</Button>
         )}
-        <ConfirmButton danger label="나가기" confirmText="방에서 나갈까요?" confirmLabel="나가기" disabled={busy} onConfirm={() => void leave()} />
+        <div className="cf-lobby__buttons">
+          <Button tone={you.ready ? 'default' : 'primary'} disabled={busy} aria-pressed={you.ready} onClick={() => void act('/ready', { ready: !you.ready })}>
+            {you.ready ? '준비 취소' : '역할 배정 준비 완료'}
+          </Button>
+          <ConfirmButton danger label="나가기" confirmText="방에서 나갈까요?" confirmLabel="나가기" disabled={busy} onConfirm={() => void leave()} />
+        </div>
       </div>
     </div>
   )

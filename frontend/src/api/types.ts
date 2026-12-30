@@ -95,6 +95,7 @@ export interface PlayerDTO {
   // (contract §7 lists publicName, job, age, publicBio).
   characterId?: string
   publicName?: string
+  publicAlibi?: string | null
   job?: string
   age?: number
   publicBio?: string
@@ -356,6 +357,7 @@ export interface ReadyMemberDTO {
 }
 
 export interface RoundReadyDTO {
+  requiredCount?: number | null
   you: boolean
   count: number
   total: number
@@ -518,6 +520,10 @@ export interface RoleTimelineDTO {
 }
 
 export interface RoleCardDTO {
+  firstLine?: string
+  actionGuide?: string
+  culpritTip?: string
+  publicAlibi?: string
   character: RoleCharacterDTO
   relationToVictim: string
   relations: RoleRelationDTO[]

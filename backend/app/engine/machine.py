@@ -4,7 +4,7 @@
 - 시간은 호출자가 `now`(epoch ms)로 넘긴다. 타이머는 서버 기준 '절대 종료 시각'(ends_at)이다.
 - 중복 전이 방지: 전이 함수는 `expected_seq` 를 받아 현재 phase_seq 와 다르면 StaleTransition 을 던진다.
   (서비스 계층이 DB 에서 `WHERE phase_seq = ?` 로 같은 일을 한다.)
-- 방장에게는 '라운드 건너뛰기'가 없다. 전이 사유는 timer / all_ready / all_voted 뿐이다.
+- 방장에게는 '라운드 건너뛰기'가 없다. 타이머, 단계별 동의 정족수 또는 전원 투표로 전환한다.
 """
 from dataclasses import dataclass, replace
 from enum import Enum
@@ -106,13 +106,27 @@ def _is_vote_stage(st: Stage) -> bool:
 # ───────────────────────── 시작 / 시간 ─────────────────────────
 
 
+def has_untimed_opening(rv: ResolvedVariant) -> bool:
+    """브리핑과 역할 숙지를 이 순서로 모두 전원 동의로 설정한 경우에만 적용한다."""
+    return (
+        [r.type for r in rv.rounds[:2]] == [RoundType.briefing, RoundType.role_read]
+        and all(r.advance.mode == AdvanceMode.all_ready for r in rv.rounds[:2])
+    )
+
+
+def _deadline(rv: ResolvedVariant, index: int, now: int) -> int | None:
+    if index < 2 and has_untimed_opening(rv):
+        return None
+    return now + rv.rounds[index].durationSec * 1000
+
+
 def start(s: RoomState, rv: ResolvedVariant, now: int, expected_seq: int | None = None) -> RoomState:
     """LOBBY → RUNNING. 호출자는 정확히 N명·전원 준비를 이미 확인해야 한다."""
     _check_seq(s, expected_seq)
     if s.status != Status.LOBBY:
         raise InvalidTransition("대기실에서만 시작할 수 있습니다.")
     first = rv.rounds[0]
-    return _bump(s, status=Status.RUNNING, round_index=0, sub=Sub.MAIN, ends_at=now + first.durationSec * 1000,
+    return _bump(s, status=Status.RUNNING, round_index=0, sub=Sub.MAIN, ends_at=_deadline(rv, 0, now),
                  vote_round=1 if first.type == RoundType.vote else 0)
 
 
@@ -138,7 +152,9 @@ def pause(s: RoomState, now: int, expected_seq: int | None = None) -> RoomState:
     _require_running(s)
     if s.paused:
         raise InvalidTransition("이미 일시정지 상태입니다.")
-    return _bump(s, ends_at=None, paused_remaining_ms=max(0, (s.ends_at or now) - now))
+    if s.ends_at is None:
+        raise InvalidTransition("시간 제한이 없는 단계입니다.")
+    return _bump(s, ends_at=None, paused_remaining_ms=max(0, s.ends_at - now))
 
 
 def resume(s: RoomState, now: int, expected_seq: int | None = None) -> RoomState:
@@ -165,7 +181,7 @@ def advance_reason(
 
     - 일시정지 중에는 항상 None.
     - 시간이 다 되면(timer) 무조건 넘어간다 → 어떤 라운드도 무한정 멈추지 않는다.
-    - all_ready 라운드: **착석한 참가자 전원**(접속 여부와 무관)이 동의해야 조기 진행한다. 접속이 끊긴 참가자를 자동 동의로 치지 않는다(시간 상한은 그대로 적용).
+    - all_ready 라운드: 착석자 전원 동의. 접속이 끊긴 참가자도 분모에 포함한다.
     - 투표 단계: 전원 제출(all_voted)이면 즉시 마감. 아니면 시간 만료로 마감(미제출은 기권).
     """
     if s.status != Status.RUNNING or s.paused:
@@ -199,7 +215,7 @@ def advance(s: RoomState, rv: ResolvedVariant, now: int, expected_seq: int | Non
     if nxt >= len(rv.rounds):  # 검증기가 vote 가 마지막임을 보장하므로 정상적으로는 도달하지 않는다
         raise InvalidTransition("다음 라운드가 없습니다.")
     r = rv.rounds[nxt]
-    return _bump(s, round_index=nxt, sub=Sub.MAIN, ends_at=now + r.durationSec * 1000, paused_remaining_ms=None,
+    return _bump(s, round_index=nxt, sub=Sub.MAIN, ends_at=_deadline(rv, nxt, now), paused_remaining_ms=None,
                  vote_round=1 if r.type == RoundType.vote else 0)
 
 

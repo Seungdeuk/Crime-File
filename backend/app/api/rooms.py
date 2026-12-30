@@ -155,7 +155,7 @@ def my_role(code: str, who: Authed, ctx: Ctx) -> RoleCardDTO:
             return build_role_card(conn, ctx, who.room_id, who.player_id)
         except RoleUnavailable as e:
             if str(e) == "not_started":
-                raise ApiError(409, "not_started", "게임이 시작된 뒤에 볼 수 있습니다.") from None
+                raise ApiError(409, "not_started", "역할이 배정된 뒤에 볼 수 있습니다.") from None
             raise ApiError(409, "scenario_changed", "시나리오를 불러올 수 없습니다.") from None
 
 

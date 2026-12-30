@@ -88,7 +88,16 @@ const CONSENT_LABEL: Partial<Record<ScreenKind, string>> = {
   final_defense: '최종 변론 마침',
 }
 
+export function untimedOpening({ phase }: StateDTO): boolean {
+  return !!phase && phase.stage === 'main' && phase.advanceMode === 'all_ready' &&
+    phase.endsAt == null && !phase.paused &&
+    ((phase.roundIndex === 0 && phase.type === 'briefing') ||
+      (phase.roundIndex === 1 && phase.type === 'role_read'))
+}
+
 export function consentLabel(state: StateDTO): string {
+  if (state.phase?.type === 'introduction' && state.phase.nextType === 'investigation') return '대화 마치고 조사 시작'
+  if (untimedOpening(state) && state.phase?.type === 'briefing') return '브리핑 확인 완료'
   if (state.phase?.stage === 'revote_discussion') return '재토론 마치고 재투표'
   if (screenKind(state) === 'discussion') {
     if (state.phase?.nextType === 'investigation') return '단서 회의 완료'
@@ -101,6 +110,7 @@ export function consentLabel(state: StateDTO): string {
 export function nextStep(state: StateDTO): string {
   const p = state.phase
   if (!p || state.room.status !== 'RUNNING') return ''
+  if (untimedOpening(state) && p.nextType === 'introduction') return '자기소개와 자유 대화'
   if (p.stage === 'revote') return '결과 발표'
   if (p.stage === 'revote_discussion') return '재투표'
   if (p.type === 'vote') return '결과 발표 · 동률 시 재토론'

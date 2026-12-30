@@ -4,11 +4,11 @@ import { phaseLabel, subjectParticle } from '../../game/names.ts'
 import { Button } from '../../ui/index.tsx'
 
 /** 안내가 저절로 사라지는 시간 (ms). */
-export const ROUND_INTRO_MS = 4000
+export const ROUND_INTRO_MS = 1500
 
 /**
- * 라운드가 바뀔 때 라운드 이름만 잠깐(4초) 보여 주는 전환 안내. 진행자 안내는 McCard 가 보여 주므로 여기서 반복하지 않는다. 탭하면 바로 닫힌다.
- * 첫 렌더링(접속·새로고침)에서는 띄우지 않는다. 화면 읽기 프로그램용 live region 은 항상 존재하고,
+ * 라운드가 바뀔 때 라운드 이름만 잠깐(1.5초) 보여 주는 전환 안내. 진행자 안내는 McCard 가 보여 주므로 여기서 반복하지 않는다. 탭하면 바로 닫힌다.
+ * 처음 들어오면 첫 단계에서만 안내한다. 화면 읽기 프로그램용 live region 은 항상 존재하고,
  * 애니메이션 없이 나타났다 사라진다.
  */
 export function RoundIntro({ state }: { state: StateDTO }) {
@@ -16,7 +16,7 @@ export function RoundIntro({ state }: { state: StateDTO }) {
   const key = phase ? `${phase.roundId}:${phase.stage}` : ''
   const kind = phaseLabel(state) || '새 라운드'
   const [prevKey, setPrevKey] = useState(key)
-  const [visible, setVisible] = useState(false)
+  const [visible, setVisible] = useState(phase?.type === 'briefing' && phase.roundIndex === 0 && phase.endsAt == null)
   if (key !== prevKey) {
     setPrevKey(key)
     setVisible(key !== '')

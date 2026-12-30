@@ -14,7 +14,7 @@ def _stage(room, rv: ResolvedVariant):
 
 
 def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_id: str, connected: set[str]) -> RoundReadyDTO | None:
-    """전원 동의는 착석자 기준. 역할 숙지 중에는 본인 상태와 합계만 보인다."""
+    """진행 동의는 착석자 기준. 역할 숙지 중에는 본인 상태와 합계만 보인다."""
     cur = _stage(room, rv)
     if cur is None:
         return None
@@ -28,6 +28,7 @@ def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_i
         ReadyMemberDTO(characterId=r["character_id"], ready=r["round_ready_index"] == s.round_index,
                               connected=r["id"] in connected) for r in rows if r["character_id"]]
     return RoundReadyDTO(you=bool(me and me["round_ready_index"] == s.round_index), total=len(rows),
+                         requiredCount=len(rows),
                          count=sum(1 for r in rows if r["round_ready_index"] == s.round_index), members=members)
 
 

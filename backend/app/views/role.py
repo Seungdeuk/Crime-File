@@ -47,6 +47,10 @@ class RoleCardDTO(DTO):
     secrets: list[str]
     goal: str
     actingNotes: str
+    firstLine: str | None = None
+    publicAlibi: str | None = None
+    actionGuide: str | None = None
+    culpritTip: str | None = None
     culpritBrief: str | None = None
     privateUpdates: list[PrivateUpdateDTO]
     summary: list[str] | None = None  # 아래 7개는 작가가 쓴 경우에만 키가 있다
@@ -90,6 +94,11 @@ def build_role_card(conn, ctx: AppContext, room_id: str, player_id: str) -> Role
         card.timeline = [RoleTimelineDTO(time=t.time, place=t.place, text=t.text, met=list(t.met) or None) for t in role.timeline]
     if role.answerGuide:
         card.answerGuide = role.answerGuide
+    for field in ("firstLine", "publicAlibi", "actionGuide"):
+        if getattr(role, field):
+            setattr(card, field, getattr(role, field))
+    if role.isCulprit and role.culpritTip:
+        card.culpritTip = role.culpritTip
     if role.isCulprit and role.culpritBrief:
         card.culpritBrief = role.culpritBrief
     return card

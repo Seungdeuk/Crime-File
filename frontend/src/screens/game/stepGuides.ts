@@ -1,5 +1,5 @@
 import type { StateDTO } from '../../api/types.ts'
-import { consentLabel, objectParticle, screenKind } from '../../game/names.ts'
+import { consentLabel, objectParticle, screenKind, untimedOpening } from '../../game/names.ts'
 
 /** 라운드 종류별 고정 안내. 특정 인물·증거·장소를 가리키거나 의심을 유도하지 않는다. */
 export interface StepGuideText {
@@ -21,7 +21,11 @@ export function stepGuide(state: StateDTO): StepGuideText {
   const phase = state.phase
   const label = consentLabel(state)
   const consent = phase?.advanceMode === 'all_ready' && phase.stage === 'main'
-  const finish = (fallback: string) => (consent ? `끝나면 '${label}'${objectParticle(label)} 누릅니다. 남은 시간이 끝나도 자동으로 넘어갑니다.` : fallback)
+  const finish = (fallback: string) => {
+    if (!consent) return fallback
+    const action = `끝나면 '${label}'${objectParticle(label)} 누릅니다.`
+    return untimedOpening(state) ? action : `${action} 남은 시간이 끝나도 자동으로 넘어갑니다.`
+  }
   if (phase?.stage === 'revote') {
     return {
       purpose: '동률이 된 후보 중에서 다시 지목합니다.',

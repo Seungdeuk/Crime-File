@@ -4,7 +4,7 @@ import type { ConnStatus } from '../../hooks/useRoomState.ts'
 import { formatSeconds } from '../../hooks/useCountdown.ts'
 import { useRoundClock } from '../../hooks/useRoundClock.ts'
 import { useGameAction } from '../../hooks/useGameAction.ts'
-import { phaseLabel } from '../../game/names.ts'
+import { phaseLabel, untimedOpening } from '../../game/names.ts'
 import { Badge, Banner, Button, Card, Icon } from '../../ui/index.tsx'
 import { SecondsGroup, Tm } from '../../ui/TimeText.tsx'
 import { StepProgress } from './StepProgress.tsx'
@@ -102,7 +102,8 @@ export function StatusBar({
             <Icon name="pause" size={14} /> 일시정지
           </Badge>
         )}
-        {showReady && (
+        {untimedOpening(state) && <Badge tone="default">시간 제한 없음</Badge>}
+        {showReady && !untimedOpening(state) && (
           <span key={rr.count} className="cf-pop">
             <Badge tone={rr.count >= rr.total ? 'ok' : 'default'}>
               <Icon name="check" size={14} /> 동의 {rr.count}/{rr.total}명
@@ -199,7 +200,7 @@ export function McCard({
       <SecondsGroup source={phase.mcText}>
         <p className="gm-mc__text"><Tm text={phase.mcText} /></p>
       </SecondsGroup>
-      {state.you.isHost && state.room.status === 'RUNNING' && (
+      {state.you.isHost && state.room.status === 'RUNNING' && !untimedOpening(state) && (
         <HostControls code={code} token={token} state={state} onState={onState} refresh={refresh} />
       )}
     </Card>
