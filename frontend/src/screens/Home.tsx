@@ -177,6 +177,7 @@ export function Home() {
         {scenarios && scenarios.length === 0 && <p className="muted">이용 가능한 사건이 없습니다.</p>}
         {scenarios && scenarios.length > 0 && (
           <>
+            <p className="cf-create-guide">방을 만들려면 아래에서 사건을 선택하세요.</p>
             {sizes.length > 1 && <div className="cf-party" role="group" aria-label="참가 인원">
               {[0, ...sizes].map(n => <button key={n} type="button" aria-pressed={active === n} onClick={() => setParty(n)}>
                 {n ? n + '인' : '전체'}

@@ -89,6 +89,7 @@ const CONSENT_LABEL: Partial<Record<ScreenKind, string>> = {
 }
 
 export function consentLabel(state: StateDTO): string {
+  if (state.phase?.stage === 'revote_discussion') return '재토론 마치고 재투표'
   if (screenKind(state) === 'discussion') {
     if (state.phase?.nextType === 'investigation') return '단서 회의 완료'
     if (state.phase?.nextType === 'vote') return '최종 토론 완료'

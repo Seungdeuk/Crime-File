@@ -215,6 +215,7 @@ export function Started({
   // 같은 역할 카드·인물 패널·이미지를 진행 탭과 별도 탭에 두 번 마운트하지 않는다 (이미지·역할 조회 중복 방지).
   const running = state.room.status === 'RUNNING'
   const kind = screenKind(state)
+  const shortcut = active !== 'play' && (!running || kind === 'vote' || kind === 'role_read')
   const roleInPlay = running && kind === 'role_read'
   const peopleInPlay = running && kind === 'introduction'
   const skipImages: SkipImages | undefined = !running ? undefined : kind === 'briefing' ? 'all' : kind === 'scene' || kind === 'investigation' || kind === 'discussion' || kind === 'midgame' || kind === 'final_defense' ? 'currentRound' : undefined
@@ -253,7 +254,11 @@ export function Started({
       {staleRound && running && <StaleNotice onClose={() => setStaleRound(false)} />}
       <RoundIntro state={state} />
 
-      <StageFooter visible={active === 'play' && !compact}>
+      <StageFooter visible={!compact} shortcut={shortcut ? (
+        <Button block tone="primary" onClick={() => select('play')}>
+          {!running ? '결과와 해설 보기' : kind === 'vote' ? '투표 화면으로' : '역할 숙지 화면으로'}
+        </Button>
+      ) : null}>
         <div {...panel('play', '진행')}>
           <PlayTab
             code={code}

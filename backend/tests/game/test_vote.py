@@ -116,6 +116,20 @@ def test_all_voted_closes_immediately(vg, clock):
     assert vg.row()["reveal_step"] == 1
 
 
+def test_retalk_unanimous_skip_and_cancel(vg):
+    vg.vote_all(lambda p, c: None)
+    assert vg.state(vg.host)["phase"]["advanceMode"] == "all_ready"
+    for p in vg.players[:-1]:
+        assert vg.post(p, "round/ready").status_code == 200
+    assert vg.post(vg.players[0], "round/unready").status_code == 200
+    assert vg.post(vg.players[-1], "round/ready").status_code == 200
+    assert vg.row()["sub"] == "revote_discussion"
+    assert vg.state(vg.host)["roundReady"]["count"] == len(vg.players) - 1
+    assert vg.post(vg.players[0], "round/ready").status_code == 200
+    assert vg.row()["sub"] == "revote"
+    assert vg.post(vg.host, "round/ready").status_code == 409
+
+
 def test_vote_after_close_rejected(vg):
     vg.vote_all(lambda p, c: None)
     # 전원 기권 → 동률 → 재토론

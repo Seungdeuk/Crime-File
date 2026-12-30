@@ -118,11 +118,27 @@ export function HotspotPanel({
   const noObjects = (detail?.objectsLeft ?? 0) <= 0
 
   useEffect(() => {
-    if (!moved.current) return
+    // 다른 탭에서 조사 단계로 넘어왔을 때도 처음 진행 탭을 여는 순간에만 이동한다.
+    const panel = headRef.current?.closest<HTMLElement>('.gm-panel')
+    if (!moved.current && panel?.hidden) {
+      let frame = 0
+      const observer = new MutationObserver(() => {
+        if (panel.hidden) return
+        observer.disconnect()
+        frame = requestAnimationFrame(() => {
+          if (!panel.hidden) jumpToStep('.gm-panel:not([hidden]) .hs-panel')
+        })
+      })
+      observer.observe(panel, { attributes: true, attributeFilter: ['hidden'] })
+      return () => {
+        observer.disconnect()
+        cancelAnimationFrame(frame)
+      }
+    }
     // 확인창이 닫히며 복원하는 스크롤보다 뒤에서 새 조사 영역으로 이동한다.
     const frame = requestAnimationFrame(() => {
       if (!headRef.current?.getClientRects().length) return
-      headRef.current.focus({ preventScroll: true })
+      if (moved.current) headRef.current.focus({ preventScroll: true })
       jumpToStep('.gm-panel:not([hidden]) .hs-panel')
     })
     return () => cancelAnimationFrame(frame)
