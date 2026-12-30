@@ -112,7 +112,7 @@ export function VotePanel({
         })}
         <label className={`vp-card vp-card--abstain${sel && sel.target === null ? ' vp-card--on' : ''}`}>
           <input type="radio" name="vote" checked={sel !== null && sel.target === null} onChange={() => setSel({ target: null, round: vote.voteRound })} aria-label="기권 선택" />
-          <span className="vp-name">기권</span>
+          <span className="vp-name">기권</span><small>시간 안에 제출하지 않아도 득표에는 반영되지 않습니다.</small>
           {sel && sel.target === null && <span className="vp-selected">선택됨</span>}
         </label>
       </div>

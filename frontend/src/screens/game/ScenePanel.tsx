@@ -2,7 +2,7 @@ import type { StateDTO } from '../../api/types.ts'
 import { GameImage } from '../../components/GameImage.tsx'
 import { Card } from '../../ui/index.tsx'
 
-/** `scene` 라운드: 모두가 함께 보는 사건 현장 그림. 공통 브리핑은 위의 MC 안내(mcText)다. */
+/** `scene` 라운드: 모두가 함께 보는 사건 현장 그림. 공통 브리핑은 위의 진행자 안내(mcText)다. */
 export function ScenePanel({ token, state }: { token: string; state: StateDTO }) {
   const scene = state.images?.scene
   return (

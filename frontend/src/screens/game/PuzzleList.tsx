@@ -16,10 +16,10 @@ export function LockBadge({ solved }: { solved: boolean }) {
 export function PuzzleList({ puzzles, onOpen }: { puzzles?: PuzzleDTO[] | null; onOpen: (ref: string) => void }) {
   if (!puzzles || puzzles.length === 0) return null
   return (
-    <Card aria-label="내 잠긴 것">
-      <h3>내 잠긴 것</h3>
+    <Card aria-label="발견한 잠금 장치">
+      <h3>발견한 잠금 장치</h3>
       <p className="inv-sub">내가 발견한 것만 보입니다. 다시 여는 것은 조사 기회를 쓰지 않습니다.</p>
-      <ul className="hs-list" aria-label="내 잠긴 것 목록">
+      <ul className="hs-list" aria-label="발견한 잠금 장치 목록">
         {puzzles.map((p) => (
           <li key={p.ref}>
             <Button block className="hs-item" onClick={() => onOpen(p.ref)}>

@@ -46,7 +46,7 @@ export function ResultPanel({ state, result }: { state: StateDTO; result: Result
               <ul className="rs-ballots">
                 {result.ballots.map((b) => (
                   <li key={b.voterId}>
-                    {characterLabel(state, b.voterId)} → {b.targetId ? characterLabel(state, b.targetId) : '기권'}
+                    {characterLabel(state, b.voterId)} → {b.targetId ? characterLabel(state, b.targetId) : '기권 또는 미제출'}
                   </li>
                 ))}
               </ul>

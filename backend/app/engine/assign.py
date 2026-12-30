@@ -12,7 +12,7 @@ def assign_roles(cast: Sequence[str], player_ids: Sequence[str], rng: random.Ran
     if len(cast) != len(player_ids):
         raise ValueError(f"출연자 수({len(cast)})와 참가자 수({len(player_ids)})가 다릅니다.")
     if len(set(cast)) != len(cast) or len(set(player_ids)) != len(player_ids):
-        raise ValueError("출연자 ID 또는 참가자 ID 에 중복이 있습니다.")
+        raise ValueError("출연자 또는 참가자 ID가 중복되었습니다.")
     rng = rng or random.SystemRandom()
     shuffled = list(cast)
     rng.shuffle(shuffled)

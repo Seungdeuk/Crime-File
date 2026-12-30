@@ -99,7 +99,7 @@ function PlayTab({ code, token, state, onState, refresh, goBoard, active, onStal
         return null
     }
   }
-  // 순서: 지금 할 일(안내 카드) → MC 안내 → 이 단계의 본문.
+  // 순서: 지금 할 일(안내 카드) → 진행자 안내 → 이 단계의 본문.
   // 사건 현장만은 그림이 먼저다: 폰 첫 화면에 그림이 보여야 한다.
   return (
     <>

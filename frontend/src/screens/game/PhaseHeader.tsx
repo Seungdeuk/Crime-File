@@ -171,7 +171,7 @@ export function Notices({ state }: { state: StateDTO }) {
   )
 }
 
-/** 현재 라운드의 MC 안내. 방장에게는 일시정지/재개 버튼. */
+/** 현재 라운드의 진행자 안내. 방장에게는 일시정지/재개 버튼. */
 export function McCard({
   code,
   token,
@@ -195,7 +195,7 @@ export function McCard({
   }
   return (
     <Card className="gm-mc" aria-label="진행자 안내">
-      <p className="gm-mc__label">MC 안내</p>
+      <p className="gm-mc__label">진행자 안내</p>
       <SecondsGroup source={phase.mcText}>
         <p className="gm-mc__text"><Tm text={phase.mcText} /></p>
       </SecondsGroup>

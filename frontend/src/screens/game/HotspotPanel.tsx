@@ -80,7 +80,7 @@ export function HotspotPanel({
   const [pending, setPending] = useState<Pending | null>(null)
   const [review, setReview] = useState(false)
   const [resultRef, setResultRef] = useState<string | null>(null)
-  // '내 잠긴 것' 목록에서 연 퍼즐. 오브젝트에서 연 퍼즐은 resultRef 로 찾는다.
+  // '발견한 잠금 장치' 목록에서 연 퍼즐. 오브젝트에서 연 퍼즐은 resultRef 로 찾는다.
   const [listPuzzle, setListPuzzle] = useState<string | null>(null)
   const [shareTarget, setShareTarget] = useState<EvidenceCardDTO | null>(null)
   const [justShared, setJustShared] = useState<ReadonlySet<string>>(new Set())
