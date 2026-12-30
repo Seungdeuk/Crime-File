@@ -46,7 +46,7 @@ export function ReadyPanel({
   const unusedText = hotspot
     ? [`남은 장소 ${hotspot.places}곳`, `다녀온 장소의 남은 조사 ${hotspot.objects}회`].join(', ')
     : `남은 조사 기회 ${chargesLeft}회`
-  const missing = rr ? (rr.requiredCount ?? rr.total) - rr.count : 0
+  const missing = rr ? rr.total - rr.count : 0
   const investigating = phase.type === 'investigation'
   const last = investigating && !rr?.you && missing === 1
   const allDone = rr != null && rr.total > 0 && missing === 0

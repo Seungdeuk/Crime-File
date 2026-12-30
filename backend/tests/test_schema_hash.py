@@ -34,6 +34,8 @@ KNOWN_DEFAULTS = [
     (m.Scenario, "props", []), (m.Scenario, "poster", None), (m.Scenario, "victimPortrait", None), (m.Scenario, "briefingImage", None),
     (m.Scenario, "siteMap", None), (m.Scenario, "imageAlt", {}),
     (m.Relation, "public", False), (m.Role, "relations", []), (m.Role, "knownFacts", []), (m.Role, "secrets", []),
+    (m.Role, "firstLine", None), (m.Role, "actionGuide", None),
+    (m.Role, "publicAlibi", None), (m.Role, "culpritTip", None),
     (m.Role, "actingNotes", ""), (m.Role, "culpritBrief", None), (m.Role, "privateUpdates", []),
     (m.PrivateUpdate, "image", None),
     (m.EvidenceTags, "pointsTo", []), (m.EvidenceTags, "kind", None),

@@ -208,26 +208,31 @@ function lobbyState(over: { isHost: boolean; ready: boolean; canStart: boolean; 
 
 describe('Lobby', () => {
   const props = { code: 'ABC123', token: 't', onState: () => {}, onLeft: () => {} }
-  it('host: start disabled until canStart, shows conditions', () => {
+  it('host: does not start before canStart, shows conditions', async () => {
+    stubFetch(() => ({body:{}}))
     render(<Lobby {...props} state={lobbyState({ isHost: true, ready: false, canStart: false })} />)
-    expect(screen.getByRole('button', { name: '게임 시작' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: '준비 완료' })).toBeEnabled()
-    expect(screen.getByText(/정원이 모두 모이고/)).toBeInTheDocument()
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(calls.some(c=>c.url.endsWith('/start'))).toBe(false)
+    expect(screen.getByRole('button', { name: '역할 배정 준비 완료' })).toBeEnabled()
+    expect(screen.getByText(/전원이 준비하면 자동으로/)).toBeInTheDocument()
     expect(screen.getAllByText('방장').length).toBeGreaterThan(0)
   })
-  it('host: start enabled when canStart; non-host has no start button', () => {
+  it('host: starts once when canStart; non-host cannot start', async () => {
+    stubFetch(() => ({body:{}}))
     const { unmount } = render(<Lobby {...props} state={lobbyState({ isHost: true, ready: true, canStart: true })} />)
-    expect(screen.getByRole('button', { name: '게임 시작' })).toBeEnabled()
+    await waitFor(()=>expect(calls.filter(c=>c.url.endsWith('/start'))).toHaveLength(1))
     expect(screen.getByRole('button', { name: '준비 취소' })).toBeInTheDocument()
     unmount()
-    render(<Lobby {...props} state={lobbyState({ isHost: false, ready: false, canStart: false })} />)
+    render(<Lobby {...props} state={lobbyState({ isHost: false, ready: true, canStart: true })} />)
+    await new Promise(resolve => setTimeout(resolve, 10))
+    expect(calls.filter(c=>c.url.endsWith('/start'))).toHaveLength(1)
     expect(screen.queryByRole('button', { name: '게임 시작' })).toBeNull()
     expect(screen.queryByRole('button', { name: '방장 넘기기' })).toBeNull()
   })
   it('ready toggle posts ready=true; host transfer needs inline confirmation', async () => {
     stubFetch(() => ({ body: {} }))
     render(<Lobby {...props} state={lobbyState({ isHost: true, ready: false, canStart: false })} />)
-    await userEvent.click(screen.getByRole('button', { name: '준비 완료' }))
+    await userEvent.click(screen.getByRole('button', { name: '역할 배정 준비 완료' }))
     await waitFor(() => expect(calls.find((c) => c.url.endsWith('/ready'))?.body).toMatchObject({ ready: true }))
     fireEvent.click(screen.getByRole('button', { name: '방장 넘기기' }))
     expect(calls.some((c) => c.url.endsWith('/transfer-host'))).toBe(false)

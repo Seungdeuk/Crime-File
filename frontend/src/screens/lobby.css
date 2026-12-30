@@ -6,7 +6,7 @@
 .cf-lobby .cf-card { margin:0; padding:12px; }
 .cf-lobby h2 { font-size:1rem; margin:0 0 6px; }
 .cf-lobby h2 span { color:var(--cf-ok); font-size:.84rem; }
-.cf-lobby .cf-lobby__rules { background:linear-gradient(130deg,#302923,#191c25); border-color:#745934; margin-block:auto; }
+.cf-lobby .cf-lobby__rules { background:linear-gradient(130deg,var(--cf-table-1),var(--cf-table-2)); border-color:var(--cf-table-3); margin-block:auto; }
 .cf-lobby__rules h2, .cf-lobby__rules li::marker { color:var(--cf-marker); font-weight:700; }
 .cf-lobby__rules ol { padding-left:1.2rem; font-size:.875rem; margin:0; line-height:1.55; word-break:keep-all; }
 .cf-lobby__rules li + li { margin-top:6px; }

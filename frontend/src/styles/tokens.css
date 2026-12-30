@@ -129,3 +129,47 @@
   --pd-incoming: #e8e8ed;
   --pd-paper-rule: #efbd39;
 }
+
+:root {
+  --cf-table-1: #302923;
+  --cf-table-2: #191c25;
+  --cf-table-3: #745934;
+  --cf-table-4: #101923;
+  --cf-table-5: #39485b;
+  --cf-table-6: #0d151f;
+  --cf-table-7: #eee6d7;
+  --cf-table-8: #ffca78;
+  --cf-table-9: #f6f0e7;
+  --cf-table-10: #334153;
+  --cf-table-11: #8e99a5;
+  --cf-table-12: #080e16;
+  --cf-table-13: #07121ac9;
+  --cf-table-14: #0b1018;
+  --cf-table-15: #f3f6fa;
+  --cf-table-16: #101925;
+  --cf-table-17: #334253;
+  --cf-table-18: #d3deea;
+  --cf-table-19: #ffd08a;
+  --cf-table-20: #eff5ff;
+  --cf-table-21: #233247;
+  --cf-table-22: #41536a;
+  --cf-table-23: #293e51;
+  --cf-table-24: #fafafa;
+  --cf-table-25: #4c627f;
+  --cf-table-26: #37465a;
+  --cf-table-27: #1e2c3e;
+  --cf-table-28: #101824;
+  --cf-table-29: #c2d0df;
+  --cf-table-30: #ffc675;
+  --cf-table-31: #465369;
+  --cf-table-32: #8ff2bc;
+  --cf-table-33: #173f36;
+  --cf-table-34: #0a111b;
+  --cf-table-35: #441e29;
+  --cf-table-36: #ffd6d6;
+  --cf-table-37: #070f1eed;
+  --cf-table-38: #ebeff6;
+  --cf-table-39: #ffcf89;
+  --cf-table-40: #45566b;
+  --cf-table-41: #ffda98;
+}

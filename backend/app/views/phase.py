@@ -28,7 +28,6 @@ def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_i
         ReadyMemberDTO(characterId=r["character_id"], ready=r["round_ready_index"] == s.round_index,
                               connected=r["id"] in connected) for r in rows if r["character_id"]]
     return RoundReadyDTO(you=bool(me and me["round_ready_index"] == s.round_index), total=len(rows),
-                         requiredCount=len(rows),
                          count=sum(1 for r in rows if r["round_ready_index"] == s.round_index), members=members)
 
 

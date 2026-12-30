@@ -64,7 +64,7 @@ def test_unanimous_opening_and_main_even_with_first_lines(ctx, mkgame, size):
         assert g.rid_of() == index
         assert g.post(g.players[-1], "round/ready").status_code == 200
     threshold = size
-    assert g.state(g.host)["roundReady"]["requiredCount"] == threshold
+    assert g.state(g.host)["roundReady"]["total"] == threshold
     for p in g.players[:threshold - 1]:
         assert g.post(p, "round/ready").status_code == 200
     assert g.rid_of() == 2

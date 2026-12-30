@@ -9,11 +9,12 @@ export function TableEffects({state,offset}:{state:StateDTO;offset:number}){
  const warned=useRef('')
 
  useEffect(()=>{
-  if(!live)return
+  if(!live || !window.isSecureContext)return
+  const {wakeLock}=navigator
   let lock:WakeLockSentinel|undefined,disposed=false
   const request=async()=>{
-   if(document.hidden||!navigator.wakeLock||lock&&!lock.released)return
-   try{const next=await navigator.wakeLock.request('screen')
+   if(document.hidden||!wakeLock||lock&&!lock.released)return
+   try{const next=await wakeLock.request('screen')
     if(disposed||document.hidden)await next.release()
     else lock=next
    }catch{/* 배터리 절약 또는 미지원 */}

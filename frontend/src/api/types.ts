@@ -357,7 +357,6 @@ export interface ReadyMemberDTO {
 }
 
 export interface RoundReadyDTO {
-  requiredCount?: number | null
   you: boolean
   count: number
   total: number

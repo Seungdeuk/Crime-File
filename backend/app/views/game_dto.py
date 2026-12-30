@@ -227,13 +227,12 @@ class ReadyMemberDTO(DTO):
 
 
 class RoundReadyDTO(DTO):
-    """착석한 참가자 기준. requiredCount 생략 시 전원 동의가 필요하다."""
+    """착석한 참가자 기준. total 전원의 동의가 필요하다."""
 
     you: bool
     count: int
     total: int
     members: list[ReadyMemberDTO]
-    requiredCount: int | None = None
 
 
 class RoundImageDTO(DTO):
