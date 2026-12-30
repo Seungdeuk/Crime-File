@@ -20,7 +20,7 @@ from ..scenario.models import AdvanceMode, ResolvedVariant
 from ..security import idempotency
 from .errors import ApiError
 from .refs import display_order_key
-from .rooms import ActionResult, _bump, _event, _idem_check, _lock_room, write_tx
+from .rooms import ActionResult, _bump, _deal_roles, _event, _idem_check, _lock_room, write_tx
 from .scenarios import get_pinned_variant, get_variant
 
 log = logging.getLogger("crimefile")
@@ -147,6 +147,11 @@ def _perform(conn, ctx: AppContext, room, rv: ResolvedVariant, action: str, now:
     elif action == "advance":
         st = machine.stage_of(s, rv)
         new = machine.advance(s, rv, now, expected_seq=s.phase_seq)
+        if s.round_index == 0 and machine.has_untimed_opening(rv):
+            # 이전 버전에서 이미 배정한 방은 복구 후에도 기존 배정을 유지한다.
+            players = conn.execute("SELECT id, character_id FROM players WHERE room_id = ?", (rid,)).fetchall()
+            if all(p["character_id"] is None for p in players):
+                _deal_roles(conn, rv.cast, [p["id"] for p in players])
         if st.kind != "revote_discussion":
             _reveal_mandatory(conn, ctx, rv, rid, s.round_index, now)
         _save(conn, rid, s.phase_seq, new)
@@ -319,6 +324,8 @@ def pause(conn, ctx: AppContext, who: AuthedPlayer, *, request_id: str, fp: str)
             raise ApiError(409, "not_running", "진행 중인 게임에서만 일시정지할 수 있습니다.")
         if room["paused_remaining_ms"] is not None:
             raise _paused_error()
+        if room["ends_at"] is None:
+            raise ApiError(409, "no_timer", "시간 제한이 없는 단계입니다.")
         if room["pause_count"] >= ctx.settings.max_pauses:
             raise ApiError(409, "pause_limit", "일시정지 가능 횟수를 모두 사용했습니다.")
         now = ctx.clock.now_ms()

@@ -227,7 +227,7 @@ class ReadyMemberDTO(DTO):
 
 
 class RoundReadyDTO(DTO):
-    """all_ready 라운드에서만. 착석한 참가자 전원 기준(접속 여부와 무관). 전원 동의 시 즉시 다음 단계."""
+    """착석한 참가자 기준. total 전원의 동의가 필요하다."""
 
     you: bool
     count: int

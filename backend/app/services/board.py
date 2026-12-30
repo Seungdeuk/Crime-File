@@ -159,7 +159,7 @@ def set_suspect(conn: sqlite3.Connection, ctx: AppContext, who, suspect_id: str 
     rv = _pinned(conn, ctx, who.room_id)
     with _tx(conn, ctx, who.room_id):
         me = conn.execute("SELECT character_id FROM players WHERE id = ?", (who.player_id,)).fetchone()
-        if suspect_id is not None and (suspect_id not in rv.cast or suspect_id == (me["character_id"] if me else None)):
+        if suspect_id is not None and (suspect_id not in rv.cast or not me or not me["character_id"] or suspect_id == me["character_id"]):
             raise ApiError(400, "invalid_target", "지목할 수 없는 대상입니다.")
         conn.execute(
             "INSERT INTO player_board (player_id, room_id, suspect_character_id, updated_at) VALUES (?, ?, ?, ?) "

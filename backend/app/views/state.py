@@ -58,6 +58,7 @@ class PlayerDTO(DTO):
     job: str | None = None
     age: int | None = None
     publicBio: str | None = None
+    publicAlibi: str | None = None
     publicRelations: list[PublicRelationDTO] | None = None
     victimTie: str | None = None  # 피해자와의 공개 관계 (비공개인 역할의 relationToVictim 과 별개)
     portrait: ImageDTO | None = None  # 시작 후, 초상화가 있는 시나리오만
@@ -114,6 +115,8 @@ def _player_dto(row, rv: ResolvedVariant | None, host_id: str | None, connected:
             d.publicName, d.job, d.age, d.publicBio = c.name, c.job, c.age, c.publicBio
             d.publicRelations = [PublicRelationDTO(to=r.to, text=r.text, label=r.label) for r in c.role.relations if r.public]
             d.victimTie = c.victimTie
+            if c.role.publicAlibi:
+                d.publicAlibi = c.role.publicAlibi
             if c.portrait and ctx is not None and room is not None:
                 d.portrait = ImageDTO(url=asset_url(room["code"], "portrait", portrait_ref(ctx, room["id"], cid)),
                                       alt=rv.imageAlt.get(c.portrait))

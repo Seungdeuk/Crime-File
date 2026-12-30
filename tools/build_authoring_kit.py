@@ -43,7 +43,7 @@ REGISTER_AND_VALIDATE = """# 시나리오 등록과 검증 (REGISTER_AND_VALIDAT
 | 파일 | 설명 |
 |---|---|
 | `scenario.schema.json`, `variant.schema.json` | `scenario.json` / `variants/<인원>.json` 의 JSON Schema |
-| `SCENARIO_GUIDE.md` | 작성 규격서 (규칙, 조사 방식, 역할 카드·관계도, 이미지 규칙, 퍼즐, 설계 기준, 필드 레퍼런스) |
+| `SCENARIO_GUIDE.md` | 첫 대사와 공개 행적, 개인 행동 지침 및 범인 전용 방어 지침 작성법과 신규 기본 도입부(시간 제한 없는 브리핑 → 역할 숙지 → 자유 대화 → 조사)와 작성 규격서 (규칙, 조사 방식, 역할 카드·관계도, 이미지 규칙, 퍼즐, 설계 기준, 필드 레퍼런스) |
 | `SCHEMA_CHANGELOG.md` | 스키마·검증기·해시 변경 이력 |
 | `examples/ep00-lost-trophy/` | 공개 예제 (evidence 모드, 4/5/6인) |
 | `examples/syn-location/` | 합성 예제 (location 모드, 모든 이미지 필드, 증거 태그). 내용은 가짜이며 검증기가 내는 경고 일부는 의도된 것 |

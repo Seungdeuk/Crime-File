@@ -14,7 +14,7 @@ def _stage(room, rv: ResolvedVariant):
 
 
 def build_round_ready(conn, ctx: AppContext, rv: ResolvedVariant, room, player_id: str, connected: set[str]) -> RoundReadyDTO | None:
-    """전원 동의는 착석자 기준. 역할 숙지 중에는 본인 상태와 합계만 보인다."""
+    """진행 동의는 착석자 기준. 역할 숙지 중에는 본인 상태와 합계만 보인다."""
     cur = _stage(room, rv)
     if cur is None:
         return None

@@ -1,0 +1,20 @@
+.cf-opening { background:var(--cf-table-4); border:1px solid var(--cf-table-5); border-radius:16px; overflow:hidden; touch-action:pan-y pinch-zoom; }
+.cf-opening__frame { position:relative; isolation:isolate; height:clamp(136px,25svh,300px); overflow:hidden; background:var(--cf-table-6); }
+.cf-opening__frame > div, .cf-opening__frame .gi-img { width:100%; height:100%; max-height:none; border-radius:0; object-fit:cover; }
+.cf-opening__frame::after { content:''; position:absolute; inset:50% 0 0; background:linear-gradient(transparent,var(--cf-table-4)); pointer-events:none; }
+.cf-opening__frame > span { position:absolute; z-index:1; bottom:8px; right:16px; color:var(--cf-table-7); font-size:12px; text-shadow:0 1px 3px black; }
+.cf-opening__copy { padding:12px 18px; word-break:keep-all; overflow-wrap:anywhere; }
+.cf-opening__copy h2 { margin:0 0 8px; color:var(--cf-table-8); font-size:1.14rem; }
+.cf-opening__copy p { margin:0; color:var(--cf-table-9); line-height:1.65; white-space:pre-line; }
+.cf-opening nav { display:flex; align-items:center; justify-content:space-between; border-top:1px solid var(--cf-table-10); font-variant-numeric:tabular-nums; }
+.cf-opening nav button { min-height:46px; padding:0 18px; border:0; background:transparent; color:var(--cf-table-8); font:inherit; cursor:pointer; }
+.cf-opening nav button:disabled { color:var(--cf-table-11); cursor:default; }
+@media (max-height:760px) { .cf-opening__frame { height:clamp(110px,18svh,136px); } .cf-opening__copy { padding:8px 14px; } .cf-opening__copy p { line-height:1.5; } }
+
+.cf-opening__frame[data-discovery="true"] { height:auto; aspect-ratio:764/508; max-height:38svh; background:var(--cf-table-12); }
+.cf-opening__frame[data-discovery="true"] .gi-btn { display:block; height:100%; width:100%; padding:0; border:0; }
+.cf-opening__frame[data-discovery="true"] .gi-img { object-fit:contain; }
+.cf-opening__frame[data-discovery="true"]::after { display:none; }
+.cf-opening__frame[data-discovery="true"] > span { top:8px; bottom:auto; right:8px; padding:2px 7px; background:var(--cf-table-13); border-radius:5px; pointer-events:none; }
+@media (max-height:760px) { .cf-opening__frame[data-discovery="true"] { max-height:25svh; } }
+.cf-opening__frame[data-discovery="true"] .gi-hint { inset:8px auto auto 8px; }
